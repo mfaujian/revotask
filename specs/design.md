@@ -6,7 +6,7 @@
 | Project | RevoTask |
 | Phase | Phase 3, system design |
 | Status | Approved for implementation planning. Design only. No application code, migration, test, deployment, test result or measurement exists, and none is claimed here. |
-| Authority order | 1. The original assignment requirements, which were supplied in the Phase 3 compliance-review prompt and are recorded in `specs/requirements.md`. 2. `guidelines/*.md`. 3. `.kiro/steering/*.md` (the three steering bodies are byte-identical to the guidelines). 4. Decisions made in this document. |
+| Authority order | 1. `specs/requirements.md`: functional and non-functional requirements. 2. `guidelines/*.md`: authoritative engineering constraints. 3. `.kiro/steering/*.md`: the Kiro steering copies, whose bodies are identical to the guidelines. 4. `specs/design.md`: the approved architectural decisions and technical design within the preceding constraints. |
 | Sources read | `specs/requirements.md` (130 requirements, 493 acceptance criteria), `specs/CHANGELOG.md` (CL-001 to CL-035), `guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`, `.kiro/steering/project.md`, `.kiro/steering/backend.md`, `.kiro/steering/frontend.md`, `.kiro/steering/database.md`. |
 | Resolves | OA-1 to OA-6 and OQ-1 to OQ-7, OQ-9 to OQ-15. OQ-8 is withdrawn (CL-015) and its number is not reused. |
 
@@ -45,25 +45,6 @@ Terminology follows `specs/requirements.md` Section 1.4. Two terms are added.
 | Participant | A user who may access a board under OA-2: its administrator or one of its members. |
 | Done column | A column whose name equals "done" after trimming whitespace and ignoring letter case (OA-3). |
 
-### 1.4 Assignment compliance review
-
-The assignment text is not stored in the repository. The compliance review compared the requirements and this design with the assignment text supplied in the review prompt. Items that were missing or weakened were corrected in `specs/requirements.md` (CL-024 to CL-028) and in this document. The decisions of the compliance review were approved, and the points still open are listed in Section 14.3.
-
-| Assignment item | Status | Where |
-| --- | --- | --- |
-| Two user types, board members and board administrators | Was missing. Now represented as per-board roles. | 4.3, FR-BRD-006 |
-| Administrator manages member access | Was weak (API-only UUID assignment). Now an email-based invite and remove workflow in the interface. | 4.3, 8.4, FR-CRD-008, FR-FE-022 |
-| Administrator oversees all cards and monitors team activity through analytics and notifications | Was partly missing. Analytics are administrator-only, and notifications reach the administrator. | 4.3, 4.6, FR-ANL-001, FR-NTF-004 |
-| JWT stored in `AuthContext` after login | Satisfied. `localStorage` is not required, so the question is closed. | 4.2 |
-| Four authentication Playwright scenarios | Was substituted. Now exactly the four mandated behaviours. | 11.4, NFR-TD-005 |
-| Card position persists after reload (E2E) | Was implied. Now a criterion. | 11.4, AC-NFR-TD-006.3 |
-| `BaseModal` as the wrapper for forms | Was weakened. Now every form uses it, with an approved interpretation. | 8.5, FR-FE-016 |
-| `BaseButton` primary, secondary and destructive variants | Was named `danger` with an extra `ghost`. Corrected. | 8.5 |
-| `ApiError` with `statusCode` and `message`, `lib/toast.ts` success, error and loading wrappers | Was named `status`, no loading wrapper. Corrected. | 8.7, FR-FE-018 |
-| `/profile` pre-populated from `AuthContext` | Was fetched by the page. Corrected. | 8.2, FR-FE-015 |
-| README content, required screenshots, Postman for health, registration and login, repository hygiene, desktop and mobile verification | Were partly missing or unspecific. Now criteria. | 11.5, 11.7, 12.7, NFR-TD-010, 012, 013, 014, 021 |
-| Routes, blueprints, models, pages, search, debounce, drag-and-drop, polling, envelope, profile restrictions, guideline deliverables | Already satisfied by the design. | 5, 6, 7, 8 |
-
 ---
 
 ## 2. Design Goals and Constraints
@@ -72,7 +53,7 @@ The assignment text is not stored in the repository. The compliance review compa
 
 | Goal | Meaning for this design |
 | --- | --- |
-| Rubric fit | Every mandated item (eight blueprints, 26 routes, six models, six pages, three shared components, three hooks, three libraries) exists exactly once. |
+| Scope completeness | Every mandated item (eight blueprints, 26 routes, six models, six pages, three shared components, three hooks, three libraries) exists exactly once. |
 | Smallest sufficient design | No new table, route, library or role that a requirement does not force. Each addition is justified in Section 6.9. |
 | One owner per concern | Routes own HTTP, schemas own validation, services own rules and queries, hooks own client behaviour (BE-003 to BE-006, FE-007). |
 | Server is the authority | The backend recomputes order values, decides access and stores completion time. The frontend only proposes and displays. |
@@ -190,14 +171,14 @@ flowchart LR
 | Alternative | Why it was not chosen |
 | --- | --- |
 | Token in `localStorage` plus a JS-readable cookie for the server | Two JS-readable copies. No gain over the chosen design, and the cookie would not be HttpOnly. |
-| Full BFF proxy with the token only in an HttpOnly cookie | `AuthContext` would not hold a JWT, which conflicts with the assignment's `AuthContext` requirement. It also adds Route Handlers and a second hop for every call. |
+| Full BFF proxy with the token only in an HttpOnly cookie | `AuthContext` would not hold a JWT, which conflicts with FR-FE-003, which requires the session to be held in `AuthContext`. It also adds Route Handlers and a second hop for every call. |
 | Client Components fetch the initial data | Violates FR-FE-004 and FR-FE-005. |
 | Token in a URL or query string | Forbidden by FE-011. |
 | `credentials: "include"` with Flask reading the cookie | Needs credentialed CORS, CSRF protection and cookie parsing in Flask. More attack surface for no benefit. |
 
 **Known limit.** `AuthContext` holds the token in browser memory, so script running in the page (XSS) could read it, as it could from `localStorage`. HttpOnly protects the cookie copy only. Mitigation: React escaping, no `dangerouslySetInnerHTML` (NFR-SEC-009.2), no third-party scripts.
 
-**Assignment check.** The assignment requires the login page to store the JWT in `AuthContext` after login. It does not require `localStorage` or `sessionStorage`. This design stores the token in `AuthContext` (React state) and, for Server Components only, in an HttpOnly cookie. It therefore satisfies the assignment, no conflict exists, and the earlier open question about `localStorage` is closed. `localStorage` is not used.
+**Requirement coverage.** FR-FE-003 requires the login page to hold the session in `AuthContext`, and FR-FE-004 and FR-FE-005 require Server Component initial fetching. Neither requires `localStorage` or `sessionStorage`. This design stores the token in `AuthContext` (React state) and, for Server Components only, in an HttpOnly cookie, so both requirements hold. `localStorage` is not used.
 
 **Impacted requirements.** FR-AUTH-002, FR-FE-001, FR-FE-003, FR-FE-004, FR-FE-005, FR-FE-007, FR-FE-018, FR-FE-019, FR-FE-020, NFR-SEC-002, NFR-SEC-007, NFR-SEC-009, NFR-TD-010, EXT-001.
 
@@ -205,7 +186,7 @@ flowchart LR
 
 ### 4.3 OA-2: Board administrators, members and access
 
-**Selected decision.** There is no membership table, no membership route and no role column. The two assignment roles are derived from existing data and are per board.
+**Selected decision.** There is no membership table, no membership route and no role column. The two board roles of FR-BRD-006 are derived from existing data and are per board.
 
 | Role | Derivation |
 | --- | --- |
@@ -235,9 +216,9 @@ One function, `boards.service.assert_board_access(user_id, board_id, *, administ
 | View board analytics (R23) | Yes | 403 | 403 |
 | Receive notifications about the board (R21) | Yes, Section 4.6 | Yes, Section 4.6 | None |
 
-Oversight: the board response holds all active cards of the board, whoever they are assigned to, so the administrator oversees every card. Members see the same Kanban board because the assignment's members "organise work into columns" and "move cards". Analytics are administrator-only because the assignment assigns team-activity monitoring to administrators. This is a fixed scope choice. Relaxing it later would be a requirements change with no schema effect.
+Oversight: the board response holds all active cards of the board, whoever they are assigned to, so the administrator oversees every card (AC-FR-BRD-006.5). Members see the same Kanban board and may organise columns and move cards. Analytics are administrator-only (FR-ANL-001, AC-FR-BRD-006.3), because monitoring team activity is an administrator responsibility (FR-BRD-006). This is a fixed scope choice. Relaxing it later would be a requirements change with no schema effect.
 
-**Assignment contract.** The existing routes R12 and R13 accept exactly one of two optional request fields, `assignee_id` (UUID or null) and `assignee_email` (a registered user's email, case-insensitive). Sending both gives 400. `assignee_email` is resolved by `cards.service` through `users.service`. A value that names no registered user gives 400 `Assignee not found`, the same for both fields. The card response always shows `assignee_id`. These are request fields only. No route, model or database field is added.
+**Card-assignee contract.** The existing routes R12 and R13 accept exactly one of two optional request fields, `assignee_id` (UUID or null) and `assignee_email` (a registered user's email, case-insensitive). Sending both gives 400. `assignee_email` is resolved by `cards.service` through `users.service`. A value that names no registered user gives 400 `Assignee not found`, the same for both fields. The card response always shows `assignee_id`. These are request fields only. No route, model or database field is added.
 
 Authorization of an assignment change in `cards/service.py`, after the board access check. The whole request is authorized before any field is written, in one transaction, so a request that mixes ordinary fields with an unauthorized assignment change returns 403 and updates none of them:
 
@@ -273,7 +254,7 @@ Removing a member takes one `PATCH /api/cards/<id>` per active card. The interfa
 
 **Members in R05.** `BoardDetail.members` is one extra statement in `boards.service.get_board`: the administrator plus each user with active assigned cards on the board, with `id`, `name`, `email`, `role` and `assigned_cards` (count). Each user appears once.
 
-**Does this satisfy the assignment?** It gives administrators an in-application way to add, see and remove members, and members a way to track their tasks, with no new route or table, so it meets the minimum scenario. It is weaker than a membership table, and the limits are exact:
+**Design coverage and limitations.** It gives administrators an in-application way to add, see and remove members, and members a way to track their tasks (FR-BRD-006, FR-CRD-008, FR-FE-022), with no new route or table. It is weaker than a membership table, and the limits are exact:
 
 1. A member must hold a task. A user cannot be added to a board that has no cards, and cannot be "invited" without being given a card.
 2. Access follows task state. Soft-deleting, clearing or reassigning the last card withdraws access automatically through the derived membership rule. The interface warns before the user actions that cause it (the three cases of the access-loss warnings above), but the rule itself has no separate step.
@@ -285,11 +266,11 @@ Removing a member takes one `PATCH /api/cards/<id>` per active card. The interfa
 
 | Alternative | Effect |
 | --- | --- |
-| A. A `board_members` model with member management routes | A seventh model, new routes, changes to DC-001, NFR-API-003, NFR-MNT and the six-model and 26-route rubric items, plus new requirements and tests. Removes limits 1 to 3 and gives a real role field. |
+| A. A `board_members` model with member management routes | A seventh model, new routes, changes to DC-001, NFR-API-003, NFR-MNT and the closed inventories of six models and 26 routes, plus new requirements and tests. Removes limits 1 to 3 and gives a real role field. |
 | B. A user lookup route, for example `GET /api/users?email=` | One new route and a change to NFR-API-003. Removes only limit 4. Not needed if exact email is acceptable. |
 | C. Keep this design and relax analytics to all participants | No structural effect. Changes FR-ANL-001 and FR-BRD-006.3 only. |
 
-**Rationale.** The assignment requires two roles and administrator member management but fixes six models and the route inventory. Owner and assignment give the roles and a working workflow within those limits. Email resolution inside existing routes solves user discovery without a directory endpoint.
+**Rationale.** FR-BRD-006, FR-CRD-008 and FR-FE-022 need two roles and administrator member management, while DC-001 and NFR-API-003 fix six models and the route inventory. Ownership and card assignment give the roles and a working workflow within those limits. Email resolution inside existing routes solves user discovery without a directory endpoint.
 
 **Alternatives considered.** Every user can access every board (no 403 case). Owner-only access (no members). A JSON member list on `Board` (a hidden unapproved relation). Alternatives A and B above.
 
@@ -409,7 +390,7 @@ When the client's proposed value is computed the same way (spacing 1024 mirrored
 
 ### 4.6 OA-5: Notification events
 
-**Selected decision (approved).** The assignment says administrators monitor team activity through notifications but does not list the events. This is the approved minimum policy. It uses the existing `Notification` model and the existing routes R21 and R22. No route, table or push service is added.
+**Selected decision (approved).** FR-NTF-004 requires that administrators can monitor team activity through notifications, and the requirements do not list the events. This is the approved minimum policy. It uses the existing `Notification` model and the existing routes R21 and R22. No route, table or push service is added.
 
 | Event | Trigger | Recipients | Type | Message |
 | --- | --- | --- | --- | --- |
@@ -1293,7 +1274,7 @@ All three are in `frontend/components/shared/` and are the only button, badge an
 
 #### 8.5.1 BaseModal and the forms (approved interpretation)
 
-The assignment describes `BaseModal` as a reusable modal shell used as the wrapper for forms. This design wraps every form of the application in `BaseModal`:
+AC-FR-FE-016.5 requires `BaseModal` to be the reusable shell of every form. This design wraps every form of the application in `BaseModal`:
 
 | Form | Where it appears | `BaseModal` presentation |
 | --- | --- | --- |
@@ -1696,7 +1677,7 @@ Runner: Jest through `next/jest` with `jest-environment-jsdom`, `@testing-librar
 | AUTH-3 | Unauthenticated user is redirected to Login | Without a session, visit in turn `/`, `/boards/00000000-0000-4000-8000-000000000001` (a syntactically valid UUID that need not exist), `/my-tasks` and `/profile`. Each visit ends on `/login`, the login form is visible, and no private content is rendered (no "Log out" button, no board data, no Dashboard heading). | FR-FE-001, AC-FR-FE-001.2 |
 | AUTH-4 | After logout a protected page redirects to Login | Log in through the UI, click "Log out" and expect URL `/login`. Then visit `/` and `/profile`. Each ends on `/login` without private content. | FR-FE-001, FR-FE-003 |
 
-These are the four behaviours the assignment mandates, one scenario each. Registration is not one of them. It is covered by React Testing Library (`RegisterForm`), pytest (R01) and the Postman evidence, and the E2E tests create their users through R01 as setup.
+These are the four behaviours required by NFR-TD-005, one scenario each. Registration is not one of them. It is covered by React Testing Library (`RegisterForm`), pytest (R01) and the Postman evidence, and the E2E tests create their users through R01 as setup.
 
 **Eight-step Kanban workflow.** One test, `Kanban workflow`, with eight `test.step` blocks in order. Logging in through the UI with an API-created user is test setup, not a step.
 
@@ -1717,7 +1698,7 @@ These are the four behaviours the assignment mandates, one scenario each. Regist
 
 - A collection with one folder per blueprint, environment variables `baseUrl` (the Railway `/api` URL) and `token`. A login request stores `token` in the environment through a test script. Environment exports contain placeholders only.
 - Each request has test scripts for status code and for the envelope shape.
-- Mandatory minimum, as the assignment requires: the health check R26, registration R01 and login R02 against the deployed API (AC-NFR-TD-013.4).
+- Mandatory minimum (AC-NFR-TD-013.4): the health check R26, registration R01 and login R02 against the deployed API.
 - Recommended beyond that: the routes of Section 7.3, the four comment outcomes (201, 400, 401, 403), the 409 and 400 ordering cases, and member assignment by `assignee_email`. Full coverage of 26 routes is the target and is optional.
 
 ### 11.6 Other verification
@@ -2119,7 +2100,7 @@ The audit was produced by comparing the IDs parsed from `specs/requirements.md` 
 | Token held in browser memory by `AuthContext` | A script injected into the page could read it. | No `dangerouslySetInnerHTML`, React escaping, no third-party scripts. Accepted (Section 4.2). |
 | No rate limiting or lockout on login | Password guessing is not slowed. | Not in the stack or inventory. Accepted for this project. Noted for the evaluation. |
 | Membership derived from card assignment (OA-2) | A member must hold a task. Access follows task state. Removing a member takes one request per card, with partial-failure behaviour as in Section 4.3. Users are found by exact email only. The administrator cannot be changed. | Documented in Section 4.3 with exact limits. A membership model or a user lookup route would need human approval. |
-| Analytics limited to the administrator | A member cannot see analytics. | Matches the assignment's roles. A fixed scope choice. |
+| Analytics limited to the administrator | A member cannot see analytics. | Matches the administrator role of FR-BRD-006. A fixed scope choice. |
 | `BaseModal` page presentation | A reviewer may read "wrapper for forms" as overlay dialogs only. | Approved interpretation documented in Section 8.5.1. |
 | "Done" is recognised by column name | Renaming a column changes completion semantics for its cards. | The rename handler applies the rule to the column's active cards in the same transaction. Documented in OA-3. |
 | Purge of soft-deleted cards during container deletion | A second card-removal path. | Bounded by the six conditions of OA-6 and written into DB-019 and DB-020 (CL-021). An implementation that calls the purge from anywhere else violates the guideline. |
@@ -2152,7 +2133,7 @@ The audit was produced by comparing the IDs parsed from `specs/requirements.md` 
 
 This document is approved for implementation planning. The approval does not mean that anything is implemented or verified.
 
-**Decisions recorded and synchronised.** OA-1 to OA-6 and OQ-1 to OQ-7 and OQ-9 to OQ-15 are resolved in Sections 4 to 12. OQ-8 stays withdrawn. `.kiro/steering/project.md`, Sections 8.1 and 8.2 of the requirements, the requirement status labels and the database guidelines carry the same outcomes (CL-034). The assignment-compliance corrections are in CL-024 to CL-028, the member permission corrections in CL-029 and CL-030, the backend and frontend guideline alignment in CL-031 and CL-032, and the access-loss warning, synchronisation and wording corrections in CL-033 to CL-035.
+**Decisions recorded and synchronised.** OA-1 to OA-6 and OQ-1 to OQ-7 and OQ-9 to OQ-15 are resolved in Sections 4 to 12. OQ-8 stays withdrawn. `.kiro/steering/project.md`, Sections 8.1 and 8.2 of the requirements, the requirement status labels and the database guidelines carry the same outcomes (CL-034). The role, notification, end-to-end, frontend-contract and deliverable corrections are in CL-024 to CL-028, the member permission corrections in CL-029 and CL-030, the backend and frontend guideline alignment in CL-031 and CL-032, and the access-loss warning, synchronisation and wording corrections in CL-033 to CL-035.
 
 **Fixed scope choices and documented limitations.** These are chosen and are not unresolved architecture decisions:
 

@@ -5,7 +5,7 @@
 | Document | `specs/requirements.md` |
 | Project | RevoTask |
 | Phase | Phase 2, requirements engineering |
-| Status | Draft for review. No application code, test result, deployment result or evidence exists yet. |
+| Status | Approved baseline for implementation planning. No application code, test result, deployment result or evidence exists yet. |
 | Authority | The assignment requirements are mandatory constraints. `guidelines/*.md` and `.kiro/steering/*.md` are authoritative technical constraints. Guideline IDs (BE-, FE-, DB-) and architecture decisions (OA-1 to OA-6, defined in `.kiro/steering/project.md` and resolved in `specs/design.md` Section 4) are cited, not redefined. |
 | Companion documents | `specs/design.md` and `specs/tasks.md` (empty, later phases), `specs/CHANGELOG.md` (records guideline refinements from Phase 1, requirements refinements from Phase 2, and corrections driven by the Phase 3 design review), `docs/violation-report.md` (pending) |
 
@@ -1364,7 +1364,7 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
 
 - **Type:** AD | **Status:** Ready | **Source:** Assignment; CHANGELOG.md | **Verification:** inspection
 - **Requirement:** THE SYSTEM SHALL keep a CHANGELOG with at least five genuine before-and-after refinement entries.
-- **Note:** At the time of writing the CHANGELOG holds entries CL-001 to CL-035. CL-001 to CL-013 are Phase 1 guideline refinements. CL-014 to CL-020 are Phase 2 requirements refinements. CL-021 to CL-035 are Phase 3 corrections: CL-021 covers database guidelines DB-019 and DB-020 and the requirements criterion AC-DC-006.3, CL-022 to CL-030 and CL-033 to CL-035 cover requirements refinements (CL-033 to CL-035 also cover the design, the project steering and the database guidelines), including those from the assignment-compliance review, and CL-031 and CL-032 cover the backend and frontend guidelines. Whether they satisfy the assignment is for the reviewer to judge. This document does not assert it.
+- **Note:** At the time of writing the CHANGELOG holds entries CL-001 to CL-036. CL-001 to CL-013 are Phase 1 guideline refinements. CL-014 to CL-020 are Phase 2 requirements refinements. CL-021 to CL-036 are Phase 3 corrections: CL-021 covers database guidelines DB-019 and DB-020 and the requirements criterion AC-DC-006.3, CL-022 to CL-030 and CL-033 to CL-035 cover requirements refinements (CL-033 to CL-035 also cover the design, the project steering and the database guidelines), including those from the assignment-compliance review, CL-031 and CL-032 cover the backend and frontend guidelines, and CL-036 covers the design documentation normalization and approval-status alignment of the design and requirements documents. Whether they satisfy the assignment is for the reviewer to judge. This document does not assert it.
 - **Acceptance criteria:**
   - `AC-NFR-TD-018.1` Given `specs/CHANGELOG.md`, then it holds at least five entries, each with the original output, the problem found, the refinement and the corrected output.
   - `AC-NFR-TD-018.2` Given each entry, then it records a real event and no entry is invented.
