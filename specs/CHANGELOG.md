@@ -1,15 +1,15 @@
 # RevoTask Specification and Guideline CHANGELOG
 
-This changelog records genuine refinements made to the AI-generated engineering guidelines after human review. Each entry quotes or summarizes the original guideline text as it was generated, describes the review finding, and shows the corrected text.
+This changelog records genuine refinements made after human review to the AI-generated engineering guidelines (Phase 1) and to `specs/requirements.md` (Phase 2). Each entry quotes or summarizes the original text as it was generated, describes the review finding, and shows the corrected text.
 
 Scope and honesty notes:
 
-- The entries cover guideline documents only. No application code exists yet. Code violations are tracked separately in `docs/violation-report.md`, which is still pending.
-- The original outputs were not committed before refinement (the repository history contains only the initial setup commit). The "Original output" fields give the text of the guidelines as first generated.
+- Entries CL-001 to CL-013 cover guideline documents. Entries from CL-014 cover `specs/requirements.md`. No application code exists yet. Code violations are tracked separately in `docs/violation-report.md`, which is still pending.
+- The unrefined first drafts were not committed as separate Git revisions; the repository history records the reviewed and refined documents. The "Original output" fields preserve the wording documented during review.
 - No measurements or improvement metrics are claimed.
 - In entries marked "Phase 1.2", the problem was first listed as an open gap in the Phase 1.1 report, and the reviewer then directed the correction.
 
-Phases: **Phase 1** generated the guidelines and steering files. **Phase 1.1** applied targeted corrections after human review. **Phase 1.2** applied further corrections. **Phase 1.3** aligned three guidelines with explicit rubric requirements.
+Phases: **Phase 1** generated the guidelines and steering files. **Phase 1.1** applied targeted corrections after human review. **Phase 1.2** applied further corrections. **Phase 1.3** aligned three guidelines with explicit rubric requirements. **Phase 2** drafted `specs/requirements.md` and then refined it after human review.
 
 ---
 
@@ -129,3 +129,52 @@ Phases: **Phase 1** generated the guidelines and steering files. **Phase 1.1** a
 - **Problem found in review:** The current assignment requires strictly owner-only editing and deletion. The wording "automatically" and the approval path for exceptions implied that an override could be added later.
 - **Refinement made:** The sentence permitting exceptions through design approval was removed. The override sentence now says "Neither a board administrator nor a board owner may override this restriction."
 - **Corrected output:** BE-024 states strict owner-only behaviour with no exception clause. Board access (BE-023) is still required in addition.
+## CL-014. No premature statement about roles and permissions (Phase 2)
+- **Requirements:** Section 1.3 (actor "Authenticated user"), Section 4.1 introduction, FR-CMT-005
+- **Principle:** An unresolved decision (OA-2) must not be answered by a side remark.
+- **Original output:** Section 1.3 said the authenticated user is "The only user role. There is no administrator role and no per-board role in the assignment." Section 4.1 said "Role-based permissions do not exist." FR-CMT-005 said ownership applies "regardless of any board role".
+- **Problem found in review:** OA-2 (board membership and administrator permissions) is open in `project.md`. The statements decided that no role or permission model exists, which contradicts that status and could be read as a design decision.
+- **Refinement made:** Section 1.3 now says the assignment names no other actor and that whether boards have members, administrators or other permission levels is unresolved (OA-2). The Section 4.1 introduction names the permission model as unresolved. FR-CMT-005 now says "regardless of board ownership or any board-level permission". Owner-only comment editing is unchanged.
+- **Corrected output:** No requirement states or denies the existence of roles. No role, table or endpoint was added.
+## CL-015. WIP applicability question withdrawn (Phase 2)
+- **Requirements:** FR-FE-010, OQ-8
+- **Principle:** Do not keep an open question that an authoritative guideline already answers.
+- **Original output:** FR-FE-010 stated the rule for "a column" and carried the note "Whether the warning applies to every column or only to one named column is not fixed (OQ-8)." Section 8.2 listed OQ-8 as open and FR-FE-010 had the status "Depends on OQ-8".
+- **Problem found in review:** FE-025 says "A column whose active card count exceeds `WIP_LIMIT` shows a visual, non-blocking indication" using "the active cards already loaded for that column". It makes no exception for particular columns, so the question was already answered.
+- **Refinement made:** OQ-8 was withdrawn and its number is not reused. FR-FE-010 no longer depends on it, and its note and second acceptance criterion now follow FE-025, including a text label such as "WIP limit exceeded". `WIP_LIMIT = 4`, the non-blocking behaviour and the frontend-derived count are unchanged.
+- **Corrected output:** FR-FE-010 has status "Ready" and matches FE-025.
+## CL-016. Response envelope criterion no longer demands every status from every route (Phase 2)
+- **Requirements:** NFR-API-001 (AC-NFR-API-001.1)
+- **Principle:** An acceptance criterion must test the rule and not demand behaviour a route cannot have.
+- **Original output:** AC-NFR-API-001.1 said "Given responses from every route in the inventory for success, 400, 401, 403, 404 and 409, then the only top-level key is `data` or `error`."
+- **Problem found in review:** Read literally, the criterion required each route to produce each of those statuses. For example, GET /api/health has no 403 and no 409, so the criterion could not be satisfied.
+- **Refinement made:** The criterion now applies to any success or error response that a route in the inventory can produce, and requires the body to be `{ "data": ... }` or `{ "error": "..." }`.
+- **Corrected output:** The envelope rule covers every applicable response without prescribing statuses per route.
+## CL-017. Server Component wording aligned with FE-002 and FE-003 (Phase 2)
+- **Requirements:** NFR-MNT-005 (AC-NFR-MNT-005.3 and the requirement statement)
+- **Principle:** A requirement must not be stricter than the guideline it cites.
+- **Original output:** AC-NFR-MNT-005.3 said "Given any `page.tsx` or `layout.tsx`, then it has no `"use client"` directive (inspection)."
+- **Problem found in review:** FE-002 makes components Server Components by default and permits `"use client"` on the smallest component that needs it. FE-003 forbids marking a page as client "merely because a child needs interactivity". It does not forbid `"use client"` on every page or layout. The criterion was stronger than the guidelines. The assignment-specific rule that / and /boards/[id] are Server Components is separate and stays in FR-FE-004 and FR-FE-005.
+- **Refinement made:** The criterion now says components are Server Components by default, `"use client"` appears only where state, effects, event handlers, browser APIs or Context are needed, and interactive parts of a page are extracted into the smallest suitable Client Component. The requirement statement was aligned.
+- **Corrected output:** NFR-MNT-005 states the FE-002 and FE-003 rule and no more.
+## CL-018. Notification pagination: invalid values are not an open question (Phase 2)
+- **Requirements:** FR-NTF-001, NFR-PRF-002, OQ-3
+- **Principle:** Decided behaviour is stated once and not reopened.
+- **Original output:** OQ-3 listed "Default and maximum `per_page`, behaviour for invalid values, and names of pagination fields". NFR-PRF-002 accepted that a `per_page` above the maximum gives "400 or the value is capped as fixed in design".
+- **Problem found in review:** FR-NTF-001 already requires 400 for invalid `page` or `per_page`. Listing invalid-value behaviour in OQ-3, and allowing a cap in NFR-PRF-002, contradicted it.
+- **Refinement made:** FR-NTF-001 keeps 400 for a non-positive-integer value and for a `per_page` above the maximum. NFR-PRF-002 now requires 400 above the maximum. OQ-3 keeps only the numeric default and maximum and the names of pagination fields other than `unread_count`.
+- **Corrected output:** One behaviour for invalid pagination values, and an open question limited to what is undecided.
+## CL-019. Comment test scenarios stated unambiguously (Phase 2)
+- **Requirements:** NFR-TD-002 (AC-NFR-TD-002.4)
+- **Principle:** Assignment-mandated test cases are countable.
+- **Original output:** NFR-TD-002 required "four named pytest cases", while its fourth criterion described one scenario covering both edit and delete: "a test where a second user with board access edits and one where they delete the first user's comment, then each asserts HTTP 403".
+- **Problem found in review:** "Four named cases" and a fourth case that needs two tests did not agree, so a reader could count four tests or five.
+- **Refinement made:** The statement now lists the four mandatory scenarios (201, 400, 401, and 403 for non-owner edit and delete). Criterion 4 says the edit and the delete are separate tests that each assert 403, so scenario 4 has two tests.
+- **Corrected output:** Four scenarios and their tests are stated explicitly. The criteria IDs and meaning are unchanged.
+## CL-020. Delivery obligations limited to what the assignment requires (Phase 2)
+- **Requirements:** NFR-TD-012, NFR-TD-013, NFR-TD-014, NFR-TD-017, NFR-TD-020, FR-ANL-005, NFR-PRF-001, NFR-DI-001, NFR-API-003, NFR-UX-002, NFR-UX-005, NFR-MNT-004, NFR-SEC-008, DC-009, Sections 1.5 and 7.2
+- **Principle:** Requirements and acceptance criteria must not add work that neither the assignment nor a guideline asks for.
+- **Original output:** NFR-TD-013 required Postman evidence covering "each of the 26 routes" and the four comment outcomes. NFR-TD-014 required screenshots "of each of the six frontend routes". Other criteria required a clean-machine README reproduction, a task reference for every requirement, SQL statement-count tests, an upgrade/downgrade/upgrade migration run, a linter run, Playwright touch emulation, a Playwright run for keyboard moves, a log-capture test, and a per-route malformed-id test. NFR-TD-020 stated the Violation Report obligation without saying when it applies.
+- **Problem found in review:** The assignment asks for "Postman evidence for API verification" and "relevant application screenshots and evidence" without fixing their coverage, so the criteria turned optional improvements into mandatory work. The other items were verification techniques the guidelines do not demand. NFR-TD-020 could be read as already due, although no application code exists.
+- **Refinement made:** Postman route coverage, the four-outcome Postman evidence, the clean-machine README check, the per-requirement task reference, the migration round trip and the two statement-count tests are now marked `[Optional]`, and Section 1.5 and 7.2 explain that such criteria are not needed for acceptance. A mandatory criterion that Postman evidence exists was added to NFR-TD-013 (AC-NFR-TD-013.4). The screenshot criterion now asks for relevant screenshots. Playwright touch emulation and the Playwright keyboard-move check were replaced by inspection and React Testing Library, and the linter, log-capture, malformed-id and route-table checks may be done by inspection or one shared test. NFR-TD-020 now states that the report is a final-delivery obligation, becomes due only after application code is generated and reviewed, and stays PENDING until then.
+- **Corrected output:** The assignment's evidence obligations are unchanged and optional extras are labelled. No violation or evidence was invented.
