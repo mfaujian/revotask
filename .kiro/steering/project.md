@@ -45,20 +45,18 @@ RevoTask is a Trello-like task management app. It is a student assignment and po
 
 They are built from the existing models and architecture. They do not justify new tables or endpoints.
 
-## Open architecture decisions
+## Architecture decisions
 
-Do not resolve these silently in code or in guidelines. Each must be decided in `specs/requirements.md` and `specs/design.md` first.
+OA-1 to OA-6 were open until the design phase. They are approved and recorded in `specs/design.md` Section 4. Do not change a decision silently in code or in guidelines. Change `specs/design.md` and `specs/requirements.md` first.
 
-| ID   | Decision                                                                                                                         | Why it needs resolution                                                                                                                       |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| OA-1 | How authentication works across the client and the server. The design must keep both the assignment's client-side `AuthContext` token requirement and Server Component initial data fetching for `/` and `/boards/[id]`. It must define: (a) the client-side `AuthContext` token and its storage, (b) how Server Components get server-side authentication access, (c) whether an HttpOnly cookie is used for storage, (d) whether a Next.js BFF/Route Handler proxy is used, and (e) the credential-forwarding and 401 redirect behaviour on the server. | Server Components cannot read `localStorage` or React Context, so `AuthContext` alone cannot authenticate them. The choice affects security, CORS, `NEXT_PUBLIC_API_BASE_URL` and `API_BASE_URL` values, route protection and where data is fetched. No option is selected in the guidelines. |
-| OA-2 | Board membership and administrator permissions.                                                                                  | No membership model or membership routes are mandated, yet every board-scoped check depends on who may access a board.                        |
-| OA-3 | How card completion time is recorded for weekly analytics.                                                                       | `updated_at` changes on every edit, so it cannot give a reliable completion date. No history table is allowed without approval.               |
-| OA-4 | Card and column ordering concurrency and re-indexing strategy (locking, collision threshold, conflict response).                            | Concurrent drops or reorders can produce equal or stale Float values. The algorithm affects the cards service and the API contract.                       |
-| OA-5 | Which events create notifications.                                                                                               | The notification endpoint and bell exist, but the producing events and their recipients are not defined.                                      |
-| OA-6 | Semantics of deleting a Board or a non-empty Column.                                                                             | Cards are soft-deleted, so a cascade could hide or destroy them. The behaviour must be explicit before any delete is built.                   |
-
-Until a decision is resolved, implement only the parts that do not depend on it, and record assumptions in the spec rather than in code.
+| ID   | Selected decision (see `specs/design.md`) |
+| ---- | ----------------------------------------- |
+| OA-1 | Section 4.2. The JWT is held in memory in `AuthContext` and sent as a Bearer header straight to Flask. An HttpOnly session cookie, written by a Server Action, lets Server Components forward the same token, so `/` and `/boards/[id]` are fetched in Server Components. No BFF, no Route Handler and no `localStorage`. The route guard is `proxy.ts` (`middleware.ts` before Next.js 16). A client 401 is handled by `useErrorHandler`, a server 401 redirects to `/login?reason=expired`. CORS uses an origin allow-list without credentials. |
+| OA-2 | Section 4.3. The administrator is the board creator (`Board.owner_id`). A member is a non-owner assigned to at least one active card of the board. Roles are derived per board, with no membership table, route or role column. The administrator assigns by `assignee_id` or `assignee_email` through the existing card routes, and is the only one who may rename or delete the board, delete columns, assign other users, replace or clear another member's assignment, or view analytics. A member may assign an unassigned card to themselves, clear their own assignment, and delete only an unassigned card or a card assigned to themselves. Comment edit and delete stay author-only. |
+| OA-3 | Section 4.4. The nullable `Card.completed_at` is set when a card enters a Done column and cleared when it leaves. The UTC week runs from Monday to Monday. `updated_at` is never used. |
+| OA-4 | Section 4.5. Spacing 1024.0, midpoint insertion, collision threshold 1e-6, re-index in the same transaction. Row locks follow one hierarchy: Board, then Columns sorted by UUID, then Cards sorted by UUID, with revalidation after locking. 409 is used for a stale column list, a changed resource and as a defensive deadlock fallback. |
+| OA-5 | Section 4.6. Three events create notifications: card assigned, comment added, card moved into Done. Recipients are the card's assignee and the board administrator, minus the acting user, each once. Only `cards/service.py` and `comments/service.py` call `notifications.service.create_notification`, in the triggering transaction. |
+| OA-6 | Section 4.7. A board or column with active cards cannot be deleted (409). An eligible container is deleted together with an explicit purge of its already soft-deleted cards, comments and notifications in the same transaction. `DELETE /api/cards/<id>` always soft-deletes (DB-019, DB-020). |
 
 ## Working agreement
 

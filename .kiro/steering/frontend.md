@@ -5,7 +5,7 @@ fileMatchPattern: ["frontend/**/*.ts", "frontend/**/*.tsx"]
 
 # RevoTask Frontend Engineering Guidelines
 
-Scope: everything under `frontend/` (Next.js App Router, React, TypeScript, Tailwind CSS, react-hot-toast). API contract rules live in `backend.md`. Rules that depend on an unresolved architecture decision refer to the decision by ID (OA-1 to OA-6), recorded in `.kiro/steering/project.md`.
+Scope: everything under `frontend/` (Next.js App Router, React, TypeScript, Tailwind CSS, react-hot-toast). API contract rules live in `backend.md`. Rules that depend on an architecture decision refer to the decision by ID (OA-1 to OA-6). The decisions are recorded in `specs/design.md` Section 4.
 
 Route paths follow the mandatory inventory in `backend.md` BE-013. The query parameter `search` is the recommended name for card text search (`backend.md` BE-014), and `assignee=me` is assignment-mandated. Detailed contracts are maintained in `specs/`.
 
@@ -71,7 +71,7 @@ Predictable locations reduce search time and prevent duplicated modules.
 All HTTP requests to the Flask API go through `frontend/lib/apiClient.ts`. Components, hooks and pages must not call `fetch` or `axios` against the API directly. `apiClient` owns the base URL, headers, JSON parsing, unwrapping of the `{ "data": ... }` envelope, conversion of `{ "error": ... }` into a typed `ApiError`, and optional `AbortSignal` support. `apiClient` must not import React `AuthContext` or manipulate React session state. Reacting to a 401 is the job of the caller (FE-008, FE-019).
 
 **Rationale:**
-One entry point keeps authentication, error handling and cancellation consistent and gives one place to change when the auth architecture is decided (OA-1).
+One entry point keeps authentication, error handling and cancellation consistent and gives one place to change if the auth architecture changes (OA-1, `specs/design.md` Section 4.2).
 
 **RevoTask Example:**
 `useNotifications` calls `apiClient.get("/notifications")` and receives the unwrapped array or a typed `ApiError`.
@@ -81,7 +81,7 @@ One entry point keeps authentication, error handling and cancellation consistent
 ### [FE-006] API base URL from environment
 
 **Rule:**
-The Flask API base URL comes from two assignment-mandated environment variables: `NEXT_PUBLIC_API_BASE_URL` for Client Components, and `API_BASE_URL` for Server Components. Both are read only in `lib/apiClient.ts`, which selects the correct one for the runtime that is making the request. Both are documented with placeholder values in `frontend/.env.example`. No secret may use the `NEXT_PUBLIC_` prefix. Final values and the credential-forwarding strategy are specified in the design phase (OA-1). If a Next.js BFF is selected, `NEXT_PUBLIC_API_BASE_URL` may target the same-origin proxy while `API_BASE_URL` points to the internal Flask API.
+The Flask API base URL comes from two assignment-mandated environment variables: `NEXT_PUBLIC_API_BASE_URL` for Client Components, and `API_BASE_URL` for Server Components. Both are read only in `lib/apiClient.ts`, which selects the correct one for the runtime that is making the request. Both are documented with placeholder values in `frontend/.env.example`. No secret may use the `NEXT_PUBLIC_` prefix. Credential forwarding is decided in `specs/design.md` Section 4.2 (OA-1): no BFF or proxy is used, so both variables point to the Flask API.
 
 **Rationale:**
 `NEXT_PUBLIC_` variables are embedded in the browser bundle and are public. A server-only variable is not exposed to the browser and can point to an internal address that clients cannot reach.
@@ -109,7 +109,7 @@ Card moving lives in `useDragAndDrop`. Components only attach the handlers retur
 
 **Rule:**
 The application uses an `AuthContext` (in `frontend/context/`) as the single source of client-side authenticated-user and session state, and it is responsible for the JWT storage requirement specified by the assignment. Client Components read it through one hook, such as `useAuth`. Login, logout and session-expiry handling go through the context. Responsibility for a 401 is split as follows:
-- `apiClient` performs HTTP requests and throws a typed `ApiError` (with the status code). It does not import `AuthContext` and does not change session state itself.
+- `apiClient` performs HTTP requests and throws a typed `ApiError` (with `statusCode` and `message`). It does not import `AuthContext` and does not change session state itself.
 - `useErrorHandler` handles client-side `ApiError` values. A client-side 401 calls logout through `AuthContext` (FE-019).
 - Server-side 401 handling uses the server authentication mechanism approved under OA-1, with an appropriate redirect. It does not use `AuthContext`.
 
@@ -123,13 +123,13 @@ One provider avoids inconsistent copies of the user and token. Keeping the HTTP 
 ### [FE-009] Server Components cannot see AuthContext or localStorage
 
 **Rule:**
-Server Components cannot access browser `localStorage` or client-side React Context. Never assume the JWT held in `AuthContext` is automatically available to a Server Component, a route handler, or any other code that runs on the server. Server Components must not import `useAuth` or read `window`, `document` or `localStorage`. `AuthContext` remains responsible for client-side user and session state. Server Components therefore need a separately available, secure server-side authentication mechanism. How the two are kept consistent is open decision OA-1, pending approval in `specs/design.md`.
+Server Components cannot access browser `localStorage` or client-side React Context. Never assume the JWT held in `AuthContext` is automatically available to a Server Component, a route handler, or any other code that runs on the server. Server Components must not import `useAuth` or read `window`, `document` or `localStorage`. `AuthContext` remains responsible for client-side user and session state. Server Components therefore need a separately available, secure server-side authentication mechanism. How the two are kept consistent is decided in `specs/design.md` Section 4.2 (OA-1): the token also lives in an HttpOnly cookie, written by a Server Action, that Server Components read.
 
 **Rationale:**
 Server Components run on the server before the browser exists. React Context and `localStorage` exist only in the browser. Code that ignores this either breaks the build or silently renders unauthenticated pages.
 
 **RevoTask Example:**
-`app/boards/[id]/page.tsx` cannot read a token from `AuthContext`. To call `GET /api/boards/<id>` it needs the server-side mechanism that OA-1 will define.
+`app/boards/[id]/page.tsx` cannot read a token from `AuthContext`. To call `GET /api/boards/<id>` it needs the server-side mechanism of OA-1, the HttpOnly session cookie.
 ---
 
 ### [FE-010] Server Component initial data fetching is mandatory
@@ -139,13 +139,13 @@ The assignment requires these initial authenticated data requests to be made in 
 - `/` (`app/page.tsx`) is a Server Component that fetches initial board data from `GET /api/boards`.
 - `/boards/[id]` (`app/boards/[id]/page.tsx`) is a Server Component that fetches initial board data from `GET /api/boards/<id>`.
 
-These requests must not be permanently moved to Client Components. Client Components handle interactive state, drag-and-drop, search and other browser interactions, and receive the initial data as props. The precise JWT synchronization mechanism (browser storage with `AuthContext`, an HTTP-only cookie, or a Next.js BFF/Route Handler proxy) remains OA-1, pending approval in `specs/design.md`. Until then, no guideline or component may select a permanent workaround. Any temporary stand-in used during development must be clearly marked temporary and must not be treated as the architecture.
+These requests must not be permanently moved to Client Components. Client Components handle interactive state, drag-and-drop, search and other browser interactions, and receive the initial data as props. The JWT synchronization mechanism is decided in `specs/design.md` Section 4.2 (OA-1): `AuthContext` holds the token and an HttpOnly cookie, written by a Server Action, lets Server Components forward it. No other permanent workaround is allowed. Any temporary stand-in used during development must be clearly marked temporary and must not be treated as the architecture.
 
 **Rationale:**
 The assignment mandates server-side initial fetching, and it renders the first view without a client round trip. The token transport decides how Server Components authenticate, and choosing it silently would create a security-relevant architecture that nobody reviewed. This guideline fixes the requirement, not the mechanism.
 
 **RevoTask Example:**
-`app/boards/[id]/page.tsx` fetches the complete nested board through `apiClient` (using `API_BASE_URL`) and passes it to the client `BoardView` component. `BoardView` owns drag-and-drop and search. How the server request is authenticated is defined by the OA-1 outcome. Only the credential attachment inside `lib/apiClient.ts` changes.
+`app/boards/[id]/page.tsx` fetches the complete nested board through `apiClient` (using `API_BASE_URL`) and passes it to the client `BoardView` component. `BoardView` owns drag-and-drop and search. The server request is authenticated with the token that the page reads from the session cookie and passes to `apiClient` (OA-1).
 ---
 
 ### [FE-011] Secure handling of credentials
@@ -164,7 +164,7 @@ The login form posts to `POST /api/auth/login` through `apiClient`, and error to
 ### [FE-012] Route protection
 
 **Rule:**
-Pages that require login must redirect unauthenticated users to the login page, and must never show private UI to a logged-out user. Protection is a usability measure only. The backend remains the only authority for authorization. The mechanism (client guard or server middleware) depends on OA-1.
+Pages that require login must redirect unauthenticated users to the login page, and must never show private UI to a logged-out user. Protection is a usability measure only. The backend remains the only authority for authorization. The mechanism is the route guard `proxy.ts` (`middleware.ts` on Next.js versions before 16), decided in OA-1.
 
 **Rationale:**
 Frontend checks can be bypassed. They guide users but do not secure data.
@@ -179,33 +179,33 @@ A logged-out visit to `/boards` shows the login page. Direct API calls without a
 ### [FE-013] Mandatory shared components
 
 **Rule:**
-Three reusable components are mandatory and live in `frontend/components/shared/`: `BaseButton.tsx`, `BaseBadge.tsx` and `BaseModal.tsx`. All buttons, badges and modal dialogs in the application must use them.
+Three reusable components are mandatory and live in `frontend/components/shared/`: `BaseButton.tsx`, `BaseBadge.tsx` and `BaseModal.tsx`. All buttons, badges and modal dialogs in the application must use them, and every form in the application uses `BaseModal` as its reusable shell, in the presentation that FE-017 defines for it.
 
 **Rationale:**
 Shared base components give one consistent look, one accessibility implementation, and one place to change styling.
 
 **RevoTask Example:**
-The "Add card" action uses `BaseButton`. A priority label uses `BaseBadge`. The card detail dialog uses `BaseModal`.
+The "Add card" action uses `BaseButton`. A priority label uses `BaseBadge`. The card detail dialog and the add-card form use `BaseModal` as an overlay, and the login form on `/login` uses `BaseModal` with `presentation="page"`.
 
 ---
 
 ### [FE-014] Avoid one-off equivalents
 
 **Rule:**
-Do not create a one-off button, badge or modal component, or inline-styled copies of them, when a shared component exists. If a variant is needed, add a typed prop to the shared component.
+Do not create a one-off button, badge or modal component, or inline-styled copies of them, when a shared component exists. If a variant is needed, add a typed prop to the shared component. The required `BaseButton` variants are exactly `primary`, `secondary` and `destructive`. Do not add `danger`, `ghost` or any other `BaseButton` variant unless a future approved requirement adds it. `BaseBadge` has its own colour variants, which are independent of the `BaseButton` variants.
 
 **Rationale:**
 Parallel components diverge visually and in accessibility behaviour.
 
 **RevoTask Example:**
-A "danger" button is `BaseButton` with `variant="danger"`, not a new `DeleteButton` component.
+A delete action is `BaseButton` with `variant="destructive"`, not a new `DeleteButton` component.
 
 ---
 
 ### [FE-015] BaseButton behaviour
 
 **Rule:**
-`BaseButton` renders a real `<button>`, defaults to `type="button"`, supports variants and a loading state that disables the button, and forwards native button props and refs.
+`BaseButton` renders a real `<button>`, defaults to `type="button"`, supports the `primary`, `secondary` and `destructive` variants and a loading state that disables the button, and forwards native button props and refs.
 
 **Rationale:**
 Default `type="submit"` buttons cause accidental form submissions. A loading state prevents double submits.
@@ -218,7 +218,7 @@ The login form's submit button is `BaseButton type="submit" loading={isSubmittin
 ### [FE-016] BaseBadge for priority, overdue and WIP indication
 
 **Rule:**
-Priority, overdue and WIP indicators use `BaseBadge` variants. Meaning must not rely on colour alone. Each badge includes readable text or an accessible label.
+Priority, overdue and WIP indicators use `BaseBadge` variants (not `BaseButton` variants). Meaning must not rely on colour alone. Each badge includes readable text or an accessible label.
 
 **Rationale:**
 Colour-only status is inaccessible to colour-blind users and screen reader users.
@@ -231,13 +231,16 @@ An overdue card shows a `BaseBadge variant="danger"` labelled "Overdue".
 ### [FE-017] BaseModal accessibility
 
 **Rule:**
-`BaseModal` uses `role="dialog"`, `aria-modal="true"` and an accessible title. It traps and restores focus, closes on Escape, supports closing from a visible control, and prevents background scrolling while open.
+`BaseModal` is the reusable shell of every form and has two presentations, selected by the `presentation` prop.
+
+- **Overlay** (the default) is used by forms opened from a page: create board, add column, add card, member management, card detail with comments, and confirmations. It uses `role="dialog"` and `aria-modal="true"` and has an accessible title. It traps and restores focus, closes on Escape, supports closing from a visible control, and prevents background scrolling while open.
+- **Page** (`presentation="page"`) is used by the forms that are the content of a route: `/register`, `/login` and `/profile`. It wraps the form in the same shell and keeps a semantic heading, labelled fields and an accessible form structure. It does not claim dialog semantics: it has no `role="dialog"` and no `aria-modal`, does not trap focus, has no Escape or close control, no scroll lock, and never behaves like an always-open overlay.
 
 **Rationale:**
-Modals that do not manage focus trap keyboard and screen reader users.
+Modals that do not manage focus trap keyboard and screen reader users. A page whose content is a form is not a dialog, and presenting it as one would mislead assistive technology and trap focus on the whole page.
 
 **RevoTask Example:**
-Closing the card detail dialog returns focus to the card that opened it.
+Closing the card detail dialog returns focus to the card that opened it. The login form on `/login` uses `presentation="page"`: it has a heading and labelled fields and no dialog role.
 
 ---
 
@@ -259,13 +262,13 @@ Single-responsibility hooks stay small, testable and reusable.
 ### [FE-019] useErrorHandler contract
 
 **Rule:**
-`useErrorHandler` handles client-side errors. It accepts any thrown value and returns a handler that distinguishes `ApiError` (with status) from network failure and unknown errors, shows a message through react-hot-toast, and, for a 401 `ApiError`, calls logout through `AuthContext`. It is the only place where a client-side 401 triggers logout (FE-008). Components and hooks must not call `toast.error` directly for API failures. Server-side 401 responses are not handled by this hook, because hooks do not run in Server Components. They follow the approved server authentication mechanism and redirect (FE-008, OA-1).
+`useErrorHandler` handles client-side errors. It accepts any thrown value and returns a handler that distinguishes an `ApiError` (checking `ApiError.statusCode`) from network failure and unknown errors, shows a message through react-hot-toast, and, for an `ApiError` whose `statusCode` is 401, calls logout through `AuthContext`. It is the only place where a client-side 401 triggers logout (FE-008). Components and hooks must not call `toast.error` directly for API failures. Server-side 401 responses are not handled by this hook, because hooks do not run in Server Components. They follow the server authentication mechanism and redirect of `specs/design.md` Section 4.2 (FE-008, OA-1).
 
 **Rationale:**
 Centralized client handling keeps messages consistent and prevents silent failures. A single owner for logout avoids duplicate or conflicting session changes.
 
 **RevoTask Example:**
-A 403 from `PATCH /api/cards/<id>/position` shows the backend's `error` string as a toast through `useErrorHandler`. A 401 from the same call shows a session-expired message and logs the user out via `AuthContext`.
+An `ApiError` with `statusCode` 403 from `PATCH /api/cards/<id>/position` shows its `message`, the backend's `error` string, as a toast through `useErrorHandler`. A `statusCode` of 401 from the same call shows a session-expired message and logs the user out via `AuthContext`.
 ---
 
 ### [FE-020] Hook rules
@@ -441,13 +444,13 @@ With `unread_count` of 3, the bell has the accessible label "Notifications, 3 un
 ### [FE-033] Notification triggers are not a frontend concern
 
 **Rule:**
-The frontend must not invent notification-producing behaviour, such as creating notifications on drag events. It only reads what the backend returns. The set of events that create notifications is open (OA-5).
+The frontend must not invent notification-producing behaviour, such as creating notifications on drag events. It only reads and polls what the backend returns. Notification generation is a backend responsibility. The backend creates notifications for exactly three events: a card is assigned, a comment is added, and a card is moved into a Done column (OA-5, `specs/design.md` Section 4.6). The frontend never creates a notification.
 
 **Rationale:**
 Creating notifications on the client is not secure and would require unapproved endpoints.
 
 **RevoTask Example:**
-Assigning a card shows a bell update only if the backend creates a notification for it.
+Assigning a card shows a bell update only because the backend created a notification for an approved event and the next 30-second poll returned it.
 
 ---
 
@@ -482,7 +485,7 @@ Strict typing catches API shape mismatches at compile time.
 ### [FE-036] API error handling
 
 **Rule:**
-Every request path handles failure. `apiClient` throws a typed `ApiError` carrying the HTTP status and the backend `error` string. Callers handle it through `useErrorHandler`. Network failures and non-JSON responses also become `ApiError` values. Success paths never swallow errors.
+Every request path handles failure. `apiClient` throws a typed `ApiError` carrying `statusCode` (the HTTP status) and `message` (the backend `error` string). Callers handle it through `useErrorHandler`. Network failures and non-JSON responses also become `ApiError` values. Success paths never swallow errors.
 
 **Rationale:**
 Consistent errors give users feedback and make debugging possible.
@@ -560,7 +563,7 @@ Toasts use react-hot-toast's polite live region defaults, and the bell is a `<bu
 ### [FE-042] Priority, overdue and weekly completion indicators
 
 **Rule:**
-Priority, overdue and weekly completion are displayed as read-only indicators computed from API data, using `BaseBadge` for badges. Overdue is determined from server timestamps and the due date in UTC, then displayed in local time. Weekly completion figures come from the analytics API and are never computed from client-side card lists. Do not display weekly completion figures until the completion tracking decision (OA-3) is resolved.
+Priority, overdue and weekly completion are displayed as read-only indicators computed from API data, using `BaseBadge` for badges. Overdue is determined from server timestamps and the due date in UTC, then displayed in local time. Weekly completion figures come from the analytics API and are never computed from client-side card lists. The completion timestamp behind the figures is decided in `specs/design.md` Section 4.4 (OA-3).
 
 **Rationale:**
 Client-computed figures can disagree with the server and ignore soft-deleted or inaccessible cards.

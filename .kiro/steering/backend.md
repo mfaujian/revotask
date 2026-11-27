@@ -5,7 +5,7 @@ fileMatchPattern: "backend/**/*.py"
 
 # RevoTask Backend Engineering Guidelines
 
-Scope: everything under `backend/` (Flask REST API, Python 3.14). Database modelling rules live in `database.md`; frontend rules live in `frontend.md`. Rules that depend on an unresolved architecture decision refer to the decision by ID (OA-1 to OA-6), which is recorded in `.kiro/steering/project.md`.
+Scope: everything under `backend/` (Flask REST API, Python 3.14). Database modelling rules live in `database.md`; frontend rules live in `frontend.md`. Rules that depend on an architecture decision refer to the decision by ID (OA-1 to OA-6). The decisions are recorded in `specs/design.md` Section 4.
 
 The route inventory in BE-013 and the `assignee=me` filter in BE-014 are mandated by the assignment and are not illustrative. Detailed acceptance criteria and request/response contracts are maintained in `specs/`. Where a guideline names a field or query parameter that neither the assignment nor the design specification has fixed, the name is a recommendation or illustration and must be confirmed in `specs/design.md`.
 
@@ -235,7 +235,7 @@ Health (registered on the application, see BE-017):
 The assignment fixes the API surface and the rubric checks it. A closed route list prevents unnecessary public endpoints, which each add attack surface and maintenance cost. Keeping the inventory in one guideline gives reviewers one place to verify coverage.
 
 **RevoTask Example:**
-There is no `POST /api/cards/search`, `POST /api/cards/reorder`, `GET /api/dashboard`, or board-membership route. Weekly completion data is served only by `GET /api/boards/<id>/analytics` in the `analytics` blueprint. The behaviour of board deletion (`DELETE /api/boards/<id>`) and non-empty column deletion (`DELETE /api/columns/<id>`) stays open under OA-6 even though the routes themselves are mandatory.
+There is no `POST /api/cards/search`, `POST /api/cards/reorder`, `GET /api/dashboard`, or board-membership route. Weekly completion data is served only by `GET /api/boards/<id>/analytics` in the `analytics` blueprint. Board deletion (`DELETE /api/boards/<id>`) and column deletion (`DELETE /api/columns/<id>`) are allowed only when no active card exists, as decided in OA-6 (`specs/design.md` Section 4.7).
 ---
 
 ### [BE-014] Card search and assigned-card listing
@@ -273,13 +273,13 @@ Dropping a card into "Today's Focus" when that column already exceeds the fronte
 ### [BE-016] Notifications endpoints
 
 **Rule:**
-`GET /api/notifications` returns only the authenticated user's own notifications, newest first, in the `data` envelope, with `page` and `per_page` pagination. The request form is `GET /api/notifications?page=1&per_page=10`. The paginated response must include an `unread_count` inside the `data` object. `unread_count` is the number of all unread notifications for the authenticated user, not only those on the current page. `notifications/service.py` calculates it independently of the page query, with a database aggregate (`COUNT`) filtered by the user and the unread state. It must not be derived from the returned page, and it must not need another endpoint or table. The default and maximum `per_page`, and the exact names of the other pagination fields, are defined in `specs/design.md`. The endpoint must be cheap enough to be polled every 30 seconds. `PATCH /api/notifications/<id>/read` marks one notification as read and is limited to its owner. Which events create notifications is an open decision (OA-5). Do not add notification-creating side effects to other services until it is resolved.
+`GET /api/notifications` returns only the authenticated user's own notifications, newest first, in the `data` envelope, with `page` and `per_page` pagination. The request form is `GET /api/notifications?page=1&per_page=10`. The paginated response must include an `unread_count` inside the `data` object. `unread_count` is the number of all unread notifications for the authenticated user, not only those on the current page. `notifications/service.py` calculates it independently of the page query, with a database aggregate (`COUNT`) filtered by the user and the unread state. It must not be derived from the returned page, and it must not need another endpoint or table. The default and maximum `per_page`, and the exact names of the other pagination fields, are defined in `specs/design.md`. The endpoint must be cheap enough to be polled every 30 seconds. `PATCH /api/notifications/<id>/read` marks one notification as read and is limited to its owner. Exactly three events create notifications: a card is assigned, or its assignee changes, to a different user; a comment is added to a card; and a card is moved from a non-Done column into a Done column (OA-5, `specs/design.md` Section 4.6). The recipients of each event are the card's assignee and the administrator of the card's board, with the acting user excluded and each user counted once. Only `cards/service.py` (card assignment and card moved into Done) and `comments/service.py` (comment creation) call `notifications.service.create_notification`. No other service calls it, and no service creates `Notification` rows directly. `create_notification` adds rows to the session without committing, so notifications are created in the same transaction as the triggering operation and commit or roll back with it.
 
 **Rationale:**
-Polling is the mandated delivery mechanism, so the list endpoint must be light, bounded and scoped to one user. An unread count computed from one page is wrong whenever the user has more unread notifications than fit on that page, so the server must supply the authoritative count. Triggers are unresolved and must not be guessed.
+Polling is the mandated delivery mechanism, so the list endpoint must be light, bounded and scoped to one user. An unread count computed from one page is wrong whenever the user has more unread notifications than fit on that page, so the server must supply the authoritative count. A small fixed event set keeps notification behaviour testable, and creating notifications in the triggering transaction prevents a change without its notification, or a notification for a change that was rolled back.
 
 **RevoTask Example:**
-`GET /api/notifications?page=1&per_page=10` returns up to ten notifications and `unread_count: 27` when the user has 27 unread notifications across all pages. `notifications/service.py` runs one query for the page (filtered by `Notification.user_id`, ordered by creation time descending) and one aggregate query for the count. Marking another user's notification as read returns 403.
+`GET /api/notifications?page=1&per_page=10` returns up to ten notifications and `unread_count: 27` when the user has 27 unread notifications across all pages. `notifications/service.py` runs one query for the page (filtered by `Notification.user_id`, ordered by creation time descending) and one aggregate query for the count. Marking another user's notification as read returns 403. When a member comments on a card assigned to Ben, Ben and the board administrator each get one `comment_added` notification and the member gets none.
 ---
 
 ### [BE-017] Health endpoint
@@ -342,7 +342,7 @@ Distinct messages let an attacker enumerate registered emails.
 Authentication uses Flask-JWT-Extended access tokens with an explicit expiry configured through an environment variable. The signing key comes from the environment. Protected routes use `@jwt_required()`. Tokens are carried in the `Authorization: Bearer <token>` header. Missing, malformed, expired or invalid tokens return 401 in the standard error envelope through registered JWT error callbacks. Do not add a refresh-token endpoint without approval. The identity stored in the token is the user's UUID string only, with no roles, emails or other personal data.
 
 **Rationale:**
-Short-lived tokens limit the effect of theft. A small, non-sensitive payload limits what a leaked token reveals. How the browser stores and forwards the token is unresolved (OA-1), so the backend contract is limited to the header form until the design says otherwise.
+Short-lived tokens limit the effect of theft. A small, non-sensitive payload limits what a leaked token reveals. The backend contract is limited to the header form. Flask never reads cookies (`specs/design.md` Section 4.2, OA-1).
 
 **RevoTask Example:**
 `GET /api/users/me` reads the user ID from `get_jwt_identity()` in `users/routes.py` and passes it to `users/service.py`.
@@ -365,10 +365,12 @@ Trusting a client-supplied identity allows impersonation.
 ### [BE-023] Board access authorization on every board-scoped resource
 
 **Rule:**
-Every operation on a board, column, card or comment must verify, in the service layer, that the authenticated user may access the owning board. The check must resolve the owning board from the resource itself (for example card to column to board), not from a board ID the client supplies. Services must reuse one shared access-check function in `boards/service.py`. The membership model that defines "may access" is an open decision (OA-2), so the check is implemented behind that single function and nowhere else.
+Every operation on a board, column, card or comment must verify, in the service layer, that the authenticated user may access the owning board. The check must resolve the owning board from the resource itself (for example card to column to board), not from a board ID the client supplies. Services must reuse one shared access-check function in `boards/service.py`. The roles are derived from existing data (OA-2, `specs/design.md` Section 4.3): the board administrator is the board creator (`Board.owner_id`), and a member is a non-owner who is assigned to at least one active card of the board. There is no membership table. The check is implemented behind that single function, which has an administrator-only option for renaming or deleting the board, deleting a column and viewing analytics, and nowhere else.
+
+Card assignment and card deletion follow the same service-layer pattern. The administrator may assign any registered user, clear or replace any assignment and soft-delete any active card. A member may edit ordinary card fields (title, description, priority, due date), assign an unassigned card to themselves, clear their own assignment, and soft-delete an unassigned card or a card assigned to themselves. A member may not assign another user, change or clear another member's assignment, or delete a card assigned to another member, and receives 403. The authorization of a request is decided before any field is written, so a request that contains an unauthorized assignment change updates none of its other fields. These checks are in `cards/service.py` behind the shared access check and add no route.
 
 **Rationale:**
-Without a per-resource check, a user could read or change another user's cards by guessing IDs (an insecure direct object reference). A single function means that the final membership rules from the design phase change in one place.
+Without a per-resource check, a user could read or change another user's cards by guessing IDs (an insecure direct object reference). A single function means that the membership rules change in one place.
 
 **RevoTask Example:**
 `PATCH /api/cards/<id>/position` loads the card, follows its column to the board, and calls the shared access check before changing anything.
@@ -378,7 +380,7 @@ Without a per-resource check, a user could read or change another user's cards b
 ### [BE-024] Comment edit and delete are owner-only
 
 **Rule:**
-Editing and deleting a comment (`PATCH /api/comments/<id>` and `DELETE /api/comments/<id>`) are strictly owner-only. The authenticated JWT identity must equal the comment's `author_id`. This comparison is made in `comments/service.py`, and a mismatch raises a forbidden error (403). Neither a board administrator nor a board owner may override this restriction. Board access (BE-023) is still required in addition to ownership. The `Comment` model references the existing `User` model through `author_id`. No additional model or table is added. Other author-restricted or assignee-restricted actions follow the same pattern.
+Editing and deleting a comment (`PATCH /api/comments/<id>` and `DELETE /api/comments/<id>`) are strictly owner-only. The authenticated JWT identity must equal the comment's `author_id`. This comparison is made in `comments/service.py`, and a mismatch raises a forbidden error (403). Neither a board administrator nor a board owner may override this restriction. Board access (BE-023) is still required in addition to ownership. The `Comment` model references the existing `User` model through `author_id`. No additional model or table is added. Other author-restricted or assignee-restricted actions (card assignment and deletion, BE-023) follow the same pattern.
 
 **Rationale:**
 Board access alone does not give the right to alter or erase another person's words. A single strict rule is easy to test and cannot be weakened by a later membership model.
@@ -442,7 +444,7 @@ Committed secrets are effectively public. Failing fast avoids running with an in
 ### [BE-029] CORS configuration
 
 **Rule:**
-Cross-origin access is restricted to the configured frontend origins (the local Next.js dev origin and the Vercel deployment) from an environment variable. A wildcard origin is not allowed. Whether credentials are allowed depends on the unresolved authentication decision (OA-1) and must not be enabled speculatively.
+Cross-origin access is restricted to the configured frontend origins (the local Next.js dev origin and the Vercel deployment) from an environment variable. A wildcard origin is not allowed. Credentials are not allowed (OA-1, `specs/design.md` Section 4.2): the browser sends a Bearer header and Flask never reads cookies, so `Access-Control-Allow-Credentials` is not sent.
 
 **Rationale:**
 A permissive CORS policy lets other sites call the API from a victim's browser.

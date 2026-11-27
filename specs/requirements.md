@@ -6,8 +6,8 @@
 | Project | RevoTask |
 | Phase | Phase 2, requirements engineering |
 | Status | Draft for review. No application code, test result, deployment result or evidence exists yet. |
-| Authority | The assignment requirements are mandatory constraints. `guidelines/*.md` and `.kiro/steering/*.md` are authoritative technical constraints. Guideline IDs (BE-, FE-, DB-) and open architecture decisions (OA-1 to OA-6, defined in `.kiro/steering/project.md`) are cited, not redefined. |
-| Companion documents | `specs/design.md` and `specs/tasks.md` (empty, later phases), `specs/CHANGELOG.md` (records both guideline and requirements refinements, and was updated during Phase 2), `docs/violation-report.md` (pending) |
+| Authority | The assignment requirements are mandatory constraints. `guidelines/*.md` and `.kiro/steering/*.md` are authoritative technical constraints. Guideline IDs (BE-, FE-, DB-) and architecture decisions (OA-1 to OA-6, defined in `.kiro/steering/project.md` and resolved in `specs/design.md` Section 4) are cited, not redefined. |
+| Companion documents | `specs/design.md` and `specs/tasks.md` (empty, later phases), `specs/CHANGELOG.md` (records guideline refinements from Phase 1, requirements refinements from Phase 2, and corrections driven by the Phase 3 design review), `docs/violation-report.md` (pending) |
 
 ## 1. Document Overview
 
@@ -15,11 +15,13 @@
 
 This document is the single source of functional and non-functional requirements for RevoTask. It gives every requirement a stable ID and testable acceptance criteria, so that `specs/design.md` can map each acceptance criterion to an exact Flask route and Next.js page, `specs/tasks.md` can map each task to routes and pages, and tests can cite the same IDs.
 
-Where a decision is not made by the assignment or the project documentation, this document records it as an open decision (Section 8) and does not choose an answer.
+Where a decision was not made by the assignment or the project documentation, the first draft of this document recorded it as an open decision. `specs/design.md` has resolved all of them, and Section 8 records the selected outcomes. The Phase 3 design is approved.
 
 ### 1.2 Product scope summary
 
 RevoTask is a Trello-like task management web application with a Flask REST API (Python 3.14, PostgreSQL) and a Next.js App Router frontend (TypeScript, Tailwind CSS). Users register, log in, organise work on boards made of columns and cards, comment on cards, receive notifications by polling, view board analytics and manage their own profile. The product is a student assignment and portfolio project, so scope is deliberately small and fixed to the assignment's rubric.
+
+The assignment defines two user types. Board members create and manage boards, organise work into columns, move cards by drag-and-drop, collaborate through comments and track their assigned tasks. Board administrators manage member access, oversee all cards across their board and monitor team activity through analytics and notifications. A user is the administrator of the boards they created and a member of boards where they are assigned to cards, so one person can hold both roles on different boards.
 
 Product concepts expressed with the existing models only: a column sequence Ideas, Today's Focus and Done; a derived Next Up spotlight per user; a non-blocking WIP warning; priority, overdue and weekly completion indicators.
 
@@ -28,7 +30,9 @@ Product concepts expressed with the existing models only: a column sequence Idea
 | Actor | Description |
 | --- | --- |
 | Visitor | A person without a session. May reach /register, /login and `GET /api/health`, `POST /api/auth/register` and `POST /api/auth/login`. |
-| Authenticated user | A registered person holding a valid JWT. The assignment names no other actor. Whether boards have members, administrators or other permission levels is unresolved (OA-2). |
+| Authenticated user | A registered person holding a valid JWT. Roles are per board. |
+| Board administrator | An authenticated user in relation to a board they administer. Manages member access, oversees all cards on the board and monitors team activity through analytics and notifications. How administration and membership are represented without a membership table is decided in design (OA-2). |
+| Board member | An authenticated user in relation to a board on which they hold access without administering it. Uses the board, moves cards, comments and tracks their assigned tasks. |
 | Comment author | An authenticated user in relation to a comment they wrote. The only actor allowed to edit or delete it. |
 | Flask API | Backend service (Section 3, Section 4). |
 | Next.js application | Frontend, with Server Components and Client Components. |
@@ -50,8 +54,8 @@ Product concepts expressed with the existing models only: a column sequence Idea
 | Next Up | One spotlight card per user on /my-tasks, derived from assigned, active, incomplete cards. Not persisted. |
 | Server Component, Client Component | Next.js component kinds. Server Components cannot read `localStorage` or React Context. |
 | `AuthContext` | The client-side React Context holding the session and token. |
-| OA-n | Open architecture decision n (OA-1 to OA-6) from `.kiro/steering/project.md`. |
-| OQ-n | Open question found while writing this document (Section 8.2). Not an OA decision. |
+| OA-n | Architecture decision n (OA-1 to OA-6) from `.kiro/steering/project.md`, resolved in `specs/design.md` Section 4. |
+| OQ-n | Question found while writing this document (Section 8.2), resolved in `specs/design.md`. Not an OA decision. |
 | EARS | Requirement wording in the form WHEN [event], THE SYSTEM SHALL [observable behaviour]. WHILE and WHERE are used for states and conditions. |
 | Requirement types | PB product behaviour, TC technical constraint, NFR non-functional requirement, AD assignment deliverable. |
 
@@ -64,7 +68,7 @@ IDs are stable. Never renumber. If a requirement is withdrawn, mark it withdrawn
 - Data constraints: `DC-<nnn>`. External interface requirements: `EXT-<nnn>`.
 - Acceptance criteria: `AC-<requirement ID>.<n>`, for example `AC-FR-CMT-001.1`.
 - Acceptance criteria prefixed `[Optional]` are quality improvements that the assignment and guidelines do not require. They are not needed for acceptance and are not deliverables.
-- Each requirement is tagged with a status. "Ready" means no open decision affects it. "Depends on ..." lists the open decisions and open questions that affect it. Where a detail is blocked, the requirement carries a "Blocked detail" note and no acceptance criterion invents it.
+- Each requirement is tagged with a status. "Ready" means that no decision affects it that `specs/design.md` has not resolved. Every OA and OQ is now resolved in the design, so every requirement is Ready. This does not mean the requirement is implemented or verified. Notes that earlier drafts marked "Blocked detail" were replaced by the selected design outcomes.
 
 ---
 
@@ -75,17 +79,17 @@ IDs are stable. Never renumber. If a requirement is withdrawn, mark it withdrawn
 | Area | Capability | Requirements |
 | --- | --- | --- |
 | Authentication | Registration, login, JWT protection of endpoints, no password exposure | FR-AUTH-001 to 004 |
-| Boards | Create, list, retrieve (complete nested), update, delete | FR-BRD-001 to 005 |
+| Boards | Create, list, retrieve (complete nested), update, delete, administrator and member roles | FR-BRD-001 to 006 |
 | Columns | Create, update, delete, reorder with floating-point `order` | FR-COL-001 to 005 |
-| Cards | Create, update, soft-delete, move, list assigned to me, search | FR-CRD-001 to 007 |
+| Cards | Create, update, soft-delete, move, list assigned to me, search, assignment and member access | FR-CRD-001 to 008 |
 | Comments | Create, list, owner-only edit and delete | FR-CMT-001 to 005 |
 | Notifications | Paginated list with `unread_count`, mark as read, 30-second polling, bell | FR-NTF-001 to 006 |
 | Analytics | Cards per column, cards completed this week, member activity | FR-ANL-001 to 005 |
 | User profile | Read and update own name and email | FR-USR-001 to 003 |
-| Frontend | Six routes, shared components, hooks, libraries, drag-and-drop, WIP, search, My Tasks, Next Up | FR-FE-001 to 021 |
+| Frontend | Six routes, shared components, hooks, libraries, drag-and-drop, WIP, search, My Tasks, Next Up | FR-FE-001 to 022 |
 | System health | Public health check | FR-HLT-001 |
 | Quality | Security, integrity, API consistency, performance structure, reliability, maintainability, accessibility | NFR-SEC, DI, API, PRF, REL, MNT, UX |
-| Delivery | Tests, deployment, evidence, specification documents | NFR-TD-001 to 020 |
+| Delivery | Tests, deployment, evidence, specification documents | NFR-TD-001 to 021 |
 
 ### 2.2 Out-of-scope capabilities
 
@@ -104,7 +108,7 @@ The assignment and guidelines exclude the following. They must not be added with
 
 ### 2.3 System boundaries
 
-- The browser talks to the Next.js application. Server Components call the Flask API using `API_BASE_URL`. Client Components call it using `NEXT_PUBLIC_API_BASE_URL`. The credential path for Server Components is open (OA-1).
+- The browser talks to the Next.js application. Server Components call the Flask API using `API_BASE_URL`. Client Components call it using `NEXT_PUBLIC_API_BASE_URL`. Server Components receive the token through an HttpOnly session cookie (OA-1, design Section 4.2).
 - The Flask API is the only component that reads or writes PostgreSQL.
 - The Flask API runs on Railway with PostgreSQL. The Next.js application runs on Vercel.
 - Playwright tests run against the deployed Vercel application. Postman verifies the deployed API.
@@ -118,7 +122,7 @@ Assumptions A-1 to A-6 and dependencies are listed in Section 8.3 and Section 8.
 
 ## 3. Functional Requirements
 
-Each requirement carries its acceptance criteria. A requirement is satisfied only when every one of its criteria that is not marked as blocked is verified.
+Each requirement carries its acceptance criteria. A requirement is satisfied only when every one of its criteria, except those prefixed `[Optional]`, is verified.
 
 ### 3.1 Authentication
 
@@ -126,9 +130,9 @@ Only registration and login are specified. No other authentication feature is in
 
 #### FR-AUTH-001. Register a user account (`POST /api/auth/register`)
 
-- **Type:** PB | **Status:** Depends on OQ-1 | **Source:** Assignment; BE-010, BE-018, BE-019, DB-007 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-010, BE-018, BE-019, DB-007 | **Verification:** pytest (API)
 - **Requirement:** WHEN a client sends `POST /api/auth/register` with a valid payload, THE SYSTEM SHALL create the user account and return HTTP 201 with the created user in { "data": ... }.
-- **Note:** Required registration fields beyond email and password (for example whether `name` is required) are not fixed by the assignment (OQ-1).
+- **Note:** The design fixes `name`, `email` and `password` as the required registration fields (OQ-1).
 - **Acceptance criteria:**
   - `AC-FR-AUTH-001.1` Given a valid payload, when the client calls `POST /api/auth/register` without a JWT, then the response is 201 and `data` contains the new user's UUID `id` and `email`.
   - `AC-FR-AUTH-001.2` Given an email with upper-case letters, when registration succeeds, then the returned and stored email is lower-case.
@@ -139,9 +143,9 @@ Only registration and login are specified. No other authentication feature is in
 
 #### FR-AUTH-002. Log in (`POST /api/auth/login`)
 
-- **Type:** PB | **Status:** Depends on OA-1 | **Source:** Assignment; BE-009, BE-010, BE-020, BE-021 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-009, BE-010, BE-020, BE-021 | **Verification:** pytest (API)
 - **Requirement:** WHEN a client sends `POST /api/auth/login` with valid credentials, THE SYSTEM SHALL return HTTP 200 with an access token and the authenticated user in { "data": ... }.
-- **Note:** How the client stores and forwards the token is open (OA-1). The backend contract is limited to the `Authorization: Bearer <token>` header.
+- **Note:** The client holds the token in `AuthContext` and Server Components receive it through an HttpOnly cookie (OA-1, design Section 4.2). The backend contract is limited to the `Authorization: Bearer <token>` header.
 - **Acceptance criteria:**
   - `AC-FR-AUTH-002.1` Given valid credentials, when the client calls `POST /api/auth/login` without a JWT, then the response is 200 and `data` contains an `access_token` string and the user.
   - `AC-FR-AUTH-002.2` Given a registered email with a wrong password, then the response is 401 with `{ "error": "Invalid email or password" }`.
@@ -171,11 +175,11 @@ Only registration and login are specified. No other authentication feature is in
 
 ### 3.2 Boards
 
-A board is the top-level container of columns and cards. The membership model that decides who may access a board is open (OA-2).
+A board is the top-level container of columns and cards. Access follows the board roles of OA-2: the administrator is the board creator, and a member is a non-owner assigned to at least one active card of the board.
 
 #### FR-BRD-001. Create a board (`POST /api/boards`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-1, OQ-7 | **Source:** Assignment; BE-013, BE-022 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-013, BE-022 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user sends `POST /api/boards` with a valid payload, THE SYSTEM SHALL create the board and return HTTP 201 with the board in `data`.
 - **Acceptance criteria:**
   - `AC-FR-BRD-001.1` Given a valid payload and JWT, then the response is 201 and `data` contains the board `id` (UUID).
@@ -186,7 +190,7 @@ A board is the top-level container of columns and cards. The membership model th
 
 #### FR-BRD-002. List boards (`GET /api/boards`)
 
-- **Type:** PB | **Status:** Depends on OA-2 | **Source:** Assignment; BE-013, BE-023 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-013, BE-023 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user sends `GET /api/boards`, THE SYSTEM SHALL return HTTP 200 with the boards that user may access in `data`.
 - **Acceptance criteria:**
   - `AC-FR-BRD-002.1` Given a user with accessible boards, then the response is 200 and `data` lists them.
@@ -196,7 +200,7 @@ A board is the top-level container of columns and cards. The membership model th
 
 #### FR-BRD-003. Retrieve one complete board (`GET /api/boards/<id>`)
 
-- **Type:** PB | **Status:** Depends on OA-2 | **Source:** Assignment; BE-010, BE-025, DB-005, DB-021, DB-025 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-010, BE-025, DB-005, DB-021, DB-025 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access sends `GET /api/boards/<id>`, THE SYSTEM SHALL return HTTP 200 with the complete nested board: all of its columns and all active cards of each column.
 - **Acceptance criteria:**
   - `AC-FR-BRD-003.1` Given a board with columns and cards, then `data` contains the board, every column, and every active card nested in its column.
@@ -207,7 +211,7 @@ A board is the top-level container of columns and cards. The membership model th
 
 #### FR-BRD-004. Update a board (`PATCH /api/boards/<id>`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-1 | **Source:** Assignment; BE-013, BE-026 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-013, BE-026 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access sends `PATCH /api/boards/<id>` with a valid payload, THE SYSTEM SHALL update the board and return HTTP 200 with the updated board in `data`.
 - **Acceptance criteria:**
   - `AC-FR-BRD-004.1` Given a valid payload, then the response is 200 and `data` reflects the change.
@@ -216,13 +220,25 @@ A board is the top-level container of columns and cards. The membership model th
 
 #### FR-BRD-005. Delete a board (`DELETE /api/boards/<id>`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OA-6 | **Source:** Assignment; BE-010, BE-013, DB-006 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-010, BE-013, DB-006 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authorized user sends `DELETE /api/boards/<id>`, THE SYSTEM SHALL return HTTP 200 with a JSON `data` envelope and the board SHALL no longer be returned by `GET /api/boards` or `GET /api/boards/<id>`.
-- **Note:** BLOCKED DETAIL (OA-6): what happens to the board's columns and cards is undecided. No acceptance criterion about their fate is written until it is decided, and no delete that touches cards may be implemented before then. Who may delete depends on OA-2.
+- **Note:** Design (OA-6, Section 4.7): a board that has active cards cannot be deleted (409). An eligible board is deleted together with its columns, and its already soft-deleted cards, with their comments and notifications, are purged in the same transaction. Only the administrator may delete a board. The existing criteria apply.
 - **Acceptance criteria:**
   - `AC-FR-BRD-005.1` Given an authorized user and an existing board, then the response is 200 with a `data` envelope (not 204).
   - `AC-FR-BRD-005.2` Given the board was deleted, then `GET /api/boards/<id>` for it returns 404 and it is absent from `GET /api/boards`.
   - `AC-FR-BRD-005.3` Given an invalid UUID, then 400. Given an unknown board, then 404. Given a user without permission, then 403. Given no JWT, then 401.
+
+#### FR-BRD-006. Board administrator and member roles
+
+- **Type:** PB | **Status:** Ready | **Source:** Assignment (user roles); BE-023 | **Verification:** pytest (API); React Testing Library
+- **Requirement:** THE SYSTEM SHALL give every board one administrator, the user who created it, and SHALL treat every other user who has access to the board as a member. The administrator SHALL be able to oversee all cards of the board, view its analytics and manage member access. A member SHALL be able to use the board, move cards, comment and track their assigned tasks.
+- **Note:** How membership is derived without a membership table is fixed in design (OA-2). The role is per board.
+- **Acceptance criteria:**
+  - `AC-FR-BRD-006.1` Given a user who created board A and is assigned to a card on board B created by someone else, then the user is the administrator of A and a member of B, and the board responses show the matching `role`.
+  - `AC-FR-BRD-006.2` Given a member, when `PATCH /api/boards/<id>`, `DELETE /api/boards/<id>` or `DELETE /api/columns/<id>` is called, then the response is 403 and nothing changes. Given the administrator, the same calls succeed under their own rules.
+  - `AC-FR-BRD-006.3` Given a member, when `GET /api/boards/<id>/analytics` is called, then the response is 403. Given the administrator, then 200.
+  - `AC-FR-BRD-006.4` Given `GET /api/boards/<id>`, then `data` includes the board's `members`: the administrator and every member, each once, with `role`.
+  - `AC-FR-BRD-006.5` Given active cards that are assigned to different users or unassigned, then `GET /api/boards/<id>` returns all of them to the administrator, so the administrator oversees every card of the board.
 
 ### 3.3 Columns
 
@@ -230,7 +246,7 @@ Columns belong to one board. Column ordering is a separate sequence per board an
 
 #### FR-COL-001. Create a column (`POST /api/boards/<id>/columns`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-1 | **Source:** Assignment; DB-027, BE-013 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; DB-027, BE-013 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access sends `POST /api/boards/<id>/columns` with a valid payload, THE SYSTEM SHALL create the column after the last column of that board and return HTTP 201 with the column in `data`.
 - **Acceptance criteria:**
   - `AC-FR-COL-001.1` Given a valid payload, then the response is 201 and the column `order` is greater than every other column's `order` on that board.
@@ -241,7 +257,7 @@ Columns belong to one board. Column ordering is a separate sequence per board an
 
 #### FR-COL-002. Update a column (`PATCH /api/columns/<id>`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-1 | **Source:** Assignment; BE-023 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-023 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access to the owning board sends `PATCH /api/columns/<id>` with a valid payload, THE SYSTEM SHALL update the column and return HTTP 200 with the updated column in `data`.
 - **Acceptance criteria:**
   - `AC-FR-COL-002.1` Given a valid payload, then the response is 200 and `data` reflects the change.
@@ -250,16 +266,16 @@ Columns belong to one board. Column ordering is a separate sequence per board an
 
 #### FR-COL-003. Delete a column (`DELETE /api/columns/<id>`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OA-6 | **Source:** Assignment; BE-013, DB-006 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-013, DB-006 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authorized user sends `DELETE /api/columns/<id>` for a column that contains no cards, THE SYSTEM SHALL return HTTP 200 with a `data` envelope and the column SHALL no longer appear in `GET /api/boards/<id>`.
-- **Note:** BLOCKED DETAIL (OA-6): deletion of a non-empty column is undecided. No acceptance criterion is written for it, and no delete that touches cards may be implemented before it is decided.
+- **Note:** Design (OA-6, Section 4.7): a column that has active cards cannot be deleted (409). An eligible column is deleted after its already soft-deleted cards, with their comments and notifications, are purged in the same transaction. Only the administrator may delete a column. The existing criteria apply.
 - **Acceptance criteria:**
   - `AC-FR-COL-003.1` Given an empty column and an authorized user, then the response is 200 and the column is absent from the board response.
   - `AC-FR-COL-003.2` Given an invalid UUID, then 400. Given an unknown column, then 404. Given a user without access, then 403. Given no JWT, then 401.
 
 #### FR-COL-004. Reorder columns (`PATCH /api/boards/<id>/columns/reorder`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OA-4, OQ-5 | **Source:** Assignment; DB-027, BE-030 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; DB-027, BE-030 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access sends `PATCH /api/boards/<id>/columns/reorder` with column UUIDs in a new order, THE SYSTEM SHALL assign evenly spaced positive finite `order` values in the submitted order as one transaction and return HTTP 200.
 - **Note:** The request body field name, whether a partial list is accepted, and the exact rejection status for a foreign column are fixed in design (OQ-5).
 - **Acceptance criteria:**
@@ -287,7 +303,7 @@ Card record structure (UUID key, timestamps, `deleted_at`, `order`) is specified
 
 #### FR-CRD-001. Create a card (`POST /api/columns/<id>/cards`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-1 | **Source:** Assignment; DB-013, BE-026 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; DB-013, BE-026 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access sends `POST /api/columns/<id>/cards` with a valid payload, THE SYSTEM SHALL create the card at the end of that column and return HTTP 201 with the card in `data`.
 - **Acceptance criteria:**
   - `AC-FR-CRD-001.1` Given a valid payload, then the response is 201 and the card `id` is a UUID.
@@ -299,29 +315,31 @@ Card record structure (UUID key, timestamps, `deleted_at`, `order`) is specified
 
 #### FR-CRD-002. Update a card (`PATCH /api/cards/<id>`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-1 | **Source:** Assignment; BE-026, DB-010 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-026, DB-010 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access sends `PATCH /api/cards/<id>` with a valid payload, THE SYSTEM SHALL update the card and return HTTP 200 with the updated card in `data`.
 - **Acceptance criteria:**
   - `AC-FR-CRD-002.1` Given a valid payload, then the response is 200 and `data` reflects the change.
   - `AC-FR-CRD-002.2` Given a body containing `deleted_at`, `order`, `id` or timestamps, then the response is 400 and the card is unchanged.
   - `AC-FR-CRD-002.3` Given an invalid UUID, then 400. Given an unknown or soft-deleted card, then 404. Given a user without access, then 403. Given no JWT, then 401.
   - `AC-FR-CRD-002.4` Given a successful update, then `updated_at` is later than before and `created_at` is unchanged.
+  - `AC-FR-CRD-002.5` Given a member of the board, when the member updates the ordinary fields `title`, `description`, `priority` or `due_date` of any active card of the board, including a card assigned to another member, then the response is 200 and `data` reflects the change.
 
 #### FR-CRD-003. Delete a card by soft deletion (`DELETE /api/cards/<id>`)
 
-- **Type:** PB | **Status:** Depends on OA-2 | **Source:** Assignment; DB-019, BE-010 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; DB-019, BE-010 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authorized user sends `DELETE /api/cards/<id>`, THE SYSTEM SHALL set `deleted_at` to the current UTC time without issuing a SQL DELETE and return HTTP 200 with a `data` envelope.
 - **Acceptance criteria:**
   - `AC-FR-CRD-003.1` Given an active card, then the response is 200 and the row still exists with a non-null `deleted_at`.
   - `AC-FR-CRD-003.2` Given a soft-deleted card, then GET, PATCH, DELETE and position requests for that card return 404.
   - `AC-FR-CRD-003.3` Given an invalid UUID, then 400. Given a user without access, then 403. Given no JWT, then 401.
   - `AC-FR-CRD-003.4` Given a request body containing `deleted_at`, then the response is 400 and the client-supplied value is never stored.
+  - `AC-FR-CRD-003.5` Given a member of the board, when the member deletes an unassigned card or a card assigned to the member, then 200. Given a card assigned to another member, then 403 and the card stays active, so a member cannot remove another member's assignment or board access by deleting that card. The administrator may delete any active card of the board.
 
 #### FR-CRD-004. Move a card (`PATCH /api/cards/<id>/position`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OA-4, OQ-5, OQ-6 | **Source:** Assignment; BE-015, DB-015, FE-023 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-015, DB-015, FE-023 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access sends `PATCH /api/cards/<id>/position` with a UUID `column_id` and a positive finite `order`, THE SYSTEM SHALL move the card and return HTTP 200 with the updated card in `data`.
-- **Note:** The meaning of the client-supplied `order` (target value or neighbour reference) and the final value the server stores are not fixed (OQ-6, OA-4). The server remains the authority on the stored value.
+- **Note:** The client-supplied `order` is a proposed value that selects the slot, and the server computes and stores the final value, which it keeps positive and finite (OQ-6, OA-4, design Section 4.5).
 - **Acceptance criteria:**
   - `AC-FR-CRD-004.1` Given a valid `column_id` and `order`, then the response is 200 and `data` shows the card in the target column.
   - `AC-FR-CRD-004.2` Given a `column_id` that is not a UUID, then the response is 400.
@@ -334,9 +352,9 @@ Card record structure (UUID key, timestamps, `deleted_at`, `order`) is specified
 
 #### FR-CRD-005. Card ordering uses spaced floating-point values
 
-- **Type:** TC | **Status:** Depends on OA-4, OQ-6 | **Source:** Assignment; DB-013 to DB-018, DB-021 | **Verification:** pytest (API)
+- **Type:** TC | **Status:** Ready | **Source:** Assignment; DB-013 to DB-018, DB-021 | **Verification:** pytest (API)
 - **Requirement:** THE SYSTEM SHALL order the active cards of a column by a floating-point `order` value and SHALL keep those values distinct and in the intended sequence after every create and move.
-- **Note:** BLOCKED DETAIL (OA-4): the collision threshold, the locking strategy and whether the API reports a conflict with 409 are undecided. No acceptance criterion about them is written.
+- **Note:** Design (OA-4, Section 4.5): spacing 1024.0, midpoint insertion, collision threshold 1e-6, row locks in the order Board, Columns sorted by UUID, Cards sorted by UUID, and a 409 only for a changed resource or as a defensive deadlock fallback. The existing criteria apply.
 - **Acceptance criteria:**
   - `AC-FR-CRD-005.1` Given a server-computed position between two neighbours, then the stored `order` is the arithmetic mean of the neighbours' values.
   - `AC-FR-CRD-005.2` Given a position before the first card, then `order` is half of the first card's value. Given a position after the last card, then it is the last value plus the spacing.
@@ -347,20 +365,20 @@ Card record structure (UUID key, timestamps, `deleted_at`, `order`) is specified
 
 #### FR-CRD-006. List cards assigned to me (`GET /api/cards?assignee=me`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-11 | **Source:** Assignment; BE-014, BE-022 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-014, BE-022 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user sends `GET /api/cards?assignee=me`, THE SYSTEM SHALL return HTTP 200 with the active cards assigned to that user on boards the user may access.
-- **Note:** The behaviour of `GET /api/cards` with neither `assignee` nor `board_id`, and how each returned card identifies its board name, are not fixed (OQ-11).
+- **Note:** `GET /api/cards` with neither `assignee` nor `board_id` returns 400, and each returned card carries `board_id`, `board_name` and `column_name` (OQ-11, design Sections 7.2 and 7.3).
 - **Acceptance criteria:**
   - `AC-FR-CRD-006.1` Given cards assigned to the user, then `data` lists them and no card assigned to someone else.
   - `AC-FR-CRD-006.2` Given a soft-deleted assigned card, then it is absent.
-  - `AC-FR-CRD-006.3` Given an assigned card on a board the user cannot access, then it is absent.
+  - `AC-FR-CRD-006.3` Given an active card that is unassigned from the current user or reassigned to another user, then it no longer appears in `GET /api/cards?assignee=me` for the previous assignee.
   - `AC-FR-CRD-006.4` Given the `assignee` value is anything other than `me`, then the response is 400.
   - `AC-FR-CRD-006.5` Given the user id appears as a query or body value, then it is ignored: `me` always resolves from the JWT.
   - `AC-FR-CRD-006.6` Given no JWT, then 401.
 
 #### FR-CRD-007. Search cards (`GET /api/cards?board_id=<uuid>&search=<term>`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-1 | **Source:** Assignment; BE-014, BE-027 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-014, BE-027 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access sends `GET /api/cards?board_id=<uuid>&search=<term>`, THE SYSTEM SHALL return HTTP 200 with the active cards of that board whose text matches the term, ignoring letter case.
 - **Note:** Which card text fields are searched is fixed in design (OQ-1).
 - **Acceptance criteria:**
@@ -372,13 +390,27 @@ Card record structure (UUID key, timestamps, `deleted_at`, `order`) is specified
   - `AC-FR-CRD-007.6` Given a `board_id` that is not a UUID, then 400. Given a user without access to the board, then 403. Given no JWT, then 401.
   - `AC-FR-CRD-007.7` Given the search, then it is served by the existing `GET /api/cards` route and no additional route exists.
 
+#### FR-CRD-008. Assign cards and manage member access
+
+- **Type:** PB | **Status:** Ready | **Source:** Assignment (administrators manage member access); BE-022, BE-023 | **Verification:** pytest (API)
+- **Requirement:** WHEN the administrator of a board creates or updates a card with an assignee given by `assignee_id` or by `assignee_email`, THE SYSTEM SHALL assign the card to that registered user, who thereby becomes a member of the board, and the administrator MAY also clear or replace any assignment. WHEN a member assigns an unassigned card to themselves or clears the assignment of a card assigned to themselves, THE SYSTEM SHALL accept it, and THE SYSTEM SHALL reject with 403 any change by a member of another user's assignment. A rejected assignment change SHALL leave every field of the card unchanged. Member access SHALL last while the member holds at least one active assigned card on the board.
+- **Note:** The two assignee fields are request fields of the existing `POST /api/columns/<id>/cards` and `PATCH /api/cards/<id>` routes and add no route, model or database field. The exact rule is fixed in design (OA-2).
+- **Acceptance criteria:**
+  - `AC-FR-CRD-008.1` Given the administrator and a registered user's email (any letter case), when a card is created or updated with `assignee_email`, then the card's `assignee_id` is that user's id and the board appears in that user's `GET /api/boards` with `role` member.
+  - `AC-FR-CRD-008.2` Given an `assignee_email` or `assignee_id` that names no registered user, then the response is 400 with the same message for both, and the card is unchanged. Given both fields in one request, then 400.
+  - `AC-FR-CRD-008.3` Given a member, when the member assigns an unassigned card to themselves or clears a card assigned to themselves, then 200, and a request that leaves the assignee unchanged is a no-op. Given a member who assigns another user, or replaces or clears an assignment held by someone else, then 403 and the card is unchanged. Given the administrator, then any registered user may be assigned and any assignment cleared or replaced.
+  - `AC-FR-CRD-008.4` Given a member assigned to two active cards of a board, when one assignment is removed, then the member keeps access. When the last active assignment is removed (unassigned, reassigned or the card soft-deleted), then the board is absent from the member's `GET /api/boards`, `GET /api/boards/<id>` returns 403 for them, and their assigned-card listing holds no card of that board.
+  - `AC-FR-CRD-008.5` Given the administrator who holds no assigned card, then the administrator keeps full access to the board and cannot lose it through assignment changes.
+  - `AC-FR-CRD-008.6` Given a user without access to the board, when the user attempts to assign a card, then 403.
+  - `AC-FR-CRD-008.7` Given a member whose request changes `title` and also an unauthorized assignee, then the response is 403 and neither the title nor the assignee changed (the authorization is decided before any field is written).
+
 ### 3.5 Comments
 
 Comment edit and delete are strictly owner-only. No administrator or board-owner override exists.
 
 #### FR-CMT-001. Create a comment (`POST /api/cards/<id>/comments`)
 
-- **Type:** PB | **Status:** Depends on OA-2 | **Source:** Assignment; BE-024, BE-034, BE-022 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-024, BE-034, BE-022 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access to the card's board sends `POST /api/cards/<id>/comments` with content, THE SYSTEM SHALL create the comment authored by that user and return HTTP 201 with the comment in `data`.
 - **Note:** AC-FR-CMT-001.1, .2 and .3 are the three assignment-mandated cases for 201, 400 and 401.
 - **Acceptance criteria:**
@@ -390,7 +422,7 @@ Comment edit and delete are strictly owner-only. No administrator or board-owner
 
 #### FR-CMT-002. List comments of a card (`GET /api/cards/<id>/comments`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-14 | **Source:** Assignment; BE-013, BE-023 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-013, BE-023 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user with access sends `GET /api/cards/<id>/comments`, THE SYSTEM SHALL return HTTP 200 with the card's comments in `data`.
 - **Acceptance criteria:**
   - `AC-FR-CMT-002.1` Given a card with comments, then `data` lists them.
@@ -399,7 +431,7 @@ Comment edit and delete are strictly owner-only. No administrator or board-owner
 
 #### FR-CMT-003. Edit a comment as its owner (`PATCH /api/comments/<id>`)
 
-- **Type:** PB | **Status:** Depends on OA-2 | **Source:** Assignment; BE-024 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-024 | **Verification:** pytest (API)
 - **Requirement:** WHEN the authenticated user who authored a comment sends `PATCH /api/comments/<id>` with valid content, THE SYSTEM SHALL update the comment and return HTTP 200 with the updated comment in `data`.
 - **Note:** AC-FR-CMT-003.2 is the assignment-mandated 403 case for editing.
 - **Acceptance criteria:**
@@ -410,7 +442,7 @@ Comment edit and delete are strictly owner-only. No administrator or board-owner
 
 #### FR-CMT-004. Delete a comment as its owner (`DELETE /api/comments/<id>`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-14 | **Source:** Assignment; BE-024, BE-010 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-024, BE-010 | **Verification:** pytest (API)
 - **Requirement:** WHEN the authenticated user who authored a comment sends `DELETE /api/comments/<id>`, THE SYSTEM SHALL delete the comment and return HTTP 200 with a `data` envelope.
 - **Note:** AC-FR-CMT-004.2 is the assignment-mandated 403 case for deleting.
 - **Acceptance criteria:**
@@ -430,11 +462,11 @@ Comment edit and delete are strictly owner-only. No administrator or board-owner
 
 ### 3.6 Notifications
 
-Which events create notifications is open (OA-5). Requirements below cover reading, marking as read, pagination, the unread count and the 30-second polling.
+The events that create notifications are fixed by OA-5 in `specs/design.md` and stated in FR-NTF-004. Requirements below cover reading, marking as read, pagination, the unread count and the 30-second polling.
 
 #### FR-NTF-001. List own notifications with pagination (`GET /api/notifications`)
 
-- **Type:** PB | **Status:** Depends on OQ-3 | **Source:** Assignment; BE-016, DB-025 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-016, DB-025 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user sends `GET /api/notifications?page=<n>&per_page=<m>`, THE SYSTEM SHALL return HTTP 200 with that page of the user's own notifications, newest first, in `data`.
 - **Note:** The numeric default and maximum `per_page` and the names of pagination fields other than `unread_count` are fixed in design (OQ-3).
 - **Acceptance criteria:**
@@ -466,13 +498,15 @@ Which events create notifications is open (OA-5). Requirements below cover readi
   - `AC-FR-NTF-003.2` Given a notification of another user, then the response is 403 and it stays unread.
   - `AC-FR-NTF-003.3` Given an invalid UUID, then 400. Given an unknown notification, then 404. Given no JWT, then 401.
 
-#### FR-NTF-004. Notification-producing events are not implemented before OA-5
+#### FR-NTF-004. Only the approved events create notifications
 
-- **Type:** TC | **Status:** Depends on OA-5 | **Source:** BE-016, FE-033 | **Verification:** inspection
-- **Requirement:** WHILE OA-5 is unresolved, THE SYSTEM SHALL NOT create notifications as a side effect of operations in other blueprints.
+- **Type:** TC | **Status:** Ready | **Source:** Assignment (administrators monitor team activity through notifications); BE-016, FE-033 | **Verification:** pytest (API); inspection
+- **Requirement:** THE SYSTEM SHALL create a Notification only for three events: a card is assigned, a comment is added to a card, and a card is moved into a Done column. The recipients are the card's assignee and the administrator of the card's board, excluding the acting user, and each recipient receives at most one Notification per event. Each Notification SHALL be created through the shared `notifications.service.create_notification` function in the same transaction as the triggering change. No other service or event SHALL create Notification records.
+- **Note:** The assignment says administrators monitor team activity through notifications but does not list the events. The three events and their recipients are the policy approved in design.
 - **Acceptance criteria:**
-  - `AC-FR-NTF-004.1` Given the services of boards, columns, cards and comments, then none creates a Notification record (inspection).
-  - `AC-FR-NTF-004.2` Given OA-5 is later decided in specs/design.md, then new notification triggers are traced to requirement IDs before implementation.
+  - `AC-FR-NTF-004.1` Given a card created with or updated to a different assignee, a comment added to a card, or a card moved from a non-Done column into a Done column, then one Notification is created for each recipient (the assignee and the administrator, minus the acting user, each user once) through `notifications.service.create_notification` in the same transaction as the change.
+  - `AC-FR-NTF-004.2` Given an unchanged assignment, an assignee or administrator who is the acting user, a card without an assignee where the actor is the administrator, a move that does not enter a Done column, a card edit or deletion, a comment edit or deletion, or any other event, then no Notification is created for that case. Only `cards/service.py` and `comments/service.py` call `create_notification` (pytest and inspection).
+  - `AC-FR-NTF-004.3` Given a created Notification, then `GET /api/notifications` returns its `card_id` and the `board_id` of the card's board, so the administrator receives notifications about their own board and a member about the boards where they are assigned.
 
 #### FR-NTF-005. Frontend polls notifications every 30 seconds
 
@@ -504,12 +538,12 @@ All three metrics are read-only aggregates over existing tables. No activity or 
 
 #### FR-ANL-001. Board analytics endpoint (`GET /api/boards/<id>/analytics`)
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-4 | **Source:** Assignment; DB-023 | **Verification:** pytest (API)
-- **Requirement:** WHEN an authenticated user with access sends `GET /api/boards/<id>/analytics`, THE SYSTEM SHALL return HTTP 200 with the three board metrics in `data`.
+- **Type:** PB | **Status:** Ready | **Source:** Assignment (administrators monitor team activity through analytics); DB-023 | **Verification:** pytest (API)
+- **Requirement:** WHEN the administrator of a board sends `GET /api/boards/<id>/analytics`, THE SYSTEM SHALL return HTTP 200 with the three board metrics in `data`.
 - **Note:** The response field names are fixed in design (OQ-4).
 - **Acceptance criteria:**
   - `AC-FR-ANL-001.1` Given a board the user may access, then `data` contains total cards per column, cards completed this week and member activity.
-  - `AC-FR-ANL-001.2` Given an invalid UUID, then 400. Given an unknown board, then 404. Given a user without access, then 403. Given no JWT, then 401.
+  - `AC-FR-ANL-001.2` Given an invalid UUID, then 400. Given an unknown board, then 404. Given an authenticated user who is not the administrator of the board (a member or a user without access), then 403. Given no JWT, then 401.
 
 #### FR-ANL-002. Metric: total cards per column
 
@@ -522,9 +556,9 @@ All three metrics are read-only aggregates over existing tables. No activity or 
 
 #### FR-ANL-003. Metric: cards completed this week
 
-- **Type:** PB | **Status:** Depends on OA-3, OQ-4 | **Source:** Assignment; DB-022, DB-023 | **Verification:** pytest (API); inspection
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; DB-022, DB-023 | **Verification:** pytest (API); inspection
 - **Requirement:** WHEN board analytics are requested, THE SYSTEM SHALL report the number of the board's active cards completed within the current UTC week, determined from a reliable completion record and not from `updated_at`.
-- **Note:** BLOCKED DETAIL (OA-3): where completion time is recorded, and therefore the exact expected values, are undecided. The first week day is not fixed (OQ-4). Criteria 2 and 4 cannot be executed until OA-3 is resolved.
+- **Note:** Design (OA-3, Section 4.4): `Card.completed_at` is set when a card enters a Done column and cleared when it leaves, and the UTC week runs from Monday 00:00 to the next Monday 00:00 (OQ-4). Criteria 2 and 4 are executable against that rule.
 - **Acceptance criteria:**
   - `AC-FR-ANL-003.1` Given a card completed in the previous UTC week and edited this week, then it is not counted this week.
   - `AC-FR-ANL-003.2` Given a card moved out of the done state after completion, then the count reflects the rule fixed under OA-3.
@@ -533,9 +567,9 @@ All three metrics are read-only aggregates over existing tables. No activity or 
 
 #### FR-ANL-004. Metric: member activity
 
-- **Type:** PB | **Status:** Depends on OA-2, OQ-4 | **Source:** Assignment; DB-023 | **Verification:** pytest (API); inspection
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; DB-023 | **Verification:** pytest (API); inspection
 - **Requirement:** WHEN board analytics are requested, THE SYSTEM SHALL report member activity for the board as defined in specs/design.md, derived from existing tables.
-- **Note:** BLOCKED DETAIL: the meaning of "member" (OA-2) and of "activity" (OQ-4) are undecided, so no expected values are written.
+- **Note:** Design (OA-2, OQ-4, Section 5.9): the members of the activity figures are the administrator, users assigned to an active card of the board, and users who commented on an active card of the board. Activity is two figures per member, `assigned_cards` and `comments`.
 - **Acceptance criteria:**
   - `AC-FR-ANL-004.1` Given a board with activity by two users, then the response reports a separate figure per user.
   - `AC-FR-ANL-004.2` Given a soft-deleted card, then it contributes no activity figure.
@@ -555,7 +589,7 @@ Profile updates are limited to name and email. Password change is out of scope.
 
 #### FR-USR-001. Read own profile (`GET /api/users/me`)
 
-- **Type:** PB | **Status:** Depends on OQ-1 | **Source:** Assignment; BE-021, BE-022 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-021, BE-022 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user sends `GET /api/users/me`, THE SYSTEM SHALL return HTTP 200 with that user's profile in `data`.
 - **Acceptance criteria:**
   - `AC-FR-USR-001.1` Given a valid JWT, then `data` contains the JWT user's `id`, `name` and `email`.
@@ -564,7 +598,7 @@ Profile updates are limited to name and email. Password change is out of scope.
 
 #### FR-USR-002. Update own name and email (`PATCH /api/users/me`)
 
-- **Type:** PB | **Status:** Depends on OQ-1 | **Source:** Assignment; BE-026, DB-007 | **Verification:** pytest (API)
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-026, DB-007 | **Verification:** pytest (API)
 - **Requirement:** WHEN an authenticated user sends `PATCH /api/users/me` with `name` and/or `email`, THE SYSTEM SHALL update only those fields and return HTTP 200 with the updated profile in `data`.
 - **Acceptance criteria:**
   - `AC-FR-USR-002.1` Given a valid `name` or `email`, then the response is 200 and a following `GET /api/users/me` shows the change.
@@ -588,9 +622,9 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-001. Application routes and route protection
 
-- **Type:** PB | **Status:** Depends on OA-1 | **Source:** Assignment; FE-001, FE-012 | **Verification:** Playwright; React Testing Library
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-001, FE-012 | **Verification:** Playwright; React Testing Library
 - **Requirement:** THE SYSTEM SHALL provide the routes /register, /login, /, /boards/[id], /my-tasks and /profile, and WHEN a logged-out user opens /, /boards/[id], /my-tasks or /profile, THE SYSTEM SHALL redirect to /login without showing private content.
-- **Note:** The guard mechanism (client guard or server middleware) depends on OA-1.
+- **Note:** The guard is the route guard `proxy.ts` (`middleware.ts` on Next.js versions before 16), decided in OA-1 (design Section 4.2).
 - **Acceptance criteria:**
   - `AC-FR-FE-001.1` Given each of the six routes, then it is defined under `frontend/app/` with the App Router.
   - `AC-FR-FE-001.2` Given a logged-out user, when the user opens /, /boards/[id], /my-tasks or /profile, then the browser ends on /login and no board data is rendered.
@@ -599,9 +633,9 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-002. Register page (/register)
 
-- **Type:** PB | **Status:** Depends on OQ-10 | **Source:** Assignment; FE-034, FE-036, FE-011, FE-039 | **Verification:** React Testing Library; Playwright
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-034, FE-036, FE-011, FE-039 | **Verification:** React Testing Library; pytest (API)
 - **Requirement:** WHEN a visitor submits the registration form with valid data, THE SYSTEM SHALL call `POST /api/auth/register` through `apiClient` and report the result.
-- **Note:** What happens after a successful registration (sign in automatically or go to /login) is not fixed (OQ-10).
+- **Note:** After a successful registration the user is taken to /login (OQ-10, design Section 8.4).
 - **Acceptance criteria:**
   - `AC-FR-FE-002.1` Given valid input, then one `POST /api/auth/register` request is sent and the form is disabled while it runs.
   - `AC-FR-FE-002.2` Given an email of invalid format or a password under 8 characters, then field errors appear next to the fields and no request is sent.
@@ -611,9 +645,9 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-003. Login page (/login) and client session
 
-- **Type:** PB | **Status:** Depends on OA-1, OQ-10 | **Source:** Assignment; FE-008, FE-011 | **Verification:** React Testing Library; Playwright
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-008, FE-011 | **Verification:** React Testing Library; Playwright
 - **Requirement:** WHEN a visitor submits valid credentials, THE SYSTEM SHALL call `POST /api/auth/login` through `apiClient` and hold the authenticated session in `AuthContext`.
-- **Note:** Token storage beyond the assignment's `AuthContext` requirement (HttpOnly cookie, BFF proxy) is OA-1 and is not chosen here.
+- **Note:** Token storage beyond the assignment's `AuthContext` requirement is decided in OA-1: an HttpOnly cookie written by a Server Action, no BFF proxy and no `localStorage` (design Section 4.2).
 - **Acceptance criteria:**
   - `AC-FR-FE-003.1` Given valid credentials, then the session is available through the single `useAuth` hook and the user leaves /login for a protected page.
   - `AC-FR-FE-003.2` Given a 401 response, then an error toast shows the backend `error` string and the user stays on /login.
@@ -622,7 +656,7 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-004. Dashboard (/) is a Server Component listing boards
 
-- **Type:** PB | **Status:** Depends on OA-1 | **Source:** Assignment; FE-010, FE-003, FE-009 | **Verification:** inspection; React Testing Library; Playwright
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-010, FE-003, FE-009 | **Verification:** inspection; React Testing Library; Playwright
 - **Requirement:** WHEN a logged-in user opens /, THE SYSTEM SHALL render the list of boards from initial data fetched by a Server Component through `GET /api/boards`.
 - **Acceptance criteria:**
   - `AC-FR-FE-004.1` Given `app/page.tsx`, then it has no `"use client"` directive and fetches `GET /api/boards` through `apiClient` using `API_BASE_URL` (inspection).
@@ -633,7 +667,7 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-005. Board Detail (/boards/[id]) is a Server Component
 
-- **Type:** PB | **Status:** Depends on OA-1 | **Source:** Assignment; FE-010, FE-003, FE-037 | **Verification:** inspection; React Testing Library; Playwright
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-010, FE-003, FE-037 | **Verification:** inspection; React Testing Library; Playwright
 - **Requirement:** WHEN a logged-in user opens /boards/[id], THE SYSTEM SHALL render the board from initial data fetched by a Server Component through `GET /api/boards/<id>` and pass it to a Client Component.
 - **Acceptance criteria:**
   - `AC-FR-FE-005.1` Given `app/boards/[id]/page.tsx`, then it has no `"use client"` directive and fetches `GET /api/boards/<id>` through `apiClient` using `API_BASE_URL` (inspection).
@@ -644,7 +678,7 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-006. Create boards, columns and cards in the Board Detail interface
 
-- **Type:** PB | **Status:** Depends on OQ-7, OQ-10 | **Source:** Assignment; FE-039 | **Verification:** React Testing Library; Playwright
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-039 | **Verification:** React Testing Library; Playwright
 - **Requirement:** WHEN a logged-in user submits a creation form in the Board Detail interface, THE SYSTEM SHALL create the board, column or card through `POST /api/boards`, `POST /api/boards/<id>/columns` or `POST /api/columns/<id>/cards` and show the server-returned item.
 - **Note:** The assignment states these three creations in the Board Detail interface. Any additional entry point (for example a create-board control on the Dashboard) is decided in design (OQ-10).
 - **Acceptance criteria:**
@@ -656,9 +690,9 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-007. Server Components do not depend on browser-only authentication state
 
-- **Type:** TC | **Status:** Depends on OA-1 | **Source:** Assignment; FE-009, FE-010 | **Verification:** inspection; Playwright
+- **Type:** TC | **Status:** Ready | **Source:** Assignment; FE-009, FE-010 | **Verification:** inspection; Playwright
 - **Requirement:** THE SYSTEM SHALL authenticate Server Component requests without reading `localStorage` or client-only `AuthContext`, using the server-side mechanism chosen under OA-1.
-- **Note:** BLOCKED DETAIL (OA-1): the mechanism is not chosen. This requirement fixes the constraint only.
+- **Note:** The mechanism is decided in OA-1 (design Section 4.2): `lib/serverAuth.ts` reads the HttpOnly session cookie and passes the token to `apiClient`.
 - **Acceptance criteria:**
   - `AC-FR-FE-007.1` Given any Server Component, then it does not import `useAuth` or read `window`, `document` or `localStorage` (inspection).
   - `AC-FR-FE-007.2` Given the OA-1 decision recorded in specs/design.md, then a server-side 401 on / or /boards/[id] follows its redirect behaviour.
@@ -712,9 +746,9 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-012. CardDetailModal with comments
 
-- **Type:** PB | **Status:** Depends on OQ-10 | **Source:** Assignment; FE-013, FE-039 | **Verification:** React Testing Library; Playwright
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-013, FE-039 | **Verification:** React Testing Library; Playwright
 - **Requirement:** WHEN a user opens a card, THE SYSTEM SHALL show `CardDetailModal`, which composes `CommentList` inside `BaseModal` and supports creating and editing comments.
-- **Note:** A comment-deletion control is not required by the assignment (OQ-10).
+- **Note:** No comment-deletion control is built in the interface (OQ-10, design Section 8.4). The backend `DELETE /api/comments/<id>` route and its author-only rule remain.
 - **Acceptance criteria:**
   - `AC-FR-FE-012.1` Given the component tree, then `CommentList` is rendered inside `BaseModal` within `CardDetailModal`.
   - `AC-FR-FE-012.2` Given the modal opens, then comments are loaded through `GET /api/cards/<id>/comments`.
@@ -725,7 +759,7 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-013. My Tasks (/my-tasks) grouped by board name
 
-- **Type:** PB | **Status:** Depends on OQ-11 | **Source:** Assignment; BE-014, FE-043 | **Verification:** React Testing Library; Playwright
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; BE-014, FE-043 | **Verification:** React Testing Library; Playwright
 - **Requirement:** WHEN a logged-in user opens /my-tasks, THE SYSTEM SHALL show the cards assigned to the user, grouped by board name, using `GET /api/cards?assignee=me`.
 - **Acceptance criteria:**
   - `AC-FR-FE-013.1` Given assigned cards on two boards, then they appear under two groups headed by the respective board names.
@@ -735,9 +769,9 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-014. Next Up spotlight is derived and not persisted
 
-- **Type:** PB | **Status:** Depends on OQ-2 | **Source:** Assignment; DB-024, FE-043 | **Verification:** React Testing Library; inspection
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; DB-024, FE-043 | **Verification:** React Testing Library; inspection
 - **Requirement:** WHEN /my-tasks is rendered, THE SYSTEM SHALL show exactly one Next Up card derived for the current user from assigned, active, incomplete cards, and SHALL NOT persist it.
-- **Note:** BLOCKED DETAIL (OQ-2): the meaning of "incomplete" and the ranking rule are not fixed, so the last criterion cannot be executed yet.
+- **Note:** Design (OQ-2, Section 8.12): an incomplete card has `completed_at` null. The ranking is the earliest `due_date` first (cards without one last), then higher priority, then earlier `created_at`, then smaller `id`.
 - **Acceptance criteria:**
   - `AC-FR-FE-014.1` Given at least one eligible card, then exactly one card is shown as Next Up.
   - `AC-FR-FE-014.2` Given no eligible card, then no Next Up card is shown and the page shows an empty state.
@@ -750,8 +784,8 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 - **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-034 | **Verification:** React Testing Library; Playwright
 - **Requirement:** WHEN a logged-in user submits the profile form with a new name and/or email, THE SYSTEM SHALL send `PATCH /api/users/me` and show the updated values.
 - **Acceptance criteria:**
-  - `AC-FR-FE-015.1` Given the page opens, then the current name and email from `GET /api/users/me` are shown.
-  - `AC-FR-FE-015.2` Given a valid change, then `PATCH /api/users/me` is called with only `name` and/or `email` and the page shows the server response.
+  - `AC-FR-FE-015.1` Given the page opens, then the form is pre-populated with the name and email held in `AuthContext`, whose user originates from `GET /api/users/me` or the login response.
+  - `AC-FR-FE-015.2` Given a valid change, then `PATCH /api/users/me` is called with only `name` and/or `email`, the page shows the server response and `AuthContext` holds the updated user.
   - `AC-FR-FE-015.3` Given a 409, then the backend error string is shown next to the email field.
   - `AC-FR-FE-015.4` Given the page, then it has no password-change control.
 
@@ -762,8 +796,9 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 - **Acceptance criteria:**
   - `AC-FR-FE-016.1` Given `frontend/components/shared/`, then `BaseButton.tsx`, `BaseBadge.tsx` and `BaseModal.tsx` exist.
   - `AC-FR-FE-016.2` Given the components, then no one-off button, badge or modal component duplicates them (inspection).
-  - `AC-FR-FE-016.3` Given `BaseButton`, then it renders a `<button>` with `type="button"` by default, supports variants and a loading state that disables it, and forwards native props and refs.
+  - `AC-FR-FE-016.3` Given `BaseButton`, then it renders a `<button>` with `type="button"` by default, supports the primary, secondary and destructive variants and a loading state that disables it, and forwards native props and refs.
   - `AC-FR-FE-016.4` Given `BaseBadge`, then each badge includes readable text or an accessible label and its meaning does not rely on colour alone.
+  - `AC-FR-FE-016.5` Given every form of the application (registration, login, profile, create board, add column, add card, add member, card details and comments), then it is rendered inside `BaseModal` as its reusable shell: overlay presentation for forms opened from a page, page presentation for the forms that are the content of `/register`, `/login` and `/profile` (inspection).
 
 #### FR-FE-017. Mandatory custom hooks with single responsibilities
 
@@ -778,21 +813,21 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-018. Shared libraries apiClient, errors and toast
 
-- **Type:** TC | **Status:** Depends on OA-1 | **Source:** Assignment; FE-005, FE-036 | **Verification:** React Testing Library; inspection
+- **Type:** TC | **Status:** Ready | **Source:** Assignment; FE-005, FE-036 | **Verification:** React Testing Library; inspection
 - **Requirement:** THE SYSTEM SHALL provide `lib/apiClient.ts`, `lib/errors.ts` and `lib/toast.ts`, and SHALL send every request to the Flask API through `apiClient`.
-- **Note:** Credential attachment inside `apiClient` for server-side calls depends on OA-1.
+- **Note:** `apiClient` attaches the token that the caller passes per call. Server Components read it from the session cookie (OA-1).
 - **Acceptance criteria:**
   - `AC-FR-FE-018.1` Given `frontend/lib/`, then the three files exist.
   - `AC-FR-FE-018.2` Given components, hooks and pages, then none calls `fetch` or `axios` against the API directly (inspection).
-  - `AC-FR-FE-018.3` Given a response `{ "data": X }`, then `apiClient` returns X. Given `{ "error": "m" }`, then it throws a typed `ApiError` with the status and message `m`.
+  - `AC-FR-FE-018.3` Given a response `{ "data": X }`, then `apiClient` returns X. Given `{ "error": "m" }`, then it throws a typed `ApiError` with `statusCode` and `message` `m`.
   - `AC-FR-FE-018.4` Given a network failure or a non-JSON response, then `apiClient` throws an `ApiError`.
   - `AC-FR-FE-018.5` Given an `AbortSignal`, then `apiClient` aborts the request and the abort is not reported as an error.
   - `AC-FR-FE-018.6` Given `apiClient`, then it does not import `AuthContext`.
-  - `AC-FR-FE-018.7` Given `lib/toast.ts`, then toasts are raised through it using react-hot-toast.
+  - `AC-FR-FE-018.7` Given `lib/toast.ts`, then it exports wrappers for success, error and loading toasts using react-hot-toast, and toasts are raised through it.
 
 #### FR-FE-019. Server and client base URLs are selected by runtime
 
-- **Type:** TC | **Status:** Depends on OA-1 | **Source:** Assignment; FE-006 | **Verification:** React Testing Library; inspection
+- **Type:** TC | **Status:** Ready | **Source:** Assignment; FE-006 | **Verification:** React Testing Library; inspection
 - **Requirement:** WHEN `apiClient` makes a request, THE SYSTEM SHALL use `API_BASE_URL` on the server and `NEXT_PUBLIC_API_BASE_URL` in the browser.
 - **Acceptance criteria:**
   - `AC-FR-FE-019.1` Given a request from a Server Component, then the base URL is `API_BASE_URL`.
@@ -801,26 +836,38 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 #### FR-FE-020. Typed errors and toast notifications through useErrorHandler
 
-- **Type:** PB | **Status:** Depends on OA-1 | **Source:** Assignment; FE-008, FE-019 | **Verification:** React Testing Library; inspection
-- **Requirement:** WHEN a client-side request fails, THE SYSTEM SHALL convert the error to a typed value and show a toast through `useErrorHandler`, and WHEN the status is 401, THE SYSTEM SHALL log the user out through `AuthContext`.
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-008, FE-019 | **Verification:** React Testing Library; inspection
+- **Requirement:** WHEN a client-side request fails, THE SYSTEM SHALL convert the error to a typed value and show a toast through `useErrorHandler`, and WHEN `ApiError.statusCode` is 401, THE SYSTEM SHALL log the user out through `AuthContext`.
 - **Acceptance criteria:**
-  - `AC-FR-FE-020.1` Given an `ApiError` with status 403, then a toast shows the backend `error` string.
-  - `AC-FR-FE-020.2` Given an `ApiError` with status 401, then a session-expired toast is shown, session state is cleared through `AuthContext` and the user returns to /login.
+  - `AC-FR-FE-020.1` Given an `ApiError` whose `statusCode` is 403, then a toast shows its `message`, the backend `error` string.
+  - `AC-FR-FE-020.2` Given an `ApiError` whose `statusCode` is 401, then a session-expired toast is shown, session state is cleared through `AuthContext` and the user returns to /login.
   - `AC-FR-FE-020.3` Given a network failure or unknown error, then a generic message toast is shown.
   - `AC-FR-FE-020.4` Given components and other hooks, then none calls `toast.error` directly for an API failure (inspection).
-  - `AC-FR-FE-020.5` Given a 401, then `useErrorHandler` is the only client-side place that triggers logout.
+  - `AC-FR-FE-020.5` Given an `ApiError.statusCode` of 401, then `useErrorHandler` is the only client-side place that triggers logout.
   - `AC-FR-FE-020.6` Given a server-side 401, then handling follows the OA-1 mechanism and not this hook.
 
 #### FR-FE-021. Priority and overdue indicators
 
-- **Type:** PB | **Status:** Depends on OA-3, OQ-1 | **Source:** Assignment; FE-016, FE-042, DB-024 | **Verification:** React Testing Library
+- **Type:** PB | **Status:** Ready | **Source:** Assignment; FE-016, FE-042, DB-024 | **Verification:** React Testing Library
 - **Requirement:** WHEN a card has a priority or a due date in the past, THE SYSTEM SHALL show a read-only `BaseBadge` labelled with the priority or "Overdue".
-- **Note:** Priority values and the due-date field are card fields to be fixed in design (OQ-1). Whether and where an analytics view is shown is decided in design (OQ-10).
+- **Note:** Priority values (`low`, `medium`, `high`) and the due-date field are fixed in design (OQ-1). The analytics view is a collapsible panel on Board Detail, shown to the administrator (OQ-10).
 - **Acceptance criteria:**
   - `AC-FR-FE-021.1` Given a card with a priority, then a `BaseBadge` with readable priority text is shown.
   - `AC-FR-FE-021.2` Given a card whose due date is before the current UTC time, then a badge labelled "Overdue" is shown and the due date is displayed in local time.
   - `AC-FR-FE-021.3` Given a card whose due date is in the future or absent, then no overdue badge is shown.
   - `AC-FR-FE-021.4` Given weekly completion, then no weekly completion figure is displayed until OA-3 is resolved, and afterwards it is taken from `GET /api/boards/<id>/analytics` and not counted from client-side card lists.
+
+#### FR-FE-022. Member management interface
+
+- **Type:** PB | **Status:** Ready | **Source:** Assignment (administrators manage member access); FE-013, FE-034 | **Verification:** React Testing Library
+- **Requirement:** WHEN a user opens Board Detail, THE SYSTEM SHALL show the board's members with their roles, and WHEN the user is the administrator, THE SYSTEM SHALL offer controls to add a member by email and to remove a member, using only existing API routes.
+- **Acceptance criteria:**
+  - `AC-FR-FE-022.1` Given Board Detail, then a members panel lists the administrator and every member with name, email and role, taken from the `members` of `GET /api/boards/<id>`.
+  - `AC-FR-FE-022.2` Given the administrator, when "Add member" is submitted in a `BaseModal` form with an email and a chosen card, then `PATCH /api/cards/<id>` is called with `assignee_email`, and the members panel is refreshed from the server (not optimistically). The form offers only currently unassigned active cards, so it never replaces another user's assignment. When the board has no unassigned active card, the form explains this and offers an action that opens the existing add-card form to create an unassigned card first.
+  - `AC-FR-FE-022.3` Given the administrator and a member, when "Remove member" is confirmed, then the member's active cards on the board are unassigned through `PATCH /api/cards/<id>` with `assignee_id` null, and the board is reloaded from `GET /api/boards/<id>`. A failure shows the backend message through `useErrorHandler`, and the reload shows which assignments were already cleared. The confirmation text states that all of the member's active assignments will be cleared and that their access to the board will be revoked.
+  - `AC-FR-FE-022.4` Given a member, then no add-member or remove-member control is shown, the card detail offers only assigning an unassigned card to oneself and clearing one's own assignment, and no delete control is offered for a card assigned to another member.
+  - `AC-FR-FE-022.5` Given a card with an assignee, then the card detail shows the assignee's name taken from the board's members.
+  - `AC-FR-FE-022.6` Given a user action that would remove the affected member's final active assignment on the board (`assigned_cards` is 1), then the interface first shows a confirmation that the member will lose access to the board, in these three cases: (a) a member clears their own last assignment, (b) the administrator clears a card's assignee or reassigns the card away from a member, and (c) a user deletes an assigned card that is the assignee's final active assignment. No warning is shown when the member has another active assignment on the board. The Remove member confirmation of `AC-FR-FE-022.3` covers the bulk removal, with no extra warning for each request in its sequence. Access is withdrawn by the derived membership rule, and the server still authorizes and performs the change.
 
 ### 3.10 System Health
 
@@ -839,7 +886,7 @@ Notification polling and the bell are specified in Section 3.6. Environment vari
 
 ### 4.1 Security and authorization
 
-Access to a board is decided by one shared check. The board membership and administrator permission model behind it is unresolved (OA-2).
+Access to a board is decided by one shared check, `boards.service.assert_board_access`. The board roles behind it are defined by OA-2: the administrator is the board creator, and a member is a non-owner assigned to at least one active card of the board.
 
 #### NFR-SEC-001. Passwords are stored only as salted adaptive hashes
 
@@ -851,7 +898,7 @@ Access to a board is decided by one shared check. The board membership and admin
 
 #### NFR-SEC-002. JWT access tokens with explicit expiry and minimal payload
 
-- **Type:** NFR | **Status:** Depends on OA-1 | **Source:** BE-021, BE-028 | **Verification:** pytest (API); inspection
+- **Type:** NFR | **Status:** Ready | **Source:** BE-021, BE-028 | **Verification:** pytest (API); inspection
 - **Requirement:** THE SYSTEM SHALL issue Flask-JWT-Extended access tokens with an expiry and signing key taken from environment variables, whose identity is the user's UUID string only.
 - **Acceptance criteria:**
   - `AC-NFR-SEC-002.1` Given a login, then the decoded token contains the user's UUID as identity and no email, name or role claim.
@@ -869,7 +916,7 @@ Access to a board is decided by one shared check. The board membership and admin
 
 #### NFR-SEC-004. Every board-scoped operation checks board access in one shared function
 
-- **Type:** NFR | **Status:** Depends on OA-2 | **Source:** BE-023, BE-007 | **Verification:** pytest (API); inspection
+- **Type:** NFR | **Status:** Ready | **Source:** BE-023, BE-007 | **Verification:** pytest (API); inspection
 - **Requirement:** WHEN any operation touches a board, column, card or comment, THE SYSTEM SHALL resolve the owning board from the resource itself and verify the user's access through the single shared check in `boards/service.py`.
 - **Acceptance criteria:**
   - `AC-NFR-SEC-004.1` Given a user without access, then each board, column, card and comment endpoint in the inventory returns 403 (parametrized test).
@@ -898,7 +945,7 @@ Access to a board is decided by one shared check. The board membership and admin
 
 #### NFR-SEC-007. CORS is restricted to configured origins
 
-- **Type:** NFR | **Status:** Depends on OA-1 | **Source:** BE-029 | **Verification:** pytest (API)
+- **Type:** NFR | **Status:** Ready | **Source:** BE-029 | **Verification:** pytest (API)
 - **Requirement:** THE SYSTEM SHALL allow cross-origin requests only from the origins listed in an environment variable and SHALL NOT use a wildcard origin.
 - **Acceptance criteria:**
   - `AC-NFR-SEC-007.1` Given a request with a listed `Origin`, then the response carries a matching `Access-Control-Allow-Origin`.
@@ -915,7 +962,7 @@ Access to a board is decided by one shared check. The board membership and admin
 
 #### NFR-SEC-009. Frontend handles credentials safely
 
-- **Type:** NFR | **Status:** Depends on OA-1 | **Source:** FE-011 | **Verification:** inspection; React Testing Library
+- **Type:** NFR | **Status:** Ready | **Source:** FE-011 | **Verification:** inspection; React Testing Library
 - **Requirement:** THE SYSTEM SHALL keep the JWT and passwords out of URLs, logs and error messages, send credentials only to the configured API origin and never render untrusted content as HTML.
 - **Acceptance criteria:**
   - `AC-NFR-SEC-009.1` Given the frontend code, then no token appears in a URL, `console` call or toast (inspection).
@@ -1000,7 +1047,7 @@ The assignment sets no numeric latency or throughput target and none is invented
 
 #### NFR-PRF-002. The polled notification query is bounded and indexed
 
-- **Type:** NFR | **Status:** Depends on OQ-3 | **Source:** BE-016, DB-008 | **Verification:** pytest (API); inspection
+- **Type:** NFR | **Status:** Ready | **Source:** BE-016, DB-008 | **Verification:** pytest (API); inspection
 - **Requirement:** THE SYSTEM SHALL bound `GET /api/notifications` by `per_page` with a maximum and SHALL serve it from an index on the owning user and creation time.
 - **Acceptance criteria:**
   - `AC-NFR-PRF-002.1` Given a `per_page` above the maximum, then the response is 400.
@@ -1099,7 +1146,7 @@ The assignment gives no accessibility conformance level. Criteria below are the 
 #### NFR-UX-001. BaseModal is accessible
 
 - **Type:** NFR | **Status:** Ready | **Source:** FE-017 | **Verification:** React Testing Library
-- **Requirement:** WHEN `BaseModal` is open, THE SYSTEM SHALL expose it as a dialog with an accessible title, trap and restore focus, close on Escape and from a visible control, and prevent background scrolling.
+- **Requirement:** WHEN `BaseModal` is open in overlay presentation, THE SYSTEM SHALL expose it as a dialog with an accessible title, trap and restore focus, close on Escape and from a visible control, and prevent background scrolling.
 - **Acceptance criteria:**
   - `AC-NFR-UX-001.1` Given an open modal, then it has `role="dialog"`, `aria-modal="true"` and an accessible name.
   - `AC-NFR-UX-001.2` Given Tab presses, then focus stays inside the modal.
@@ -1116,9 +1163,9 @@ The assignment gives no accessibility conformance level. Criteria below are the 
 
 #### NFR-UX-003. Semantic, labelled, non-colour-only interface
 
-- **Type:** NFR | **Status:** Depends on OQ-12 | **Source:** FE-016, FE-041 | **Verification:** React Testing Library; inspection
+- **Type:** NFR | **Status:** Ready | **Source:** FE-016, FE-041 | **Verification:** React Testing Library; inspection
 - **Requirement:** THE SYSTEM SHALL use semantic HTML, visible focus styles, text or accessible labels for status, `aria-label` on icon-only controls and `aria-live` for asynchronous status messages.
-- **Note:** BLOCKED DETAIL (OQ-12): the last criterion has no measurable threshold until design fixes one.
+- **Note:** Design (OQ-12, Section 8.15): contrast is at least 4.5:1 for normal text and 3:1 for large text and interface components, and a narrow viewport is below 640 px with 375 px as the check width. The measurements are PENDING.
 - **Acceptance criteria:**
   - `AC-NFR-UX-003.1` Given every input, then a `<label>` is associated with it.
   - `AC-NFR-UX-003.2` Given an icon-only control, then it has an `aria-label`.
@@ -1138,7 +1185,7 @@ The assignment gives no accessibility conformance level. Criteria below are the 
 
 #### NFR-UX-005. Responsive and touch-friendly layout
 
-- **Type:** NFR | **Status:** Depends on OQ-12 | **Source:** FE-040 | **Verification:** inspection; manual check
+- **Type:** NFR | **Status:** Ready | **Source:** FE-040 | **Verification:** inspection; manual check
 - **Requirement:** THE SYSTEM SHALL use a mobile-first layout where the board scrolls horizontally on narrow screens and no feature depends on hover.
 - **Acceptance criteria:**
   - `AC-NFR-UX-005.1` Given a mobile viewport (width fixed in design), then the board scrolls horizontally.
@@ -1169,9 +1216,9 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
 
 #### NFR-TD-002. Mandatory comment test cases
 
-- **Type:** AD | **Status:** Depends on OA-2 | **Source:** Assignment; BE-034 | **Verification:** pytest run; inspection
+- **Type:** AD | **Status:** Ready | **Source:** Assignment; BE-034 | **Verification:** pytest run; inspection
 - **Requirement:** THE SYSTEM SHALL include pytest cases under `backend/tests/comments/` for the four mandatory comment scenarios: successful creation (201), missing content (400), unauthenticated creation (401) and non-owner edit and delete (403 for each).
-- **Note:** The non-owner test needs a second user who has board access, so the fixture depends on the OA-2 decision.
+- **Note:** The non-owner test needs a second user who has board access, so the fixture assigns a card of the board to that user (OA-2).
 - **Acceptance criteria:**
   - `AC-NFR-TD-002.1` Given a test that posts valid content to `POST /api/cards/<id>/comments`, then it asserts HTTP 201 (verifies AC-FR-CMT-001.1).
   - `AC-NFR-TD-002.2` Given a test that posts a comment with missing content, then it asserts HTTP 400 (verifies AC-FR-CMT-001.2).
@@ -1189,7 +1236,7 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
 
 #### NFR-TD-004. Playwright end-to-end tests against the deployed Vercel application
 
-- **Type:** AD | **Status:** Depends on OQ-9 | **Source:** Assignment; FE-044 | **Verification:** Playwright run; inspection
+- **Type:** AD | **Status:** Ready | **Source:** Assignment; FE-044 | **Verification:** Playwright run; inspection
 - **Requirement:** THE SYSTEM SHALL include Playwright tests that run against the deployed Vercel application.
 - **Acceptance criteria:**
   - `AC-NFR-TD-004.1` Given the Playwright configuration, then its base URL is the deployed Vercel URL and not localhost.
@@ -1197,21 +1244,22 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
 
 #### NFR-TD-005. Four authentication end-to-end scenarios
 
-- **Type:** AD | **Status:** Depends on OQ-9 | **Source:** Assignment | **Verification:** Playwright run; inspection
-- **Requirement:** THE SYSTEM SHALL include exactly four Playwright scenarios for authentication.
-- **Note:** BLOCKED DETAIL (OQ-9): the four scenarios are not enumerated in the available project documents and are not invented here.
+- **Type:** AD | **Status:** Ready | **Source:** Assignment | **Verification:** Playwright run; inspection
+- **Requirement:** THE SYSTEM SHALL include exactly four Playwright scenarios for authentication: successful login redirects to the Dashboard, invalid credentials display an error, an unauthenticated user is redirected to Login, and after logout accessing a protected page redirects to Login.
 - **Acceptance criteria:**
-  - `AC-NFR-TD-005.1` Given the Playwright suite, then it contains four authentication scenarios, each with a unique name and traced to a requirement in this document.
+  - `AC-NFR-TD-005.1` Given the Playwright suite, then it contains exactly these four authentication scenarios, each with a unique name and traced to a requirement in this document.
   - `AC-NFR-TD-005.2` Given each scenario, then it passes against the deployed application.
+  - `AC-NFR-TD-005.3` Given registration, then it is verified by pytest, React Testing Library and the Postman evidence and does not replace one of the four scenarios.
 
 #### NFR-TD-006. Complete eight-step Kanban workflow end-to-end test
 
-- **Type:** AD | **Status:** Depends on OQ-9, OQ-7 | **Source:** Assignment | **Verification:** Playwright run; inspection
+- **Type:** AD | **Status:** Ready | **Source:** Assignment | **Verification:** Playwright run; inspection
 - **Requirement:** THE SYSTEM SHALL include one Playwright test that completes an eight-step Kanban workflow.
-- **Note:** BLOCKED DETAIL (OQ-9): the eight steps are not enumerated in the available project documents and are not invented here.
+- **Note:** The assignment requires an eight-step Kanban journey with persistent card position after a page reload. The eight steps are defined in design (OQ-9).
 - **Acceptance criteria:**
   - `AC-NFR-TD-006.1` Given the test, then it contains eight ordered steps, each traced to a functional requirement in this document.
   - `AC-NFR-TD-006.2` Given the test, then it passes against the deployed application.
+  - `AC-NFR-TD-006.3` Given a card moved by drag-and-drop, then after a page reload it is still in its destination column.
 
 #### NFR-TD-007. No waitForTimeout in Playwright tests
 
@@ -1223,7 +1271,7 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
 
 #### NFR-TD-008. Full Playwright HTML report is committed
 
-- **Type:** AD | **Status:** Depends on OQ-15 | **Source:** Assignment | **Verification:** inspection
+- **Type:** AD | **Status:** Ready | **Source:** Assignment | **Verification:** inspection
 - **Requirement:** THE SYSTEM SHALL commit the full Playwright HTML report to the repository.
 - **Note:** The repository location of the report is fixed in design (OQ-15). `.gitignore` must not exclude it.
 - **Acceptance criteria:**
@@ -1242,12 +1290,13 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
 
 #### NFR-TD-010. Frontend deployed on Vercel
 
-- **Type:** AD | **Status:** Depends on OA-1 | **Source:** Assignment; BE-029, FE-006 | **Verification:** demonstration; Playwright
+- **Type:** AD | **Status:** Ready | **Source:** Assignment; BE-029, FE-006 | **Verification:** demonstration; Playwright
 - **Requirement:** THE SYSTEM SHALL deploy the Next.js application on Vercel with `NEXT_PUBLIC_API_BASE_URL` and `API_BASE_URL` configured.
 - **Acceptance criteria:**
   - `AC-NFR-TD-010.1` Given Vercel, then the application is reachable over HTTPS and /login renders.
   - `AC-NFR-TD-010.2` Given the deployed application, then it reaches the Railway API through the configured base URLs.
   - `AC-NFR-TD-010.3` Given the CORS origins on Railway, then they include the Vercel URL and no wildcard.
+  - `AC-NFR-TD-010.4` Given the deployed application, then all six pages work at a desktop width and at a mobile width (manual check with screenshots).
 
 #### NFR-TD-011. Environment example files
 
@@ -1263,25 +1312,25 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
 - **Type:** AD | **Status:** Ready | **Source:** Assignment | **Verification:** inspection; demonstration
 - **Requirement:** THE SYSTEM SHALL provide a README containing setup, configuration and deployment instructions.
 - **Acceptance criteria:**
-  - `AC-NFR-TD-012.1` Given the README, then it has sections for local setup of backend and frontend, environment configuration, running tests, and deployment to Railway and Vercel.
+  - `AC-NFR-TD-012.1` Given the README, then it has a project overview, the roles and features, an AI workflow summary, the technologies, local setup of the backend (virtual environment, dependencies, environment configuration, migrations, `flask run`) and of the frontend (dependencies, `.env.local`, `npm run dev`), test instructions (`pytest -v`, `npm test`, `npx playwright test` with browser installation and how to open the HTML report), deployment information for Railway and Vercel, and the required screenshots.
   - `AC-NFR-TD-012.2` [Optional] Given a clean machine, then following the README reproduces a running local application.
 
 #### NFR-TD-013. Postman evidence for API verification
 
-- **Type:** AD | **Status:** Depends on OQ-15 | **Source:** Assignment | **Verification:** inspection
+- **Type:** AD | **Status:** Ready | **Source:** Assignment | **Verification:** inspection
 - **Requirement:** THE SYSTEM SHALL include Postman evidence that verifies the API.
 - **Acceptance criteria:**
   - `AC-NFR-TD-013.1` [Optional] Given the evidence, then it covers each of the 26 routes in NFR-API-003 with at least one request and response.
   - `AC-NFR-TD-013.2` [Optional] Given the evidence, then it shows the four mandated comment outcomes (201, 400, 401, 403).
   - `AC-NFR-TD-013.3` Given the evidence, then it is stored in the repository (assumption A-5) and refers to a real run.
-  - `AC-NFR-TD-013.4` Given the repository, then Postman evidence of API verification exists. The assignment does not fix its coverage.
+  - `AC-NFR-TD-013.4` Given the repository, then Postman evidence of API verification exists and covers at least the health check, registration and login of the deployed API. Coverage beyond these is not fixed by the assignment.
 
 #### NFR-TD-014. Application screenshots and evidence
 
 - **Type:** AD | **Status:** Ready | **Source:** Assignment | **Verification:** inspection
 - **Requirement:** THE SYSTEM SHALL include screenshots and other evidence of the working application.
 - **Acceptance criteria:**
-  - `AC-NFR-TD-014.1` Given `docs/screenshots/`, then it holds relevant screenshots of the working application. The assignment does not fix their number.
+  - `AC-NFR-TD-014.1` Given `docs/screenshots/` and the README, then they hold screenshots of the Postman verification, the major pages, drag-and-drop, the notification badge and the passing Playwright report. The assignment does not fix their number.
   - `AC-NFR-TD-014.2` Given `docs/evidence/`, then it holds the test outputs and reports referred to elsewhere in this document.
   - `AC-NFR-TD-014.3` Given any evidence file, then it comes from a real run and none is fabricated.
 
@@ -1315,16 +1364,16 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
 
 - **Type:** AD | **Status:** Ready | **Source:** Assignment; CHANGELOG.md | **Verification:** inspection
 - **Requirement:** THE SYSTEM SHALL keep a CHANGELOG with at least five genuine before-and-after refinement entries.
-- **Note:** At the time of writing the CHANGELOG holds entries CL-001 to CL-020, covering both guideline refinements (CL-001 to CL-013) and requirements refinements (CL-014 to CL-020). Whether they satisfy the assignment is for the reviewer to judge. This document does not assert it.
+- **Note:** At the time of writing the CHANGELOG holds entries CL-001 to CL-035. CL-001 to CL-013 are Phase 1 guideline refinements. CL-014 to CL-020 are Phase 2 requirements refinements. CL-021 to CL-035 are Phase 3 corrections: CL-021 covers database guidelines DB-019 and DB-020 and the requirements criterion AC-DC-006.3, CL-022 to CL-030 and CL-033 to CL-035 cover requirements refinements (CL-033 to CL-035 also cover the design, the project steering and the database guidelines), including those from the assignment-compliance review, and CL-031 and CL-032 cover the backend and frontend guidelines. Whether they satisfy the assignment is for the reviewer to judge. This document does not assert it.
 - **Acceptance criteria:**
   - `AC-NFR-TD-018.1` Given `specs/CHANGELOG.md`, then it holds at least five entries, each with the original output, the problem found, the refinement and the corrected output.
   - `AC-NFR-TD-018.2` Given each entry, then it records a real event and no entry is invented.
 
 #### NFR-TD-019. Guideline evaluation with measurable before-and-after comparison
 
-- **Type:** AD | **Status:** Depends on OQ-13 | **Source:** Assignment; project.md | **Verification:** inspection
+- **Type:** AD | **Status:** Ready | **Source:** Assignment; project.md | **Verification:** inspection
 - **Requirement:** THE SYSTEM SHALL include a guideline evaluation with a measurable before-and-after comparison.
-- **Note:** No measurement exists yet and none is claimed. The metric is not yet defined (OQ-13).
+- **Note:** No measurement exists yet and none is claimed. The metric and method are defined in design Section 11.8 (OQ-13), and all results are PENDING.
 - **Acceptance criteria:**
   - `AC-NFR-TD-019.1` Given the evaluation, then it states the metric, the measurement method, and the value before and after using the guidelines.
   - `AC-NFR-TD-019.2` Given the values, then they come from recorded runs and are stored in `docs/`.
@@ -1338,6 +1387,14 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
   - `AC-NFR-TD-020.1` Given the report, then it has at least three entries V-001 to V-003, each with guideline ID, location, offending code, reason, fix and evidence path.
   - `AC-NFR-TD-020.2` Given each entry, then the evidence file exists in `docs/evidence/` or `docs/screenshots/`.
   - `AC-NFR-TD-020.3` Given the status line, then it stays PENDING until application code exists and has been reviewed.
+
+#### NFR-TD-021. Source repository hygiene and history
+
+- **Type:** AD | **Status:** Ready | **Source:** Assignment | **Verification:** inspection
+- **Requirement:** THE SYSTEM SHALL keep a clean repository structure that does not track real environment files or generated artifacts, with a meaningful development commit history.
+- **Acceptance criteria:**
+  - `AC-NFR-TD-021.1` Given `.gitignore`, then real `.env` and `.env.*` files (except `.env.example`), `__pycache__/`, `.next/` and `node_modules/` are excluded.
+  - `AC-NFR-TD-021.2` Given the Git history, then it shows meaningful development commits and not a single bulk commit.
 
 ---
 
@@ -1363,7 +1420,7 @@ This register lists the business rules once and points to the requirement that o
 | BR-12 | A failed login does not reveal whether the email or the password was wrong. | FR-AUTH-002 |
 | BR-13 | Emails are unique and stored in lower-case. Passwords have a minimum length of 8. | FR-AUTH-001, FR-USR-002, DC-007 |
 | BR-14 | Profile updates change only `name` and `email`. | FR-USR-002 |
-| BR-15 | Deleting a board or a non-empty column: semantics undecided. | OA-6, FR-BRD-005, FR-COL-003 |
+| BR-15 | Boards and columns cannot be deleted while they contain active cards (409). An eligible board or column may be deleted, together with the explicitly approved purge of its already soft-deleted cards and their comments and notifications in the same transaction. | OA-6, FR-BRD-005, FR-COL-003, AC-DC-006.3 |
 
 ### 5.2 Data constraint requirements
 
@@ -1379,7 +1436,7 @@ These requirements fix the persistent structure that behaviour requirements depe
 
 #### DC-002. UUID primary keys and foreign keys
 
-- **Type:** TC | **Status:** Depends on OA-6 | **Source:** Assignment; DB-004, DB-005, DB-006 | **Verification:** inspection; pytest (API)
+- **Type:** TC | **Status:** Ready | **Source:** Assignment; DB-004, DB-005, DB-006 | **Verification:** inspection; pytest (API)
 - **Requirement:** THE SYSTEM SHALL use a PostgreSQL UUID primary key with a Python-side `uuid.uuid4` default on every model and UUID foreign keys to those keys.
 - **Acceptance criteria:**
   - `AC-DC-002.1` Given every model, then its `id` column type is UUID.
@@ -1422,11 +1479,11 @@ These requirements fix the persistent structure that behaviour requirements depe
 - **Acceptance criteria:**
   - `AC-DC-006.1` Given a soft-deleted card, then it is absent from `GET /api/boards/<id>`, `GET /api/cards?assignee=me`, search results, analytics counts and re-index computations.
   - `AC-DC-006.2` Given the code base, then every card read in a service uses the shared helper (inspection).
-  - `AC-DC-006.3` Given soft deletion, then comments and notifications referring to the card remain in the database.
+  - `AC-DC-006.3` Given `DELETE /api/cards/<id>` alone, then the card row and the comments and notifications referring to it remain in the database. A later explicit deletion of an empty parent Board or Column may purge those already soft-deleted cards and their dependents in the same transaction, under the OA-6 rule in `specs/design.md` and DB-019.
 
 #### DC-007. Database-level constraints and indexes
 
-- **Type:** TC | **Status:** Depends on OQ-1 | **Source:** DB-003, DB-007, DB-008 | **Verification:** inspection; pytest (API)
+- **Type:** TC | **Status:** Ready | **Source:** DB-003, DB-007, DB-008 | **Verification:** inspection; pytest (API)
 - **Requirement:** THE SYSTEM SHALL enforce required fields, uniqueness, enumerations and string lengths in the database and index every foreign key used in joins and the documented query patterns.
 - **Acceptance criteria:**
   - `AC-DC-007.1` Given `User.email`, then it is unique and not null and stored in lower-case.
@@ -1472,7 +1529,7 @@ These requirements fix the persistent structure that behaviour requirements depe
 
 #### EXT-001. Frontend environment variables
 
-- **Type:** TC | **Status:** Depends on OA-1 | **Source:** Assignment; FE-006 | **Verification:** inspection; React Testing Library
+- **Type:** TC | **Status:** Ready | **Source:** Assignment; FE-006 | **Verification:** inspection; React Testing Library
 - **Requirement:** THE SYSTEM SHALL read the Flask API base URL from `NEXT_PUBLIC_API_BASE_URL` for client-side requests and `API_BASE_URL` for Server Component requests.
 - **Note:** Final values depend on whether OA-1 selects a same-origin proxy.
 - **Acceptance criteria:**
@@ -1513,19 +1570,19 @@ These requirements fix the persistent structure that behaviour requirements depe
 
 ### 7.2 Acceptance rules
 
-- A requirement is accepted when all of its acceptance criteria are verified by the method listed for it, except criteria prefixed `[Optional]` and criteria marked as blocked, which stay open until the decision they depend on is recorded in `specs/design.md`.
+- A requirement is accepted when all of its acceptance criteria are verified by the method listed for it, except criteria prefixed `[Optional]`. No criterion is blocked by an open decision, because `specs/design.md` resolves every OA and OQ.
 - Each acceptance criterion is independently testable and written as a Given/then condition with an observable outcome.
 - The four mandatory comment criteria are `AC-FR-CMT-001.1` (201), `AC-FR-CMT-001.2` (400), `AC-FR-CMT-001.3` (401) and `AC-FR-CMT-003.2` with `AC-FR-CMT-004.2` (403 for a non-owner). NFR-TD-002 requires a named pytest case for each.
 - Verification has not started. No test, deployment or evidence exists, and none is claimed in this document.
 
 ### 7.3 Size of the specification
 
-This document contains 126 requirements with 466 acceptance criteria.
+This document contains 130 requirements with 493 acceptance criteria.
 
 | Group | Requirements | Acceptance criteria |
 | --- | --- | --- |
-| Functional requirements (FR-) | 62 | 276 |
-| Non-functional requirements (NFR-), including assignment deliverables | 52 | 153 |
+| Functional requirements (FR-) | 65 | 298 |
+| Non-functional requirements (NFR-), including assignment deliverables | 53 | 158 |
 | Data constraints (DC-) | 9 | 30 |
 | External interface requirements (EXT-) | 3 | 7 |
 
@@ -1535,14 +1592,14 @@ Count by domain:
 | Domain | Requirements | Acceptance criteria |
 | --- | --- | --- |
 | Authentication | 4 | 19 |
-| Boards | 5 | 20 |
+| Boards | 6 | 25 |
 | Columns | 5 | 21 |
-| Cards | 7 | 41 |
+| Cards | 8 | 50 |
 | Comments | 5 | 19 |
-| Notifications | 6 | 28 |
+| Notifications | 6 | 29 |
 | Analytics | 5 | 14 |
 | User Profile | 3 | 11 |
-| Frontend Application | 21 | 100 |
+| Frontend Application | 22 | 107 |
 | System Health | 1 | 3 |
 | Security and authorization | 9 | 28 |
 | Data integrity and validation | 3 | 11 |
@@ -1551,53 +1608,53 @@ Count by domain:
 | Reliability and error handling | 3 | 8 |
 | Maintainability and separation of concerns | 5 | 17 |
 | Accessibility and usability | 6 | 20 |
-| Testing and deployment | 20 | 53 |
+| Testing and deployment | 21 | 58 |
 | Data constraints | 9 | 30 |
 | External interfaces | 3 | 7 |
 
 ---
 
-## 8. Open Decisions, Assumptions, and Dependencies
+## 8. Decisions, Assumptions, and Dependencies
 
-### 8.1 Open architecture decisions (OA-1 to OA-6)
+### 8.1 Architecture decisions (OA-1 to OA-6), resolved in the design
 
-Status is copied from `.kiro/steering/project.md`. None is resolved there, and none is resolved in this document. The design phase is the resolving phase because `project.md` requires each decision to be made in the requirements and design documents before implementation, and this phase records them as open. Requirements that depend on a decision state the dependency and write no criterion that assumes an outcome.
+The decisions are defined in `.kiro/steering/project.md` and are resolved in `specs/design.md` Section 4. The Phase 3 design is approved. This table records the selected outcomes and the requirements they affect.
 
-| Decision ID | Current status | What remains undecided | Affected requirements | Resolving phase |
-| --- | --- | --- | --- | --- |
-| OA-1 | Open. No option selected in the guidelines. | How authentication works across client and server: (a) the client-side `AuthContext` token and its storage, (b) how Server Components get server-side authentication access, (c) whether an HttpOnly cookie is used, (d) whether a Next.js BFF/Route Handler proxy is used, (e) credential forwarding and 401 redirect behaviour on the server. Both the assignment's `AuthContext` token and Server Component initial fetching for / and /boards/[id] must be kept. | FR-AUTH-002, FR-FE-001, FR-FE-003, FR-FE-004, FR-FE-005, FR-FE-007, FR-FE-018, FR-FE-019, FR-FE-020, NFR-SEC-002, NFR-SEC-007, NFR-SEC-009, NFR-TD-010, EXT-001 | Design phase (`specs/design.md`) |
-| OA-2 | Open. | Board membership and administrator permissions. No membership model or route is mandated, yet every board-scoped check depends on who may access a board. No administrator override of comment ownership is allowed regardless of the outcome (FR-CMT-005). | FR-BRD-001, FR-BRD-002, FR-BRD-003, FR-BRD-004, FR-BRD-005, FR-COL-001, FR-COL-002, FR-COL-003, FR-COL-004, FR-CRD-001, FR-CRD-002, FR-CRD-003, FR-CRD-004, FR-CRD-006, FR-CRD-007, FR-CMT-001, FR-CMT-002, FR-CMT-003, FR-CMT-004, FR-ANL-001, FR-ANL-004, NFR-SEC-004, NFR-TD-002 | Design phase (`specs/design.md`) |
-| OA-3 | Open. | How card completion time is recorded for weekly analytics. `updated_at` cannot be used. No history table is allowed without approval. | FR-ANL-003, FR-FE-021 | Design phase (`specs/design.md`) |
-| OA-4 | Open. | Card and column ordering concurrency and re-indexing strategy: locking, collision threshold, conflict response (including whether 409 is used). | FR-COL-004, FR-CRD-004, FR-CRD-005 | Design phase (`specs/design.md`) |
-| OA-5 | Open. | Which events create notifications and who receives them. | FR-NTF-004 | Design phase (`specs/design.md`) |
-| OA-6 | Open. | Semantics of deleting a Board or a non-empty Column, given that cards are soft-deleted. | FR-BRD-005, FR-COL-003, DC-002 | Design phase (`specs/design.md`) |
+| Decision ID | Status | Selected outcome | Affected requirements |
+| --- | --- | --- | --- |
+| OA-1 | Resolved in the approved design | Resolved in design Section 4.2. `AuthContext` holds the token in memory. An HttpOnly session cookie, written by a Server Action, lets Server Components forward the token. No BFF, no Route Handler, no `localStorage`. The route guard is `proxy.ts`. A client 401 is handled by `useErrorHandler`, a server 401 redirects to `/login?reason=expired`. CORS uses an origin allow-list without credentials. | FR-AUTH-002, FR-FE-001, FR-FE-003, FR-FE-004, FR-FE-005, FR-FE-007, FR-FE-018, FR-FE-019, FR-FE-020, NFR-SEC-002, NFR-SEC-007, NFR-SEC-009, NFR-TD-010, EXT-001 |
+| OA-2 | Resolved in the approved design | Resolved in design Section 4.3. The administrator is the board creator (`Board.owner_id`). A member is a non-owner assigned to at least one active card of the board. Roles are derived and per board, with no membership table, route or role column. The administrator assigns by `assignee_id` or `assignee_email` through the existing card routes and manages members from a members panel. Members may assign an unassigned card to themselves, clear their own assignment, and delete only unassigned or own cards. Analytics are administrator-only. Comment edit and delete stay author-only. | FR-BRD-001, FR-BRD-002, FR-BRD-003, FR-BRD-004, FR-BRD-005, FR-COL-001, FR-COL-002, FR-COL-003, FR-COL-004, FR-CRD-001, FR-CRD-002, FR-CRD-003, FR-CRD-004, FR-CRD-006, FR-CRD-007, FR-CMT-001, FR-CMT-002, FR-CMT-003, FR-CMT-004, FR-ANL-001, FR-ANL-004, NFR-SEC-004, NFR-TD-002, FR-BRD-006, FR-CRD-008, FR-FE-022 |
+| OA-3 | Resolved in the approved design | Resolved in design Section 4.4. `Card.completed_at` is set when a card enters a Done column and cleared when it leaves. The UTC week runs from Monday to Monday. `updated_at` is never used. | FR-ANL-003, FR-FE-021 |
+| OA-4 | Resolved in the approved design | Resolved in design Section 4.5. Spacing 1024.0, midpoint insertion, collision threshold 1e-6, re-index in the same transaction. Locks are taken in the order Board, Columns sorted by UUID, Cards sorted by UUID. 409 is used for a stale column list, a changed resource and as a defensive deadlock fallback. | FR-COL-004, FR-CRD-004, FR-CRD-005 |
+| OA-5 | Resolved in the approved design | Resolved in design Section 4.6. Three events (card assigned, comment added, card moved into Done). Recipients are the card's assignee and the board administrator, minus the acting user, each once. | FR-NTF-004 |
+| OA-6 | Resolved in the approved design | Resolved in design Section 4.7. A board or column with active cards cannot be deleted (409). An eligible container is deleted with the explicit purge of its already soft-deleted cards, comments and notifications in the same transaction. `DELETE /api/cards/<id>` always soft-deletes. | FR-BRD-005, FR-COL-003, DC-002 |
 
-### 8.2 Additional open questions found in this phase
+### 8.2 Additional questions (OQ-1 to OQ-15), resolved in the design
 
-These are not OA decisions. They are gaps in the assignment and guidelines that this document refuses to fill by assumption. OQ-8 was withdrawn in the Phase 2 refinement because FE-025 already settles it. Its number is not reused.
+These are not OA decisions. They were gaps in the assignment and guidelines that the first draft of this document refused to fill by assumption, and `specs/design.md` has resolved them. OQ-8 was withdrawn in the Phase 2 refinement because FE-025 already settles it. Its number is not reused.
 
-| Question ID | Current status | What remains undecided | Affected requirements | Resolving phase |
-| --- | --- | --- | --- | --- |
-| OQ-1 | Open | Field sets of entities: registration fields (for example whether `name` is required), board, column, card (text fields, priority values, due date, assignee), comment content limits, notification fields, which card text fields `search` matches. The assignment fixes only the Card fields in DC-003; the guidelines call other names illustrative. | FR-AUTH-001, FR-BRD-001, FR-BRD-004, FR-COL-001, FR-COL-002, FR-CRD-001, FR-CRD-002, FR-CRD-007, FR-USR-001, FR-USR-002, FR-FE-021, DC-007 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-2 | Open | The definition of an "incomplete" card and the ranking rule that picks the single Next Up card. FE-043 says both are finalised in requirements and design. | FR-FE-014 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-3 | Open | The numeric default and maximum `per_page`, and the names of pagination fields other than `unread_count`. Invalid `page` or `per_page` values return 400 and are not open. | FR-NTF-001, NFR-PRF-002 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-4 | Open | Analytics response field names, the definition of "member activity", and the first day of the UTC week. | FR-ANL-001, FR-ANL-003, FR-ANL-004 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-5 | Open | Request body shape for column reorder, whether a partial list is accepted, and the status code for a column from another board (400 or 403) or a card moved to another board's column. | FR-COL-004, FR-CRD-004 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-6 | Open | Meaning of `order` in the position request: a target value the server validates, or a hint from which the server computes the stored value. DB-015 says the server recomputes or validates it from the neighbours. | FR-CRD-004, FR-CRD-005 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-7 | Open | Whether a new board automatically receives the columns Ideas, Today's Focus and Done, or all columns are created by the user. | FR-BRD-001, FR-FE-006, NFR-TD-006 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-9 | Open | The contents of the four authentication E2E scenarios and the eight steps of the Kanban workflow. They are not enumerated in the available documents. | NFR-TD-004, NFR-TD-005, NFR-TD-006 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-10 | Open | Frontend details the assignment does not fix: navigation after registration and login, a user-initiated logout control, any additional board-creation entry point, a comment-deletion control, and whether and where an analytics view is shown. | FR-FE-002, FR-FE-003, FR-FE-006, FR-FE-012 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-11 | Open | How /my-tasks obtains each card's board name (board data in the card response or another source without a new endpoint), the behaviour of `GET /api/cards` with neither `assignee` nor `board_id`, and whether /my-tasks fetches in a Server or Client Component. | FR-CRD-006, FR-FE-013 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-12 | Open | The colour-contrast criterion and the viewport width that counts as narrow for responsive and touch-target checks. | NFR-UX-003, NFR-UX-005 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-13 | Open | The metric and measurement method for the guideline's measurable before-and-after comparison. | NFR-TD-019 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-14 | Open | Ordering of the comment list, whether a deleted comment is removed or soft-deleted, and comment handling when its card is soft-deleted. | FR-CMT-002, FR-CMT-004 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
-| OQ-15 | Open | Repository locations and formats of the committed Playwright HTML report and the Postman evidence. `docs/evidence/` and `docs/screenshots/` exist. | NFR-TD-008, NFR-TD-013 | Design phase (`specs/design.md`); OQ-9, OQ-13 and OQ-15 at task planning (`specs/tasks.md`) |
+| Question ID | Status | Selected outcome | Affected requirements |
+| --- | --- | --- | --- |
+| OQ-1 | Resolved in the approved design | Resolved in design Sections 6 and 7.4. Types, nullability and constraints of all six models are fixed. `name`, `email` and `password` are required at registration. Search matches `title` and `description`. Priority values are `low`, `medium`, `high`. | FR-AUTH-001, FR-BRD-001, FR-BRD-004, FR-COL-001, FR-COL-002, FR-CRD-001, FR-CRD-002, FR-CRD-007, FR-USR-001, FR-USR-002, FR-FE-021, DC-007 |
+| OQ-2 | Resolved in the approved design | Resolved in design Section 8.12. Incomplete means `completed_at` is null. Ranking: earliest `due_date` first (cards without one last), then higher priority, then earlier `created_at`, then smaller `id`. | FR-FE-014 |
+| OQ-3 | Resolved in the approved design | Resolved in design Sections 7.3 and 7.5. `page` default 1, `per_page` default 10, maximum 50. `data` holds `items`, `page`, `per_page`, `has_next` and `unread_count`. | FR-NTF-001, NFR-PRF-002 |
+| OQ-4 | Resolved in the approved design | Resolved in design Sections 4.4, 5.9 and 7.5. Fields `board_id`, `cards_per_column`, `completed_this_week`, `member_activity` (`assigned_cards`, `comments` per member). The UTC week starts on Monday. | FR-ANL-001, FR-ANL-003, FR-ANL-004 |
+| OQ-5 | Resolved in the approved design | Resolved in design Section 4.5. The reorder body is `{ "column_ids": [...] }`, a complete list. A column of another board, a duplicate or a malformed id gives 400. A stale but valid list gives 409. Moving a card to a column of another board gives 400. | FR-COL-004, FR-CRD-004 |
+| OQ-6 | Resolved in the approved design | Resolved in design Section 4.5. The client `order` is a proposed value that selects the slot. The server computes and stores the final value. | FR-CRD-004, FR-CRD-005 |
+| OQ-7 | Resolved in the approved design | Resolved in design Sections 5.6 and 7.5. A new board automatically gets Ideas, Today's Focus and Done with orders 1024, 2048 and 3072. | FR-BRD-001, FR-FE-006, NFR-TD-006 |
+| OQ-9 | Resolved in the approved design | Resolved in design Section 11.4. Four authentication scenarios (login to Dashboard, invalid credentials, unauthenticated redirect, redirect after logout) and eight Kanban steps K1 to K8. | NFR-TD-004, NFR-TD-005, NFR-TD-006 |
+| OQ-10 | Resolved in the approved design | Resolved in design Section 8.4. Registration goes to /login, login to /. A "Log out" button in the header. Board creation from a header control and the Dashboard empty state. No comment-delete control. Analytics in a collapsible administrator panel. Members panel for member management. | FR-FE-002, FR-FE-003, FR-FE-006, FR-FE-012 |
+| OQ-11 | Resolved in the approved design | Resolved in design Sections 7.2 and 8.12. Cards from `GET /api/cards` carry `board_id`, `board_name` and `column_name`. /my-tasks is a Server Component. With neither parameter the route returns 400. | FR-CRD-006, FR-FE-013 |
+| OQ-12 | Resolved in the approved design | Resolved in design Section 8.15. Contrast of 4.5:1 for normal text and 3:1 for large text and components. Narrow viewport below 640 px, checked at 375 px. Measurements PENDING. | NFR-UX-003, NFR-UX-005 |
+| OQ-13 | Resolved in the approved design | Resolved in design Section 11.8. Guideline conformance rate over 26 checks, three prompts, six outputs. Results PENDING. | NFR-TD-019 |
+| OQ-14 | Resolved in the approved design | Resolved in design Sections 6.6 and 7.3. Comments are listed oldest first. A deleted comment is removed. Comments of a soft-deleted card are unreachable (404) and stay in the database. | FR-CMT-002, FR-CMT-004 |
+| OQ-15 | Resolved in the approved design | Resolved in design Section 11.7. Evidence under `docs/evidence/` and `docs/screenshots/`. The Playwright report is `docs/evidence/playwright-report/`. | NFR-TD-008, NFR-TD-013 |
 
 ### 8.3 Assumptions
 
 | ID | Assumption | Used by |
 | --- | --- | --- |
-| A-1 | The user who creates a board can access it. This is the minimum needed for `GET /api/boards` to list a created board. All other access rules stay open (OA-2). | FR-BRD-001, FR-BRD-002 |
+| A-1 | The user who creates a board is its administrator and can always access it. Other users gain access only as members, by being assigned to an active card of the board (OA-2). | FR-BRD-001, FR-BRD-002, FR-BRD-006 |
 | A-2 | Registration returns 201 and login returns 200, following the creation and read conventions of BE-010. Logout is client-side session clearing and has no endpoint. | FR-AUTH-001, FR-AUTH-002 |
 | A-3 | DELETE responses return 200 with a `data` envelope, following BE-010. The envelope content is fixed in design. | FR-BRD-005, FR-COL-003, FR-CRD-003, FR-CMT-004 |
 | A-4 | The server assigns `order` when a card or column is created. Clients do not supply it. This follows DB-013 and DB-027. | FR-CRD-001, FR-COL-001 |
@@ -1611,7 +1668,7 @@ These are not OA decisions. They are gaps in the assignment and guidelines that 
 | D-1 | Railway account with a PostgreSQL service and a Flask service | NFR-TD-009 |
 | D-2 | Vercel account and project for the Next.js application | NFR-TD-010 |
 | D-3 | Deployed backend and frontend before Playwright E2E tests and Postman evidence can run | NFR-TD-004 to NFR-TD-008, NFR-TD-013 |
-| D-4 | Approved `specs/design.md` that resolves the open decisions before the dependent code is generated | All requirements listed in Section 8.1 |
+| D-4 | Final human approval of `specs/design.md`, which resolves the decisions of Section 8.1, before the dependent code is generated | All requirements listed in Section 8.1 |
 | D-5 | Generated application code before the Violation Report can contain entries | NFR-TD-020 |
 | D-6 | Libraries named by the stack: Flask, Flask-SQLAlchemy, Flask-Migrate, Flask-JWT-Extended, Marshmallow, Gunicorn, python-dotenv, pytest, Next.js, React, TypeScript, Tailwind CSS, react-hot-toast, React Testing Library, Playwright | NFR-MNT, NFR-TD |
 
@@ -1632,18 +1689,20 @@ Every requirement of Sections 3 to 6 appears once. Acceptance criteria IDs are l
 | FR-BRD-003 | Retrieve one complete board (`GET /api/boards/<id>`) | AC-FR-BRD-003.1 to .5 | pytest (API) | Boards |
 | FR-BRD-004 | Update a board (`PATCH /api/boards/<id>`) | AC-FR-BRD-004.1 to .3 | pytest (API) | Boards |
 | FR-BRD-005 | Delete a board (`DELETE /api/boards/<id>`) | AC-FR-BRD-005.1 to .3 | pytest (API) | Boards |
+| FR-BRD-006 | Board administrator and member roles | AC-FR-BRD-006.1 to .5 | pytest (API); React Testing Library | Boards |
 | FR-COL-001 | Create a column (`POST /api/boards/<id>/columns`) | AC-FR-COL-001.1 to .5 | pytest (API) | Columns |
 | FR-COL-002 | Update a column (`PATCH /api/columns/<id>`) | AC-FR-COL-002.1 to .3 | pytest (API) | Columns |
 | FR-COL-003 | Delete a column (`DELETE /api/columns/<id>`) | AC-FR-COL-003.1 to .2 | pytest (API) | Columns |
 | FR-COL-004 | Reorder columns (`PATCH /api/boards/<id>/columns/reorder`) | AC-FR-COL-004.1 to .7 | pytest (API) | Columns |
 | FR-COL-005 | Column ordering is floating point and separate from card ordering | AC-FR-COL-005.1 to .4 | pytest (API); inspection | Columns |
 | FR-CRD-001 | Create a card (`POST /api/columns/<id>/cards`) | AC-FR-CRD-001.1 to .6 | pytest (API) | Cards |
-| FR-CRD-002 | Update a card (`PATCH /api/cards/<id>`) | AC-FR-CRD-002.1 to .4 | pytest (API) | Cards |
-| FR-CRD-003 | Delete a card by soft deletion (`DELETE /api/cards/<id>`) | AC-FR-CRD-003.1 to .4 | pytest (API) | Cards |
+| FR-CRD-002 | Update a card (`PATCH /api/cards/<id>`) | AC-FR-CRD-002.1 to .5 | pytest (API) | Cards |
+| FR-CRD-003 | Delete a card by soft deletion (`DELETE /api/cards/<id>`) | AC-FR-CRD-003.1 to .5 | pytest (API) | Cards |
 | FR-CRD-004 | Move a card (`PATCH /api/cards/<id>/position`) | AC-FR-CRD-004.1 to .8 | pytest (API) | Cards |
 | FR-CRD-005 | Card ordering uses spaced floating-point values | AC-FR-CRD-005.1 to .6 | pytest (API) | Cards |
 | FR-CRD-006 | List cards assigned to me (`GET /api/cards?assignee=me`) | AC-FR-CRD-006.1 to .6 | pytest (API) | Cards |
 | FR-CRD-007 | Search cards (`GET /api/cards?board_id=<uuid>&search=<term>`) | AC-FR-CRD-007.1 to .7 | pytest (API) | Cards |
+| FR-CRD-008 | Assign cards and manage member access | AC-FR-CRD-008.1 to .7 | pytest (API) | Cards |
 | FR-CMT-001 | Create a comment (`POST /api/cards/<id>/comments`) | AC-FR-CMT-001.1 to .5 | pytest (API) | Comments |
 | FR-CMT-002 | List comments of a card (`GET /api/cards/<id>/comments`) | AC-FR-CMT-002.1 to .3 | pytest (API) | Comments |
 | FR-CMT-003 | Edit a comment as its owner (`PATCH /api/comments/<id>`) | AC-FR-CMT-003.1 to .4 | pytest (API) | Comments |
@@ -1652,7 +1711,7 @@ Every requirement of Sections 3 to 6 appears once. Acceptance criteria IDs are l
 | FR-NTF-001 | List own notifications with pagination (`GET /api/notifications`) | AC-FR-NTF-001.1 to .7 | pytest (API) | Notifications |
 | FR-NTF-002 | Unread count covers all unread notifications | AC-FR-NTF-002.1 to .5 | pytest (API); inspection | Notifications |
 | FR-NTF-003 | Mark a notification as read (`PATCH /api/notifications/<id>/read`) | AC-FR-NTF-003.1 to .3 | pytest (API) | Notifications |
-| FR-NTF-004 | Notification-producing events are not implemented before OA-5 | AC-FR-NTF-004.1 to .2 | inspection | Notifications |
+| FR-NTF-004 | Only the approved events create notifications | AC-FR-NTF-004.1 to .3 | pytest (API); inspection | Notifications |
 | FR-NTF-005 | Frontend polls notifications every 30 seconds | AC-FR-NTF-005.1 to .5 | React Testing Library | Notifications |
 | FR-NTF-006 | NotificationBell shows the server unread count | AC-FR-NTF-006.1 to .6 | React Testing Library | Notifications |
 | FR-ANL-001 | Board analytics endpoint (`GET /api/boards/<id>/analytics`) | AC-FR-ANL-001.1 to .2 | pytest (API) | Analytics |
@@ -1664,7 +1723,7 @@ Every requirement of Sections 3 to 6 appears once. Acceptance criteria IDs are l
 | FR-USR-002 | Update own name and email (`PATCH /api/users/me`) | AC-FR-USR-002.1 to .6 | pytest (API) | User Profile |
 | FR-USR-003 | Profile responses exclude passwords | AC-FR-USR-003.1 to .2 | pytest (API) | User Profile |
 | FR-FE-001 | Application routes and route protection | AC-FR-FE-001.1 to .4 | Playwright; React Testing Library | Frontend Application |
-| FR-FE-002 | Register page (/register) | AC-FR-FE-002.1 to .5 | React Testing Library; Playwright | Frontend Application |
+| FR-FE-002 | Register page (/register) | AC-FR-FE-002.1 to .5 | React Testing Library; pytest (API) | Frontend Application |
 | FR-FE-003 | Login page (/login) and client session | AC-FR-FE-003.1 to .4 | React Testing Library; Playwright | Frontend Application |
 | FR-FE-004 | Dashboard (/) is a Server Component listing boards | AC-FR-FE-004.1 to .5 | inspection; React Testing Library; Playwright | Frontend Application |
 | FR-FE-005 | Board Detail (/boards/[id]) is a Server Component | AC-FR-FE-005.1 to .5 | inspection; React Testing Library; Playwright | Frontend Application |
@@ -1678,12 +1737,13 @@ Every requirement of Sections 3 to 6 appears once. Acceptance criteria IDs are l
 | FR-FE-013 | My Tasks (/my-tasks) grouped by board name | AC-FR-FE-013.1 to .4 | React Testing Library; Playwright | Frontend Application |
 | FR-FE-014 | Next Up spotlight is derived and not persisted | AC-FR-FE-014.1 to .5 | React Testing Library; inspection | Frontend Application |
 | FR-FE-015 | Profile page (/profile) | AC-FR-FE-015.1 to .4 | React Testing Library; Playwright | Frontend Application |
-| FR-FE-016 | Mandatory shared components | AC-FR-FE-016.1 to .4 | React Testing Library; inspection | Frontend Application |
+| FR-FE-016 | Mandatory shared components | AC-FR-FE-016.1 to .5 | React Testing Library; inspection | Frontend Application |
 | FR-FE-017 | Mandatory custom hooks with single responsibilities | AC-FR-FE-017.1 to .5 | React Testing Library; inspection | Frontend Application |
 | FR-FE-018 | Shared libraries apiClient, errors and toast | AC-FR-FE-018.1 to .7 | React Testing Library; inspection | Frontend Application |
 | FR-FE-019 | Server and client base URLs are selected by runtime | AC-FR-FE-019.1 to .3 | React Testing Library; inspection | Frontend Application |
 | FR-FE-020 | Typed errors and toast notifications through useErrorHandler | AC-FR-FE-020.1 to .6 | React Testing Library; inspection | Frontend Application |
 | FR-FE-021 | Priority and overdue indicators | AC-FR-FE-021.1 to .4 | React Testing Library | Frontend Application |
+| FR-FE-022 | Member management interface | AC-FR-FE-022.1 to .6 | React Testing Library | Frontend Application |
 | FR-HLT-001 | Health check (`GET /api/health`) | AC-FR-HLT-001.1 to .3 | pytest (API); Postman; inspection | System Health |
 | NFR-SEC-001 | Passwords are stored only as salted adaptive hashes | AC-NFR-SEC-001.1 to .2 | pytest (API); inspection | Security and authorization |
 | NFR-SEC-002 | JWT access tokens with explicit expiry and minimal payload | AC-NFR-SEC-002.1 to .4 | pytest (API); inspection | Security and authorization |
@@ -1721,12 +1781,12 @@ Every requirement of Sections 3 to 6 appears once. Acceptance criteria IDs are l
 | NFR-TD-002 | Mandatory comment test cases | AC-NFR-TD-002.1 to .4 | pytest run; inspection | Testing and deployment |
 | NFR-TD-003 | Frontend tests with React Testing Library | AC-NFR-TD-003.1 to .3 | test run; inspection | Testing and deployment |
 | NFR-TD-004 | Playwright end-to-end tests against the deployed Vercel application | AC-NFR-TD-004.1 to .2 | Playwright run; inspection | Testing and deployment |
-| NFR-TD-005 | Four authentication end-to-end scenarios | AC-NFR-TD-005.1 to .2 | Playwright run; inspection | Testing and deployment |
-| NFR-TD-006 | Complete eight-step Kanban workflow end-to-end test | AC-NFR-TD-006.1 to .2 | Playwright run; inspection | Testing and deployment |
+| NFR-TD-005 | Four authentication end-to-end scenarios | AC-NFR-TD-005.1 to .3 | Playwright run; inspection | Testing and deployment |
+| NFR-TD-006 | Complete eight-step Kanban workflow end-to-end test | AC-NFR-TD-006.1 to .3 | Playwright run; inspection | Testing and deployment |
 | NFR-TD-007 | No waitForTimeout in Playwright tests | AC-NFR-TD-007.1 to .2 | inspection | Testing and deployment |
 | NFR-TD-008 | Full Playwright HTML report is committed | AC-NFR-TD-008.1 to .2 | inspection | Testing and deployment |
 | NFR-TD-009 | Backend and database deployed on Railway | AC-NFR-TD-009.1 to .4 | demonstration; Postman; inspection | Testing and deployment |
-| NFR-TD-010 | Frontend deployed on Vercel | AC-NFR-TD-010.1 to .3 | demonstration; Playwright | Testing and deployment |
+| NFR-TD-010 | Frontend deployed on Vercel | AC-NFR-TD-010.1 to .4 | demonstration; Playwright | Testing and deployment |
 | NFR-TD-011 | Environment example files | AC-NFR-TD-011.1 to .3 | inspection | Testing and deployment |
 | NFR-TD-012 | README with setup, configuration and deployment instructions | AC-NFR-TD-012.1 to .2 | inspection; demonstration | Testing and deployment |
 | NFR-TD-013 | Postman evidence for API verification | AC-NFR-TD-013.1 to .4 | inspection | Testing and deployment |
@@ -1737,6 +1797,7 @@ Every requirement of Sections 3 to 6 appears once. Acceptance criteria IDs are l
 | NFR-TD-018 | CHANGELOG with genuine before-and-after refinements | AC-NFR-TD-018.1 to .2 | inspection | Testing and deployment |
 | NFR-TD-019 | Guideline evaluation with measurable before-and-after comparison | AC-NFR-TD-019.1 to .2 | inspection | Testing and deployment |
 | NFR-TD-020 | Violation Report with at least three real fixed violations | AC-NFR-TD-020.1 to .3 | inspection | Testing and deployment |
+| NFR-TD-021 | Source repository hygiene and history | AC-NFR-TD-021.1 to .2 | inspection | Testing and deployment |
 | DC-001 | Exactly six domain models | AC-DC-001.1 to .2 | inspection; pytest (API) | Data constraints |
 | DC-002 | UUID primary keys and foreign keys | AC-DC-002.1 to .3 | inspection; pytest (API) | Data constraints |
 | DC-003 | Card record structure | AC-DC-003.1 to .4 | inspection; pytest (API) | Data constraints |

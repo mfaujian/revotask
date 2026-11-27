@@ -12,7 +12,7 @@ fileMatchPattern:
 
 # RevoTask Database Engineering Guidelines
 
-Scope: SQLAlchemy models under `backend/app/models/`, Flask-Migrate migrations under `backend/migrations/`, and every query in a blueprint's `service.py`. Database: PostgreSQL. API and layering rules live in `backend.md`. Rules that depend on an unresolved architecture decision refer to the decision by ID (OA-1 to OA-6), recorded in `.kiro/steering/project.md`.
+Scope: SQLAlchemy models under `backend/app/models/`, Flask-Migrate migrations under `backend/migrations/`, and every query in a blueprint's `service.py`. Database: PostgreSQL. API and layering rules live in `backend.md`. Rules that depend on an architecture decision refer to the decision by ID (OA-1 to OA-6). The decisions are recorded in `specs/design.md` Section 4.
 
 Column names that the assignment or design specification has not yet fixed (other than the Card fields named in DB-009) are illustrative and must be confirmed in `specs/design.md`.
 
@@ -29,7 +29,7 @@ The database has exactly six domain models: `User`, `Board`, `Column`, `Card`, `
 The assignment fixes the domain. Each extra table adds migrations, queries, authorization paths and tests, and invites features nobody asked for.
 
 **RevoTask Example:**
-Board sharing, completion history and per-event activity logs are not modelled with new tables. Those needs are recorded as open decisions OA-2, OA-3 and OA-5 until the design phase.
+Board sharing, completion history and per-event activity logs are not modelled with new tables. `specs/design.md` meets those needs without new tables: board roles are derived from `Board.owner_id` and card assignment (OA-2), completion time is the nullable `Card.completed_at` column (OA-3), and notifications use the existing `Notification` model (OA-5).
 
 ---
 
@@ -88,13 +88,13 @@ Board has many Columns, a Column has many Cards, a Card has many Comments. A Car
 ### [DB-006] Cascading behaviour
 
 **Rule:**
-Cascade behaviour is stated explicitly on every foreign key and relationship, never left implicit. Relationship cascades and the foreign key `ondelete` setting must agree. Hard-delete cascades must be used only for dependent data with no independent value. Because cards use soft deletion (DB-019), deleting a Board or a non-empty Column must not silently cascade-erase cards. The exact semantics are an open decision (OA-6) and must be written in `specs/design.md` before those delete operations are implemented.
+Cascade behaviour is stated explicitly on every foreign key and relationship, never left implicit. Relationship cascades and the foreign key `ondelete` setting must agree. Hard-delete cascades must be used only for dependent data with no independent value. Because cards use soft deletion (DB-019), deleting a Board or a non-empty Column must not silently cascade-erase cards. The semantics are decided in `specs/design.md` Section 4.7 (OA-6): a Board or Column that has active cards cannot be deleted (409), and an eligible container is deleted together with the explicit purge described in DB-019, with no ORM or database cascade.
 
 **Rationale:**
 Silent cascades are a common source of data loss. Disagreeing ORM and database cascades behave differently depending on how the delete is performed.
 
 **RevoTask Example:**
-Until OA-6 is resolved, `boards/service.py` and `columns/service.py` must not implement a delete that touches cards. After approval, the chosen behaviour is applied identically in the model's `ondelete` and `cascade` options.
+`boards/service.py` and `columns/service.py` reject a delete while active cards exist, and otherwise delete the container together with the explicit, atomic purge of DB-019. Foreign keys stay `ON DELETE RESTRICT`, so a raw delete of a non-empty container fails at the database.
 
 ---
 
@@ -159,7 +159,7 @@ A new column on an existing model or a new table requires all three of: a tracea
 Every column is a permanent commitment in production data. Rubric-driven projects are judged on fit to requirements, not breadth.
 
 **RevoTask Example:**
-A completion timestamp for analytics (OA-3) is only added after the design phase approves it with a functional requirement for weekly completion analytics.
+The completion timestamp for analytics, the nullable `Card.completed_at` column (OA-3), was added only because the design approved it with the functional requirement for weekly completion analytics (FR-ANL-003).
 
 ---
 
@@ -220,7 +220,7 @@ A request to `PATCH /api/cards/<id>/position` with an order of `-5` or `1e999` r
 ### [DB-016] Collision detection and re-indexing
 
 **Rule:**
-Before storing a computed value, the service detects a collision: the value equals a neighbour's value, falls outside the interval between its neighbours, or the gap between neighbours is below a named minimum threshold (floating-point precision is exhausted). On collision, the service re-indexes all active cards in that column to evenly spaced values (spacing × 1, 2, 3, ...) in their current order, within the same transaction, and then performs the move. The exact algorithm and the threshold are finalized in the design (OA-4).
+Before storing a computed value, the service detects a collision: the value equals a neighbour's value, falls outside the interval between its neighbours, or the gap between neighbours is below a named minimum threshold (floating-point precision is exhausted). On collision, the service re-indexes all active cards in that column to evenly spaced values (spacing × 1, 2, 3, ...) in their current order, within the same transaction, and then performs the move. The algorithm and the threshold are fixed in `specs/design.md` Section 4.5 (OA-4): spacing 1024.0 and a collision threshold of 1e-6.
 
 **Rationale:**
 Repeated halving eventually produces equal or indistinguishable floats, which silently corrupts order unless detected.
@@ -246,13 +246,13 @@ A failure during re-indexing leaves all cards in the column at their previous or
 ### [DB-018] Concurrent modification
 
 **Rule:**
-Order-changing operations must account for two users modifying the same column at once. Within the transaction, lock the affected column's active card rows (for example `SELECT ... FOR UPDATE`, as `with_for_update()` in SQLAlchemy) or the parent column row before reading neighbours, so that computation uses current values. The final locking and conflict strategy, including whether the API reports a conflict with 409, is an open decision (OA-4) and must be decided in `specs/design.md`.
+Order-changing operations must account for two users modifying the same column at once. Within the transaction, take the row locks (`SELECT ... FOR UPDATE`, as `with_for_update()` in SQLAlchemy) before reading neighbours, so that computation uses current values. The locking strategy is fixed in `specs/design.md` Section 4.5 (OA-4): write operations lock rows in one hierarchy, the parent Board row, then the affected Column rows sorted by UUID, then the affected Card rows sorted by UUID, and they re-read and revalidate after locking. A deadlock or serialization failure is mapped to 409 as a defensive fallback.
 
 **Rationale:**
 Without locking, two simultaneous moves can compute from stale neighbours and produce equal order values.
 
 **RevoTask Example:**
-Two users dropping cards into "Today's Focus" at the same time are serialized by the row lock on that column's cards, so each computes its midpoint from committed data.
+Two users dropping cards into "Today's Focus" at the same time are serialized by the Board, Column and Card row locks, taken in that order, so each computes its midpoint from committed data.
 
 ---
 
@@ -261,10 +261,12 @@ Two users dropping cards into "Today's Focus" at the same time are serialized by
 ### [DB-019] Soft deletion of cards
 
 **Rule:**
-Deleting a card sets `deleted_at` to the current UTC time. It never issues a SQL `DELETE`. A card is active if and only if `deleted_at IS NULL`. Only the `cards` service layer sets `deleted_at`, and clients can never write it directly.
+Deleting a card sets `deleted_at` to the current UTC time. It never issues a SQL `DELETE`. A card is active if and only if `deleted_at IS NULL`. Only the `cards` service layer sets `deleted_at`, and clients can never write it directly. `DELETE /api/cards/<id>` always performs soft deletion.
+
+One narrow exception exists for container cleanup (OA-6). When an empty Board or Column is explicitly deleted, a single internal, explicitly named function in the `cards` service layer may permanently remove cards whose `deleted_at` is already set, together with their comments and notifications, in the same transaction as the container deletion. This purge must never touch a card with `deleted_at IS NULL` (it rechecks for active cards under lock and raises a conflict, purging nothing, if any remain), must not be exposed through any API route, may be called only by the approved Board and Column deletion services, and must not be performed by an ORM or database cascade. Foreign keys stay `ON DELETE RESTRICT`.
 
 **Rationale:**
-Soft deletion allows recovery and preserves referential integrity for comments and notifications.
+Soft deletion allows recovery of data and preserves referential integrity for comments and notifications while the card's container exists. A restrictive foreign key would otherwise make a container that once held a card impossible to delete. Limiting the purge to already-deleted cards of an emptied container keeps it explicit and prevents it from becoming a second card-deletion path.
 
 **RevoTask Example:**
 `DELETE /api/cards/<id>` calls a service function that sets `deleted_at` and returns 200 with the `data` envelope.
@@ -274,13 +276,15 @@ Soft deletion allows recovery and preserves referential integrity for comments a
 ### [DB-020] Consistent deleted_at filtering
 
 **Rule:**
-All card queries use one shared active-card query helper in `cards/service.py` that includes `deleted_at IS NULL`. Other blueprints needing cards call that helper through the service layer. Raw `Card` queries without the filter are allowed only in an explicitly named function for restoring or auditing, which is not exposed through the API unless approved.
+All card queries use one shared active-card query helper in `cards/service.py` that includes `deleted_at IS NULL`. Other blueprints needing cards call that helper through the service layer. This covers ordinary reads (listing, search, board detail, analytics, comment lookup) and card-specific mutations, including their lock-and-revalidate reads. A soft-deleted card met in a card-specific operation is treated as nonexistent (404).
+
+Unfiltered `Card` queries are allowed in only two kinds of explicitly named internal function: restoring or auditing functions (not exposed through the API unless approved), and the single OA-6 function `cards.service.purge_soft_deleted_in_columns`. That function is called only by the Board and Column deletion services, which first lock the Board row and then the affected Column rows sorted by UUID. The function then locks all Card rows of the relevant columns, active and soft-deleted, sorted by UUID, and rechecks whether any active card remains. If one does, it raises a conflict (409) and purges nothing. Otherwise it permanently removes only rows with `deleted_at IS NOT NULL`, together with their comments and notifications, in the caller's transaction. No other unfiltered `Card` query is allowed.
 
 **Rationale:**
 Centralizing the filter prevents the omission bug where deleted cards reappear in one view.
 
 **RevoTask Example:**
-`boards/service.py` loads board contents through the `cards` helper rather than querying `Card` directly.
+`boards/service.py` loads board contents through the `cards` helper rather than querying `Card` directly. `columns/service.py` deletes a column by locking the Board and Column rows and then calling the named purge function in `cards/service.py`. The function locks the column's cards, rechecks for active cards (409 if any), and removes only that column's already soft-deleted cards and their dependents.
 
 ---
 
@@ -301,13 +305,13 @@ A card deleted from "Today's Focus" is absent from `GET /api/boards/<id>`, so th
 ### [DB-022] Weekly completion requires a reliable completion timestamp
 
 **Rule:**
-Weekly completion analytics must not be derived solely from `updated_at`. A reliable record of when a card entered the Done state is required, and where it is stored is an open decision (OA-3). Until it is approved in `specs/design.md`, no analytics query may be implemented that treats `updated_at` as the completion time. No activity or history table may be introduced to solve this without approval.
+Weekly completion analytics must not be derived solely from `updated_at`. A reliable record of when a card entered the Done state is required, and it is stored in the nullable `Card.completed_at` column (OA-3, `specs/design.md` Section 4.4), which is set when a card enters a Done column and cleared when it leaves. No analytics query may treat `updated_at` as the completion time. No activity or history table may be introduced to solve this without approval.
 
 **Rationale:**
 `updated_at` changes on every edit, such as a title edit, a comment-driven touch or a re-index, so a card completed last week and edited today would be counted in the wrong week. A card moved back out of Done would also keep a stale value. Accurate weekly counts need a timestamp that records the completion event itself.
 
 **RevoTask Example:**
-A card moved to "Done" in week 10 and renamed in week 11 has an `updated_at` in week 11. A weekly completion chart built on `updated_at` counts it in week 11 instead of week 10. `analytics/service.py` waits for the approved completion approach.
+A card moved to "Done" in week 10 and renamed in week 11 has an `updated_at` in week 11. A weekly completion chart built on `updated_at` counts it in week 11 instead of week 10. `analytics/service.py` counts cards by `completed_at` within the UTC week.
 
 ---
 
@@ -319,7 +323,7 @@ A card moved to "Done" in week 10 and renamed in week 11 has an `updated_at` in 
 2. Cards completed this week.
 3. Member activity.
 
-All three are computed in `analytics/service.py` with SQLAlchemy joins and database-side aggregation (`COUNT`, `GROUP BY`). None may be computed by Python-side loops over loaded records. The queries are read-only over the existing tables. They apply the active-card filter (`deleted_at IS NULL`), restrict results to a board the user may access (BE-023), and use UTC week boundaries. "Cards completed this week" depends on the completion timestamp decision (OA-3) and must not use `updated_at` (DB-022). "Member activity" is derived from existing tables, and its exact definition and the meaning of "member" (OA-2) are specified in `specs/design.md`. No activity or history table is added to produce it.
+All three are computed in `analytics/service.py` with SQLAlchemy joins and database-side aggregation (`COUNT`, `GROUP BY`). None may be computed by Python-side loops over loaded records. The queries are read-only over the existing tables. They apply the active-card filter (`deleted_at IS NULL`), restrict results to a board that the user administers (BE-023, OA-2), and use UTC week boundaries. "Cards completed this week" uses `Card.completed_at` (OA-3) and must not use `updated_at` (DB-022). "Member activity" is derived from existing tables and is defined, with the meaning of "member" (OA-2), in `specs/design.md`: per member, the active cards assigned and the comments written. No activity or history table is added to produce it.
 
 **Rationale:**
 Database aggregation scales better than loading rows into Python, and joins keep results scoped to one board and to accessible data. Naming all three metrics keeps the rubric requirement traceable to one guideline.
@@ -337,7 +341,7 @@ The four product concepts must be expressed with existing models and approved Ca
 1. "Ideas → Today's Focus → Done" is a sequence of `Column` rows belonging to a `Board`.
 2. "Next Up" is one derived spotlight for the current user across their assigned, active and incomplete cards. It is not one spotlight per board and is not persisted.
 3. The WIP warning is a non-blocking visual warning. Its initial threshold is the frontend constant `WIP_LIMIT = 4`. Do not add a `wip_limit` database field to `Column`. It never blocks writes.
-4. Priority, overdue and weekly completion are derived from approved existing Card fields. Weekly completion additionally depends on OA-3.
+4. Priority, overdue and weekly completion are derived from approved existing Card fields. Weekly completion additionally uses `Card.completed_at` (OA-3).
 
 **Rationale:**
 Concepts should shape the UI and queries, not multiply tables or columns. A frontend constant satisfies the initial WIP requirement without a schema change.
@@ -385,7 +389,7 @@ The existing `Column` model must include an ordering column declared as `order =
 - The reorder request lists column UUIDs in their new order. Each ID is validated as a UUID in `columns/schema.py` (BE-025). The schema rejects duplicate IDs in the list.
 - `columns/service.py` verifies that board access is allowed (BE-023) and that every submitted column belongs to the board in the URL. A column that belongs to another board is rejected and nothing is changed. Whether a partial list is accepted is defined in `specs/design.md`.
 - A reorder assigns evenly spaced values to the board's columns in the submitted order, as one transaction (BE-030, DB-017). This is the re-indexing step for columns. Partial results are never committed.
-- Concurrent reorders of the same board use the locking approach selected under OA-4 (DB-018).
+- Concurrent reorders of the same board use the locking hierarchy of DB-018, starting with the Board row and then all of the board's Column rows sorted by UUID.
 - `Column.order` is traceable to the mandated reorder route, so it satisfies the schema discipline in DB-011.
 
 **Rationale:**
