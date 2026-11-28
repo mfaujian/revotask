@@ -1,0 +1,82 @@
+"use client";
+
+import { useState } from "react";
+import AddCardForm from "./AddCardForm";
+import CardItem from "./CardItem";
+import EmptyState from "./EmptyState";
+import BaseBadge from "./shared/BaseBadge";
+import BaseButton from "./shared/BaseButton";
+import type { CreateCardInput } from "../hooks/useBoardActions";
+import { WIP_LIMIT } from "../lib/constants";
+import type { Card, ColumnWithCards } from "../types/api";
+
+/**
+ * One column. The WIP warning is visual only (FE-025): a warning badge and a highlighted
+ * header when the column holds more than WIP_LIMIT active cards. No dialog, no blocking.
+ * Soft-deleted cards are not in the board response, so they never count.
+ */
+
+export interface BoardColumnProps {
+  column: ColumnWithCards;
+  onCreateCard: (columnId: string, input: CreateCardInput) => Promise<boolean>;
+  onOpenCard: (card: Card) => void;
+}
+
+export default function BoardColumn({ column, onCreateCard, onOpenCard }: BoardColumnProps) {
+  const [adding, setAdding] = useState(false);
+  const cards = [...column.cards].sort((a, b) => a.order - b.order);
+  const overWip = cards.length > WIP_LIMIT;
+  const headingId = `column-${column.id}-heading`;
+
+  const addButton = (
+    <BaseButton onClick={() => setAdding(true)}>Add card</BaseButton>
+  );
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      data-wip-exceeded={overWip || undefined}
+      className="flex min-w-72 max-w-72 flex-none flex-col gap-3 rounded-lg border border-slate-300 bg-slate-50 p-3"
+    >
+      <header
+        className={[
+          "flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2",
+          overWip ? "border-amber-600 bg-amber-100" : "border-transparent",
+        ].join(" ")}
+      >
+        <h2 id={headingId} className="break-words text-base font-semibold text-slate-900">
+          {column.name}
+        </h2>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-slate-700">
+            {cards.length} {cards.length === 1 ? "card" : "cards"}
+          </span>
+          {overWip ? <BaseBadge variant="warning">WIP limit exceeded</BaseBadge> : null}
+        </div>
+      </header>
+
+      {cards.length === 0 ? (
+        <EmptyState title="No cards yet" action={addButton} />
+      ) : (
+        <>
+          <ul className="flex flex-col gap-2">
+            {cards.map((card) => (
+              <li key={card.id}>
+                <CardItem card={card} onOpen={onOpenCard} />
+              </li>
+            ))}
+          </ul>
+          <div>{addButton}</div>
+        </>
+      )}
+
+      {adding ? (
+        <AddCardForm
+          columnName={column.name}
+          onClose={() => setAdding(false)}
+          onSubmit={(input) => onCreateCard(column.id, input)}
+        />
+      ) : null}
+    </section>
+  );
+}
