@@ -43,7 +43,7 @@ test("Kanban workflow", async ({ page, request }) => {
   // FR-BRD-001, FR-FE-006, OQ-7
   await test.step("K1 create a board with the three default columns", async () => {
     await page.getByRole("button", { name: "New board" }).click();
-    await dialog(page).getByLabel("Board name").fill(`E2E board ${Date.now()}`);
+    await dialog(page).getByLabel("Board name").fill(`[TEST] E2E board ${Date.now()}`);
     await dialog(page).getByRole("button", { name: "Create", exact: true }).click();
     await expect(page).toHaveURL(/\/boards\/[0-9a-f-]{36}$/);
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Ideas", "Today's Focus", "Done"]);
