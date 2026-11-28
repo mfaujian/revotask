@@ -5,7 +5,7 @@
 - Prompt: P1 — Backend card movement (route, schema, service)
 - Run date: 2026-11-28
 - Exact completion time: Not separately recorded
-- Workspace: `/Users/mfaujian/Developer/Personal-Project/revotask`
+- Workspace: `<repo>`
 - Kiro session: Fresh session, started from the main RevoTask repository
 - Model and settings (user-confirmed): Claude Sonnet 5.5; Thinking ON, Medium effort; Kiro Memory OFF; Autonomous mode OFF; tool permissions Ask for approval
 - Prompt: Frozen P1 prompt from `docs/evidence/guideline-evaluation/prompts.md`, with the common no-project-file-modification instruction appended

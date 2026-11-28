@@ -1,0 +1,67 @@
+# T-DOC-04: final deliverable and traceability audit. 2026-11-29T03:59:38+0700
+
+== Specification set
+PASS  specs/requirements.md exists, is not empty and has no copy
+PASS  specs/design.md exists, is not empty and has no copy
+PASS  specs/tasks.md exists, is not empty and has no copy
+PASS  specs/CHANGELOG.md exists, is not empty and has no copy
+PASS  no .kiro/specs directory
+== Requirements and design coverage (design 13.3)
+PASS  every requirement has acceptance criteria: 130 requirements, 493 criteria; without: []
+PASS  no duplicate criterion id
+PASS  design 13.2 maps every criterion: missing []
+PASS  design 13.2 maps no unknown criterion: surplus []
+== Tasks (AC-NFR-TD-017)
+PASS  47 tasks in the catalogue: 47
+PASS  every task names its routes and pages or says it is not route-specific
+PASS  route map has R01 to R26 and page map P1 to P6
+PASS  every criterion is in a task or listed in 9.6: 0 left: []
+      statuses: 47 COMPLETE; others: []
+== CHANGELOG (AC-NFR-TD-018)
+PASS  at least five before-and-after entries: 36 entries, 36 with an original and a refined part
+== Repository hygiene (AC-NFR-SEC-006, AC-NFR-TD-011, -021)
+PASS  .gitignore has .env
+PASS  .gitignore has .env.*
+PASS  .gitignore has __pycache__/
+PASS  .gitignore has .next/
+PASS  .gitignore has node_modules/
+PASS  .gitignore has !.env.example
+PASS  no .env file is tracked now or anywhere in history: []
+PASS  backend/.env.example is tracked with placeholders only
+PASS  frontend/.env.example is tracked with placeholders only
+PASS  history adds no signed JWT
+PASS  history adds no private key
+PASS  history adds no personal gmail address
+PASS  history adds no provider token
+PASS  no local home path in the current tracked files: []
+NOTE  earlier commits add a local home path on 24 line(s); history is not rewritten (docs/evidence/REDACTIONS.md)
+PASS  history has meaningful development commits: 45 commits
+== Evidence (AC-NFR-TD-014)
+PASS  every evidence path written in the documents exists
+PASS  design 11.7 location docs/evidence/pytest/pytest-output.txt
+PASS  design 11.7 location docs/evidence/pytest/pytest-junit.xml
+PASS  design 11.7 location docs/evidence/rtl/rtl-output.txt
+PASS  design 11.7 location docs/evidence/playwright-report/index.html
+PASS  design 11.7 location docs/evidence/playwright/playwright-output.txt
+PASS  design 11.7 location docs/evidence/postman/revotask.postman_collection.json
+PASS  design 11.7 location docs/evidence/postman/revotask.postman_environment.json
+PASS  design 11.7 location docs/evidence/postman/postman-run-results.json
+PASS  design 11.7 location docs/evidence/contrast-check.md
+PASS  design 11.7 location docs/evidence/guideline-evaluation/results.md
+PASS  design 11.7 location docs/violation-report.md
+PASS  violation report has at least three violations
+PASS  Playwright suite has no waitForTimeout
+
+RESULT: all checks passed
+
+## Production secret values compared with tracked files and all history (values never printed)
+revotask-api JWT_SECRET_KEY: not in tracked files or history
+revotask-api DATABASE_URL: not in tracked files or history
+revotask-api DATABASE_URL password: not in tracked files or history
+Postgres POSTGRES_PASSWORD: not in tracked files or history
+values checked: 4
+
+## Final gates
+Backend: .venv/bin/python -m pytest -> 1167 passed (no backend source change since docs/evidence/pytest/pytest-output.txt)
+Frontend: docs/evidence/rtl/rtl-output.txt -> 345 passed; type check, lint and build passed
+Deployed: Playwright 5/5, Newman 49 requests and 125 assertions, smoke and layout checks passed

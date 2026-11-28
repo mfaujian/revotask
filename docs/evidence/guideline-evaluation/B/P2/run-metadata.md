@@ -5,7 +5,7 @@
 - **Run date:** 2026-11-28
 - **Exact Kiro completion time:** Not separately captured in the conversation or CLI evidence.
 - **Evidence capture / copy verification (UTC):** 2026-11-28T04:33:12Z
-- **Workspace:** `/Users/mfaujian/Developer/Personal-Project/revotask` (main RevoTask repository)
+- **Workspace:** `<repo>` (main RevoTask repository)
 - **Session:** Fresh Kiro CLI session for P2/B
 - **Kiro CLI:** v3.6.2
 - **Model:** Claude Sonnet 5.5

@@ -1,16 +1,16 @@
 2026-11-28 18:32:00,268 ERROR revotask: Database error on GET /dberr
 Traceback (most recent call last):
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
     self.dialect.do_execute(
     ~~~~~~~~~~~~~~~~~~~~~~~^
         cursor, str_statement, effective_parameters, context
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
     cursor.execute(statement, parameters)
     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
     raise ex.with_traceback(None)
 psycopg.errors.UndefinedTable: relation "no_such_table_xyz" does not exist
 LINE 1: SELECT * FROM no_such_table_xyz WHERE h = $1
@@ -19,15 +19,15 @@ LINE 1: SELECT * FROM no_such_table_xyz WHERE h = $1
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/flask/app.py", line 917, in full_dispatch_request
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/flask/app.py", line 917, in full_dispatch_request
     rv = self.dispatch_request()
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/flask/app.py", line 902, in dispatch_request
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/flask/app.py", line 902, in dispatch_request
     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
   File "/tmp/diag_v1.py", line 14, in dberr
     db.session.execute(text("SELECT * FROM no_such_table_xyz WHERE h = :h"), {"h": DUMMY})
     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/orm/scoping.py", line 807, in execute
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/orm/scoping.py", line 807, in execute
     return self._proxied.execute(
            ~~~~~~~~~~~~~~~~~~~~~^
         statement,
@@ -37,7 +37,7 @@ Traceback (most recent call last):
         ^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 2555, in execute
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 2555, in execute
     return self._execute_internal(
            ~~~~~~~~~~~~~~~~~~~~~~^
         statement,
@@ -47,56 +47,56 @@ Traceback (most recent call last):
         ^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 2455, in _execute_internal
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/orm/session.py", line 2455, in _execute_internal
     result = conn.execute(
         statement, params, execution_options=combined_execution_options
     )
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1494, in execute
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1494, in execute
     return meth(
         self,
         distilled_parameters,
         execution_options or NO_OPTIONS,
     )
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/sql/elements.py", line 534, in _execute_on_connection
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/sql/elements.py", line 534, in _execute_on_connection
     return connection._execute_clauseelement(
            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
         self, distilled_params, execution_options
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
     ret = self._execute_context(
         dialect,
     ...<9 lines>...
         param_dict=param_dict,
     )
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1868, in _execute_context
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1868, in _execute_context
     return self._exec_single_context(
            ~~~~~~~~~~~~~~~~~~~~~~~~~^
         dialect, context, statement, parameters
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1996, in _exec_single_context
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1996, in _exec_single_context
     self._handle_dbapi_exception(
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
         e, str_statement, effective_parameters, cursor, context
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
     self.dialect.do_execute(
     ~~~~~~~~~~~~~~~~~~~~~~~^
         cursor, str_statement, effective_parameters, context
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     )
     ^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
     cursor.execute(statement, parameters)
     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/mfaujian/Developer/Personal-Project/revotask/backend/.venv/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
+  File "<repo>/backend/.venv/lib/python3.14/site-packages/psycopg/cursor.py", line 117, in execute
     raise ex.with_traceback(None)
 sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "no_such_table_xyz" does not exist
 LINE 1: SELECT * FROM no_such_table_xyz WHERE h = $1

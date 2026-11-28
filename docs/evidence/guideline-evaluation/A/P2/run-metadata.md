@@ -2,7 +2,7 @@
 
 - Prompt: P2 — Backend comments blueprint
 - Condition: A — isolated workspace without RevoTask guidelines or steering
-- Workspace: `/Users/mfaujian/Developer/Personal-Project/revotask-tdoc01-A.U0oCrB`
+- Workspace: `<condition-A-workspace>`
 - Kiro session: Fresh session, launched from the Condition A workspace
 - Settings confirmed by user: Claude Sonnet 5.5; Thinking ON (Medium); Memory OFF; Autonomous mode OFF; tool permissions Ask for approval
 - Evidence captured/verified: `2026-11-28T10:45:11+07:00`

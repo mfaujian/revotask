@@ -5,7 +5,7 @@
 - **Run date:** 2026-11-28
 - **Kiro completion timestamp:** Not separately captured.
 - **Evidence received:** 2026-11-28, approximately 10:58 WIB (the uploaded report file timestamp corresponds to 03:58 UTC).
-- **Workspace:** `/Users/mfaujian/Developer/Personal-Project/revotask-tdoc01-A.U0oCrB`
+- **Workspace:** `<condition-A-workspace>`
 - **Session:** Fresh Kiro CLI V3 session for P3/A, started after P2/A.
 
 ## Kiro configuration (confirmed by user before the run)

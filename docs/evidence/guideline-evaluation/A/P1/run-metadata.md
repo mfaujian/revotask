@@ -9,7 +9,7 @@
 - Kiro Memory: OFF
 - Autonomous mode: OFF
 - Tool permissions: Ask for approval
-- Workspace: `/Users/mfaujian/Developer/Personal-Project/revotask-tdoc01-A.U0oCrB`
+- Workspace: `<condition-A-workspace>`
 - Raw output: `docs/evidence/guideline-evaluation/A/P1/raw-output.md`
 
 ## Timestamp note

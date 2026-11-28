@@ -46,7 +46,7 @@ Global steering does not overlap any guideline being measured. No run has starte
 
 **Final pre-run verification — COMPLETED on 2026-11-28, read-only, directly re-verified in this session before recording (not reconstructed from an earlier claim alone).**
 
-The Condition A temporary workspace, `/Users/mfaujian/Developer/Personal-Project/revotask-tdoc01-A.U0oCrB`, was confirmed to exist (`ls -ld`, read-only) and was then searched for `AGENTS.md` (`find`, read-only); none was found anywhere inside it.
+The Condition A temporary workspace, `<condition-A-workspace>`, was confirmed to exist (`ls -ld`, read-only) and was then searched for `AGENTS.md` (`find`, read-only); none was found anywhere inside it.
 
 | Item | Finding | When checked |
 | --- | --- | --- |
