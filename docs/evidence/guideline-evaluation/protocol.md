@@ -1,6 +1,6 @@
 # T-DOC-01 — Evaluation protocol
 
-**Status:** Frozen package, pending execution. No run has started. This document records the method (per `specs/design.md` §11.8 and `specs/tasks.md` T-DOC-01) and must not change after the first run; a change means discarding all runs and starting again.
+**Status:** The evaluation method was frozen before execution. All six runs are complete and recorded in `results.md`. The evaluation procedure and scoring method are unchanged. This is a post-execution status update only. This document records the method (per `specs/design.md` §11.8 and `specs/tasks.md` T-DOC-01), which was not to change after the first run; a change would have meant discarding all runs and starting again.
 
 ## 1. Purpose and scope
 

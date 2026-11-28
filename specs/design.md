@@ -5,7 +5,7 @@
 | Document | `specs/design.md` |
 | Project | RevoTask |
 | Phase | Phase 3, system design |
-| Status | Approved for implementation planning. Design only. No application code, migration, test, deployment, test result or measurement exists, and none is claimed here. |
+| Status | Approved for implementation planning. Design only. No application code, migration, application-test result or deployment result exists, and none is claimed here. The separate T-DOC-01 guideline-evaluation measurement is complete (`docs/evidence/guideline-evaluation/results.md`). This does not imply that the application has been implemented or tested. |
 | Authority order | 1. `specs/requirements.md`: functional and non-functional requirements. 2. `guidelines/*.md`: authoritative engineering constraints. 3. `.kiro/steering/*.md`: the Kiro steering copies, whose bodies are identical to the guidelines. 4. `specs/design.md`: the approved architectural decisions and technical design within the preceding constraints. |
 | Sources read | `specs/requirements.md` (130 requirements, 493 acceptance criteria), `specs/CHANGELOG.md` (CL-001 to CL-035), `guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`, `.kiro/steering/project.md`, `.kiro/steering/backend.md`, `.kiro/steering/frontend.md`, `.kiro/steering/database.md`. |
 | Resolves | OA-1 to OA-6 and OQ-1 to OQ-7, OQ-9 to OQ-15. OQ-8 is withdrawn (CL-015) and its number is not reused. |
@@ -24,7 +24,7 @@ It does not repeat the requirement text. Requirement IDs (`FR-`, `NFR-`, `DC-`, 
 
 In scope: architecture, contracts, data model, component design, test design, deployment design, traceability.
 
-Out of scope: application code, tests, migrations, deployment configuration, implementation tasks (`specs/tasks.md`), test results, evidence, guideline measurements. Sections that need execution evidence define the method and mark the result **PENDING**.
+Out of scope: application code, tests, migrations, deployment configuration, implementation tasks (`specs/tasks.md`), test results, evidence, guideline measurements. Sections that need execution evidence define the method and mark the result **PENDING**. These PENDING statements describe the status at design approval. The current status of execution evidence is in Section 11.7.
 
 ### 1.3 Reading guide and identifiers
 
@@ -469,7 +469,7 @@ The UI checks the loaded board first. If the container has active cards, the dia
 | OQ-10 | Registration goes to `/login`. Login goes to `/`. A header "Log out" button. Board creation from a header "New board" control and the dashboard empty state. Member management in a members panel (OA-2). No comment-delete control is built (R20 stays available and author-only). Analytics is a collapsible panel on the Board Detail page. | 8.4, 8.11, 8.14 |
 | OQ-11 | `GET /api/cards` returns each card with `board_id`, `board_name`, `column_name`. `/my-tasks` fetches `GET /api/cards?assignee=me` in a Server Component. With neither `assignee` nor `board_id`, the route returns 400. | 7.3, 8.12 |
 | OQ-12 | Contrast AA ratios, narrow viewport below 640 px with 375 px as the test width. | 8.15 |
-| OQ-13 | Guideline conformance rate over a fixed checklist, two conditions. Result PENDING. | 11.8 |
+| OQ-13 | Guideline conformance rate over a fixed checklist, two conditions. Evaluation COMPLETE: overall GCR 83.33% (25/30) for Condition A and 86.67% (26/30) for Condition B (`docs/evidence/guideline-evaluation/results.md`). | 11.8 |
 | OQ-14 | Comments list oldest first. Delete removes the row. Comments of a soft-deleted card are unreachable (404) and remain in the database. | 6.6, 7.3 |
 | OQ-15 | Evidence under `docs/evidence/` and `docs/screenshots/`. Playwright report at `docs/evidence/playwright-report/`. | 11.7 |
 
@@ -1589,7 +1589,7 @@ flowchart LR
 
 ## 11. Testing and E2E Design
 
-Nothing in this section has been executed. All results are PENDING until real runs produce evidence (NFR-TD-014.3).
+The guideline evaluation (Section 11.8) is COMPLETE. Application tests, E2E verification, Postman and the other application verification activities in this section have not been executed, and their results are PENDING until real runs produce evidence (NFR-TD-014.3).
 
 ### 11.1 Strategy
 
@@ -1710,7 +1710,7 @@ These are the four behaviours required by NFR-TD-005, one scenario each. Registr
 
 ### 11.7 Evidence locations and formats (OQ-15)
 
-All paths are in the repository. Every item is PENDING until a real run produces it.
+All paths are in the repository. Every item is PENDING until a real run produces it, except the Guideline evaluation, which is COMPLETE.
 
 | Evidence | Location | Format | Status |
 | --- | --- | --- | --- |
@@ -1721,7 +1721,7 @@ All paths are in the repository. Every item is PENDING until a real run produces
 | Postman | `docs/evidence/postman/` with `revotask.postman_collection.json`, `revotask.postman_environment.json` (placeholders only) and `postman-run-results.json` | Postman exports | PENDING |
 | Screenshots | `docs/screenshots/NN-<name>.png` | PNG. A small representative set, also embedded in the README: Postman verification of health, registration and login; login; dashboard; board detail with cards; drag-and-drop in progress or completed; WIP badge; card modal with comments; members panel; My Tasks with Next Up; the notification badge on the bell; profile; analytics panel; the 375 px narrow viewport and a desktop viewport; the passing Playwright report. Optional: Railway and Vercel dashboard screenshots with secrets hidden. | PENDING |
 | Contrast check | `docs/evidence/contrast-check.md` | Markdown table of colour pairs and ratios | PENDING |
-| Guideline evaluation | `docs/evidence/guideline-evaluation/` | Markdown and raw outputs (Section 11.8) | PENDING |
+| Guideline evaluation | `docs/evidence/guideline-evaluation/` | Markdown and raw outputs (Section 11.8). Six runs recorded in `results.md`. | COMPLETE |
 | Violation Report | `docs/violation-report.md` | Markdown, stays PENDING until application code is generated and reviewed (NFR-TD-020) | PENDING |
 
 ### 11.8 Guideline evaluation method (OQ-13)
@@ -1740,7 +1740,7 @@ This is a limited, descriptive before-and-after comparison on six generated outp
 
 **Procedure.** Three fixed prompts: P1 the backend card-move implementation (route, schema, service), P2 the backend comments blueprint, P3 the frontend Board Detail page and its related hooks. Each prompt is run once per condition, six outputs in total. Before the first run, the check-to-prompt applicability list is fixed and stored with the checklist (P1 and P2 take the applicable backend and database checks, P3 takes the frontend checks). The reviewer marks each applicable check pass or fail.
 
-**Collection.** Raw outputs are stored in `docs/evidence/guideline-evaluation/A/` and `B/`. The scoring sheet and the GCR per prompt and per condition are in `results.md`. No value exists yet. All results are PENDING (AC-NFR-TD-019.1, AC-NFR-TD-019.2).
+**Collection.** Raw outputs are stored in `docs/evidence/guideline-evaluation/A/` and `B/`. The scoring sheet and the GCR per prompt and per condition are in `results.md`. All six runs are complete and recorded in `results.md`. The overall GCR is 83.33% (25/30, 5 violations) for Condition A and 86.67% (26/30, 4 violations) for Condition B. This is a descriptive result of six outputs and supports no causal or statistical claim (AC-NFR-TD-019.1, AC-NFR-TD-019.2).
 
 ---
 
@@ -2149,7 +2149,7 @@ This document is approved for implementation planning. The approval does not mea
 2. The supporting packages of Section 12.6: a PostgreSQL driver with a Python 3.14 build, the Jest setup and `server-only`.
 3. Whether Railway's builder supports Python 3.14.
 4. Whether Playwright's `dragTo` drives the native drag-and-drop in Chromium, or the event-dispatch fallback is needed (Section 11.4).
-5. All evidence, measurements and results (pytest, React Testing Library, Playwright, Postman, screenshots, contrast, guideline evaluation, the Violation Report) are PENDING until they are produced.
+5. Implementation and deployment evidence, measurements and results (pytest, React Testing Library, Playwright, Postman, screenshots, contrast, the Violation Report) are PENDING until they are produced. The guideline evaluation is complete (`docs/evidence/guideline-evaluation/results.md`).
 
 ### 14.4 Deferred implementation details
 

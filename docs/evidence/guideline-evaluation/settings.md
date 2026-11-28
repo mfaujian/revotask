@@ -69,4 +69,4 @@ The memory database was not read, modified, or deleted to perform this verificat
 | Evaluation timing and memory decisions recorded | See "Approved decisions" above and `protocol.md` §4 |
 | Date of freeze approval | **2026-11-28** |
 
-No run has started as of this file's creation. This file records configuration only; it records no result.
+This file records the frozen Kiro configuration and the pre-run checks. The completed execution and scoring results are recorded in `results.md`.

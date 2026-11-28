@@ -5,7 +5,7 @@
 | Document | `specs/tasks.md` |
 | Project | RevoTask |
 | Phase | Phase 4, implementation task planning |
-| Status | Proposed for human review. Every task is **Planned**. No task has been started. No application code, migration, test, deployment, test result, measurement or evidence exists, and none is claimed here. Defining a task in this file is not evidence that it was done. |
+| Status | Proposed for human review. T-DOC-01 (Guideline Evaluation) is **COMPLETE**, and its evidence is in `docs/evidence/guideline-evaluation/` (see `results.md`). The remaining 46 tasks are **Planned** and have not started. No application implementation, migration, implementation test result or deployment evidence exists, and none is claimed here. The completed guideline-evaluation evidence is separate from implementation and deployment evidence, which remains pending. Defining a task in this file is not evidence that it was done. |
 | Authority order | 1. `specs/requirements.md`. 2. `guidelines/*.md`. 3. `.kiro/steering/*.md` (bodies identical to the guidelines). 4. `specs/design.md`. This plan implements those documents. It changes none of them. |
 | Baseline | The approved design is the architecture baseline, including OA-1 to OA-6. The plan keeps its inventories unchanged: eight business blueprints, six models, 26 routes (R01 to R26), six pages (P1 to P6), three shared components, three hooks, the `apiClient` wrapper. |
 | Sources read | `specs/requirements.md` (130 requirements, 493 acceptance criteria), `specs/design.md`, `guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`, `.kiro/steering/project.md`, `.kiro/steering/backend.md`, `.kiro/steering/frontend.md`, `.kiro/steering/database.md`, `specs/CHANGELOG.md` (searched for planning guidance, not edited), and the repository state described in Section 2. The original assignment text is not in the repository (open point U-7). |
@@ -38,7 +38,7 @@ This file turns the approved requirements and design into tasks that an engineer
 
 | Field | Meaning |
 | --- | --- |
-| Status | Always **Planned** in this proposal. Later phases update it, and only when a real artifact proves the new state. |
+| Status | Evidence-based. A task is **Planned** until a real artifact proves a new state, and only then is it updated. In this version T-DOC-01 is **COMPLETE** (evidence: `docs/evidence/guideline-evaluation/results.md`) and every other task is **Planned**. |
 | Type | Investigation, implementation, tests, deployment, evidence, documentation or audit. |
 | Purpose, Scope, Out of scope | Why the task exists, what it includes, what it explicitly excludes. |
 | Routes and pages | The Flask routes (R-IDs) and Next.js pages (P-IDs) the task implements or exercises, or the statement **Not route-specific**. This satisfies AC-NFR-TD-017.1. In backend tasks the routes are implemented by the task. In frontend tasks they are consumed. |
@@ -60,7 +60,7 @@ Acceptance criteria written `[Optional]` are optional in the requirements. This 
 
 ## 2. Repository baseline
 
-Read from the working tree before planning. The tree was clean, and `specs/tasks.md` was an empty placeholder.
+**Historical planning-time snapshot.** The table below was read from the working tree before planning. The tree was clean, and `specs/tasks.md` was an empty placeholder. It is not a description of the current repository state. The guideline-evaluation evidence under `docs/evidence/guideline-evaluation/` was added after this snapshot, so the statement that `docs/evidence/` is empty applies to planning time only.
 
 | Area | State |
 | --- | --- |
@@ -305,7 +305,7 @@ A wave is the earliest point at which a task can start, counting every hard depe
 
 | Wave | Tasks that can start |
 | --- | --- |
-| 1 | T-ENV-01, T-ENV-02, T-DOC-01 |
+| 1 | T-ENV-01, T-ENV-02 |
 | 2 | T-ENV-03, T-API-01, T-WEB-01, T-WEB-02 |
 | 3 | T-API-02, T-WEB-03 |
 | 4 | T-API-03, T-WEB-04, T-WEB-05, T-WEB-06, T-WEB-12, T-WEB-13 |
@@ -323,6 +323,8 @@ A wave is the earliest point at which a task can start, counting every hard depe
 | 16 | T-DOC-03 |
 | 17 | T-DOC-04 |
 
+T-DOC-01 was originally in Wave 1. It has since been completed and is no longer a task that can start.
+
 ### 4.3 Critical path
 
 The longest chain of hard dependencies has 17 tasks:
@@ -335,7 +337,7 @@ A delay of any task on this chain delays project completion.
 
 | Opportunity | Tasks |
 | --- | --- |
-| Start immediately, no prerequisite | T-ENV-01, T-ENV-02, T-DOC-01 |
+| Start immediately, no prerequisite | T-ENV-01, T-ENV-02. T-DOC-01 was originally also an independent task and is now COMPLETE. |
 | Two independent tracks | Backend T-API-01 to T-API-16 and frontend T-WEB-01 to T-WEB-15, joined at T-INT-01 |
 | Backend, after T-API-03 | T-API-04 (authentication), T-API-05 (users), T-API-06 (access core) and T-API-09 (notifications) in parallel |
 | Backend, after T-API-06 | T-API-07 (boards), then T-API-08 (columns) |
@@ -383,7 +385,7 @@ The design lists five confirmations that cannot be settled in a document (§14.3
 | C-4 | The `server-only` package. | T-ENV-02 | T-WEB-03 | PENDING | not yet observed |
 | C-5 | Railway's builder support for Python 3.14 and its version-pinning mechanism. | T-ENV-03 | T-DEP-01 | PENDING | not yet observed |
 | C-6 | Whether Playwright `dragTo` drives native HTML5 drag-and-drop in Chromium, or the event-dispatch fallback of §11.4 is needed. | T-VER-01 (re-confirmed in T-VER-04) | T-VER-03 | PENDING | not yet observed |
-| C-7 | All evidence, measurements and results (pytest, React Testing Library, Playwright, Postman, screenshots, contrast, guideline evaluation, Violation Report) are PENDING until produced. | The evidence-producing tasks (Section 11) | none | PENDING | not yet produced |
+| C-7 | Evidence, measurements and results are PENDING until produced. The guideline evaluation is complete. The remaining items (pytest, React Testing Library, Playwright, Postman, screenshots, contrast, Violation Report) are pending. | The evidence-producing tasks (Section 11) | none | PARTIAL | COMPLETE: T-DOC-01 guideline evaluation (six runs, see `docs/evidence/guideline-evaluation/results.md`). PENDING and not yet produced: pytest, React Testing Library, Playwright, Postman, screenshot, contrast and Violation Report evidence. |
 
 The Confirmation log is updated in later phases, and each entry cites the artifact or command output that supports it.
 
@@ -416,7 +418,7 @@ These were found while planning. None changes an approved decision. They use the
 
 ## 8. Task catalogue
 
-All tasks are **Planned**. Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
+All tasks except T-DOC-01 are **Planned**; T-DOC-01 is **COMPLETE**. Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
 
 ### 8.1 Workstream ENV: environment and confirmations
 
@@ -431,7 +433,7 @@ All tasks are **Planned**. Each task is written so that it can be executed on it
 - **Design:** §12.6 (package set), §14.1 (Python 3.14 and driver wheels), §14.3 item 2.
 - **Guidelines:** BE-028, BE-034, DB-026.
 - **Depends on:** none
-- **Parallel with:** T-ENV-02, T-DOC-01
+- **Parallel with:** T-ENV-02
 - **Gates:** C-2 gates T-API-01, T-ENV-03.
 - **Done when:** The Confirmation log records the driver package, its version and whether it installs from a wheel or a source build on Python 3.14. `python --version` in the environment reports 3.14. Both databases accept a connection from a URL held only in an untracked `.env`. If no driver installs on Python 3.14, stop and ask the human, because Python 3.14 is an approved stack constraint.
 
@@ -446,7 +448,7 @@ All tasks are **Planned**. Each task is written so that it can be executed on it
 - **Design:** §8.1, §11.3, §12.2, §12.6, §14.3 items 1 and 2.
 - **Guidelines:** FE-001, FE-004, FE-006, FE-035.
 - **Depends on:** none
-- **Parallel with:** T-ENV-01, T-DOC-01, all backend tasks
+- **Parallel with:** T-ENV-01, all backend tasks
 - **Gates:** C-1 gates T-WEB-03. C-3 gates every frontend task that adds tests (T-WEB-01 onward). C-4 gates T-WEB-03.
 - **Done when:** The Confirmation log records the Next.js, React and Node versions, the guard filename, the Jest stack versions and the `server-only` result. `npm run build` and `npm test` pass on the scaffold. `tsconfig.json` has `strict: true`. `package.json` has no drag-and-drop dependency. If Jest cannot run under the installed Next.js and React versions, stop and ask the human before switching to Vitest, because §11.3 names Jest and §12.6 names Vitest only as an alternative (open point U-1).
 
@@ -1153,7 +1155,8 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 ### 8.7 Workstream DOC: evaluation, reports and final deliverables
 
 ### T-DOC-01: Guideline evaluation with a before-and-after comparison
-- **Status:** Planned
+- **Status:** COMPLETE
+- **Completion note:** All six runs were executed and scored. Evidence is in `docs/evidence/guideline-evaluation/` (results in `results.md`). Overall results: Condition A 25/30 (83.33%), Condition B 26/30 (86.67%). This remains a limited descriptive evaluation of six outputs, not statistical or causal proof. Execution occurred before T-API-11, T-API-13 and T-WEB-06. No implementation, migration, implementation test or deployment evidence is claimed by this completion. The Condition A temporary workspace was manually deleted by the human after the evidence was saved. This cleanup is human-confirmed, it was not performed by Kiro. The six evaluation runs and their results remain recorded in `docs/evidence/guideline-evaluation/`.
 - **Type:** Evaluation and evidence
 - **Purpose:** Produce the measurable guideline comparison that the assignment requires, by the method of design §11.8, with two conditions that differ only in whether the RevoTask guidelines are available.
 - **Scope:**
@@ -1171,7 +1174,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Guidelines:** all (as the checklist source).
 - **Files and modules:** `docs/evidence/guideline-evaluation/`, a temporary workspace outside the repository for Condition A.
 - **Depends on:** none
-- **Parallel with:** any task. Timing relative to the implementation tasks is open point U-2.
+- **Parallel with:** Not applicable, the task is complete. Its execution timing is recorded in the completion note above.
 - **Done when:** The six outputs and the scoring sheet exist and come from recorded runs. The prompts, checklist, applicability list, Kiro version, model and agent settings are recorded and dated before the first run and are identical for both conditions. Condition A ran in the isolated workspace without `guidelines/`, `.kiro/steering/` and any `AGENTS.md`, and Condition B in the RevoTask workspace. The global steering check is recorded. The temporary workspace is deleted. No value is invented.
 
 ### T-DOC-02: Violation Report
@@ -1201,7 +1204,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Guidelines:** BE-028, BE-033.
 - **Files and modules:** `README.md`.
 - **Depends on:** T-VER-02, T-VER-04, T-VER-05
-- **Parallel with:** T-DOC-01, T-DOC-02
+- **Parallel with:** T-DOC-02
 - **Done when:** Every item in AC-NFR-TD-012.1 is present. The optional criterion, reproducing a running local application from a clean checkout by following the README, is performed if the human wants it.
 
 ### T-DOC-04: Final deliverable and traceability audit
@@ -1460,7 +1463,8 @@ No requirement is left without a task. Some requirements are satisfied by proces
 | NFR-TD-015, NFR-TD-016, NFR-TD-017 | T-DOC-04 | Inspection of the specification set. The planning phase produced `tasks.md` itself. |
 | NFR-TD-018 | T-DOC-04 | Verification of the existing CHANGELOG. No edit is planned. |
 | NFR-TD-021 | T-DOC-04 | Repository hygiene and commit history, with rule X-12. |
-| NFR-TD-019, NFR-TD-020 | T-DOC-01, T-DOC-02 | Evaluation and report. Results are PENDING, and NFR-TD-020 may not reach three genuine violations (open point U-3). |
+| NFR-TD-019 | T-DOC-01 | Evaluation. COMPLETE: six runs recorded in `docs/evidence/guideline-evaluation/results.md` (Condition A 25/30, 83.33%. Condition B 26/30, 86.67%). A limited descriptive comparison. |
+| NFR-TD-020 | T-DOC-02 | Violation Report. PENDING until reviews of actual application code produce genuine violations and evidence. It may not reach three genuine violations (open point U-3). |
 
 ---
 
@@ -1486,7 +1490,6 @@ No requirement is left without a task. Some requirements are satisfied by proces
 | ID | Point | Why it needs a decision |
 | --- | --- | --- |
 | U-1 | If Jest cannot run under the installed Next.js and React versions (C-3), §12.6 names Vitest as an alternative but §11.3 names Jest. | Switching changes the approved test runner. T-ENV-02 stops and asks. |
-| U-2 | Timing of T-DOC-01 and the global-context finding. The isolation method is fixed (Condition A in a temporary workspace without `guidelines/`, `.kiro/steering/` and `AGENTS.md`, Condition B in the RevoTask workspace). Inspection found `~/.kiro/steering/` empty and no `AGENTS.md`. `~/.kiro/memories/` holds a memory database whose contents were not read. | Two decisions remain. First, whether T-DOC-01 runs before the matching implementation tasks (T-API-11, T-API-13, T-WEB-06) to avoid contamination, or later. Second, how to treat the unread memory database: accept it as a disclosed limitation, or have it checked or cleared by the human before the first run. If global steering gains overlapping guidance before the run, the task stops and asks. |
 | U-3 | NFR-TD-020 needs at least three genuine, fixed violations. | The number found depends on the generated code. If fewer than three occur, the requirement cannot be met honestly, and the plan does not allow inventing any. |
 | U-4 | The plan records confirmation results and task statuses in this file during implementation. | It means editing `specs/tasks.md` in later phases, which the human may prefer to restrict or move. |
 | U-5 | T-VER-01 uses a temporary, uncommitted Playwright configuration against a local stack. | AC-NFR-TD-004.1 requires the committed configuration to reject `localhost`. The spike is the only local use. |
@@ -1494,6 +1497,12 @@ No requirement is left without a task. Some requirements are satisfied by proces
 | U-7 | The original assignment document is not in the repository. | The plan takes the assignment scope from `specs/requirements.md`, which formalizes it. |
 | U-8 | The seven optional acceptance criteria are scheduled as stretch targets. | The human may drop any of them. |
 | U-9 | Commit cadence and authorization (rule X-12). | The plan assumes commits are made only on the human's instruction. |
+
+**Resolved points.** The ID is kept and is not reused.
+
+| ID | Point | Resolution |
+| --- | --- | --- |
+| U-2 | Timing of T-DOC-01 and the global-context finding. | RESOLVED. T-DOC-01 was executed before the matching implementation tasks (T-API-11, T-API-13, T-WEB-06). The unread Kiro memory database (`~/.kiro/memories/memories.db`) was accepted as a disclosed limitation. It was not read, modified or deleted. The global steering and `AGENTS.md` checks are documented in `docs/evidence/guideline-evaluation/settings.md`: `~/.kiro/steering/` was empty and no `AGENTS.md` was found. The isolation method was unchanged. |
 
 ### 10.3 Implementation risks
 

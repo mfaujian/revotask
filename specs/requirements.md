@@ -5,9 +5,9 @@
 | Document | `specs/requirements.md` |
 | Project | RevoTask |
 | Phase | Phase 2, requirements engineering |
-| Status | Approved baseline for implementation planning. No application code, test result, deployment result or evidence exists yet. |
+| Status | Approved baseline for implementation planning. No application code, application-test result or deployment result exists yet. The separate T-DOC-01 guideline-evaluation evidence is complete and recorded in `docs/evidence/guideline-evaluation/results.md`. Other application and deployment evidence remains pending. |
 | Authority | The assignment requirements are mandatory constraints. `guidelines/*.md` and `.kiro/steering/*.md` are authoritative technical constraints. Guideline IDs (BE-, FE-, DB-) and architecture decisions (OA-1 to OA-6, defined in `.kiro/steering/project.md` and resolved in `specs/design.md` Section 4) are cited, not redefined. |
-| Companion documents | `specs/design.md` and `specs/tasks.md` (empty, later phases), `specs/CHANGELOG.md` (records guideline refinements from Phase 1, requirements refinements from Phase 2, and corrections driven by the Phase 3 design review), `docs/violation-report.md` (pending) |
+| Companion documents | `specs/design.md` (Phase 3 system design) and `specs/tasks.md` (Phase 4 implementation task plan, with T-DOC-01 complete and the remaining 46 tasks planned), `specs/CHANGELOG.md` (records guideline refinements from Phase 1, requirements refinements from Phase 2, and corrections driven by the Phase 3 design review), `docs/violation-report.md` (pending) |
 
 ## 1. Document Overview
 
@@ -1202,7 +1202,7 @@ The assignment gives no accessibility conformance level. Criteria below are the 
 
 ### 4.8 Testing and deployment requirements
 
-These are assignment deliverables. Nothing in this group has been produced yet. No result is claimed.
+These are assignment deliverables. The NFR-TD-019 guideline evaluation is complete (`docs/evidence/guideline-evaluation/results.md`). The remaining application testing, deployment and evidence deliverables are pending. No application testing or deployment result is claimed.
 
 #### NFR-TD-001. Backend pytest suite
 
@@ -1373,7 +1373,7 @@ These are assignment deliverables. Nothing in this group has been produced yet. 
 
 - **Type:** AD | **Status:** Ready | **Source:** Assignment; project.md | **Verification:** inspection
 - **Requirement:** THE SYSTEM SHALL include a guideline evaluation with a measurable before-and-after comparison.
-- **Note:** No measurement exists yet and none is claimed. The metric and method are defined in design Section 11.8 (OQ-13), and all results are PENDING.
+- **Note:** The guideline evaluation is complete: six runs, recorded in `docs/evidence/guideline-evaluation/results.md`. The overall GCR is 83.33% (25/30) for Condition A and 86.67% (26/30) for Condition B. This is a limited descriptive comparison, not statistical or causal proof. The metric and method are defined in design Section 11.8 (OQ-13).
 - **Acceptance criteria:**
   - `AC-NFR-TD-019.1` Given the evaluation, then it states the metric, the measurement method, and the value before and after using the guidelines.
   - `AC-NFR-TD-019.2` Given the values, then they come from recorded runs and are stored in `docs/`.
@@ -1646,7 +1646,7 @@ These are not OA decisions. They were gaps in the assignment and guidelines that
 | OQ-10 | Resolved in the approved design | Resolved in design Section 8.4. Registration goes to /login, login to /. A "Log out" button in the header. Board creation from a header control and the Dashboard empty state. No comment-delete control. Analytics in a collapsible administrator panel. Members panel for member management. | FR-FE-002, FR-FE-003, FR-FE-006, FR-FE-012 |
 | OQ-11 | Resolved in the approved design | Resolved in design Sections 7.2 and 8.12. Cards from `GET /api/cards` carry `board_id`, `board_name` and `column_name`. /my-tasks is a Server Component. With neither parameter the route returns 400. | FR-CRD-006, FR-FE-013 |
 | OQ-12 | Resolved in the approved design | Resolved in design Section 8.15. Contrast of 4.5:1 for normal text and 3:1 for large text and components. Narrow viewport below 640 px, checked at 375 px. Measurements PENDING. | NFR-UX-003, NFR-UX-005 |
-| OQ-13 | Resolved in the approved design | Resolved in design Section 11.8. Guideline conformance rate over 26 checks, three prompts, six outputs. Results PENDING. | NFR-TD-019 |
+| OQ-13 | Resolved in the approved design | Resolved in design Section 11.8. Guideline conformance rate over 26 checks, three prompts, six outputs. Evaluation COMPLETE: overall GCR 83.33% (25/30) for Condition A and 86.67% (26/30) for Condition B (`docs/evidence/guideline-evaluation/results.md`). | NFR-TD-019 |
 | OQ-14 | Resolved in the approved design | Resolved in design Sections 6.6 and 7.3. Comments are listed oldest first. A deleted comment is removed. Comments of a soft-deleted card are unreachable (404) and stay in the database. | FR-CMT-002, FR-CMT-004 |
 | OQ-15 | Resolved in the approved design | Resolved in design Section 11.7. Evidence under `docs/evidence/` and `docs/screenshots/`. The Playwright report is `docs/evidence/playwright-report/`. | NFR-TD-008, NFR-TD-013 |
 
