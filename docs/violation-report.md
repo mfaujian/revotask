@@ -1,7 +1,7 @@
 # AI Violation Report
 
-**Status: PENDING. Five violations recorded: V-001 to V-003 from the T-API-01 review and V-004 and V-005 from the T-API-04 review. Later code-review phases and T-DOC-02 are outstanding.**
-Application code now exists (backend foundation, T-API-01) and has been reviewed once. Each entry below was reproduced against the repository before it was corrected, and the before and after diagnostic output is preserved under `docs/evidence/violations/`. Later reviews (remaining backend tasks, T-API-16, frontend, T-WEB-15) will add entries, and T-DOC-02 will finalize this report.
+**Status: PENDING. Seven violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, and V-006 and V-007 from the Wave 1 frontend review. Later code-review phases and T-DOC-02 are outstanding.**
+Application code now exists and is reviewed as tasks are completed. Each entry below was reproduced against the repository before it was corrected, and the before and after diagnostic output is preserved under `docs/evidence/violations/`. Later reviews (remaining backend and frontend tasks, T-API-16, T-WEB-15) will add entries, and T-DOC-02 will finalize this report.
 
 ## Purpose
 
@@ -90,3 +90,25 @@ Each entry records only events that really happened:
 - **Evidence:**
   - Before: `docs/evidence/violations/V-004-V-005-before-source.txt`, `docs/evidence/violations/V-004-V-005-before-diagnostic.txt`
   - After: `docs/evidence/violations/V-004-V-005-after-diagnostic.txt`
+### V-006
+- **Guideline violated:** FE-019 (useErrorHandler contract): components and hooks must not call `toast.error` directly for API failures (also AC-FR-FE-020.4).
+- **Location:** `frontend/components/LoginForm.tsx`, the `catch` block of `handleSubmit`.
+- **Offending code:** `if (isApiError(error) && error.statusCode === 401) { showError(toUserMessage(error)); return; }`. `showError` is the wrapper around `toast.error`.
+- **Why it violates the guideline:** The component turned an API failure into a toast itself, outside the shared error-handling boundary. It did so because `useErrorHandler` treated every 401 as an expired session and could not express a rejected login.
+- **Reproduction (before):** A search for `showError(` in `frontend/components` and `frontend/hooks` listed `LoginForm.tsx` besides `useErrorHandler.ts`.
+- **Fix:** The handler returned by `useErrorHandler` accepts an optional `{ credentialFailure: true }`. With it, a 401 shows the backend message and does not log out. One-argument calls behave as before, so an authenticated-session 401 still shows the session-expired toast and logs out. `LoginForm` passes the option and no longer imports `lib/toast`. Treating a rejected login as outside the "401 logs out" rule follows AC-FR-FE-003.2 and the human decision of 2026-11-29.
+- **After:** Only `useErrorHandler.ts` calls `showError` among components and hooks. Regression tests cover both 401 cases, and a Chrome check shows the backend message while the user stays on `/login`.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-006-before-source.txt`, `docs/evidence/violations/V-006-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-006-after-diagnostic.txt`
+### V-007
+- **Guideline violated:** FE-042 (Priority, overdue and weekly completion indicators): due dates are displayed in local time (also AC-FR-FE-021.2).
+- **Location:** `frontend/components/CardItem.tsx` (`formatLocal` inside `<time suppressHydrationWarning>`) and `frontend/components/NextUpSpotlight.tsx` (`formatDueDate`, also used by `MyTasksList.tsx`).
+- **Offending code:** `CardItem` formatted the date during the server render and suppressed the hydration mismatch, so React kept the server's text. `formatDueDate` forced `timeZone: "UTC"` and dropped the time.
+- **Why it violates the guideline:** Users saw the server's time zone, not their own.
+- **Reproduction (before):** With the server in UTC and Chrome in Asia/Jakarta, a `due_date` of `2025-06-01T17:00:00+00:00` showed "Jun 1, 2025, 5:00 PM" on Board Detail and "Jun 1, 2025" on My Tasks. The local value is 2 June, 00:00.
+- **Fix:** One client component, `components/DueDate.tsx`, is used by both pages. The server and hydration renders show labelled UTC text, then React renders the browser's local time. No hydration warning is suppressed. A bare calendar date, which the API contract does not produce, is never shifted.
+- **After:** Both pages show "Jun 2, 2025, 12:00 AM" in the same Chrome check, with no hydration mismatch error. Jest covers time zones east and west of UTC, midnight and daylight-saving boundaries, and server rendering followed by hydration.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-007-before-source.txt`, `docs/evidence/violations/V-007-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-007-after-diagnostic.txt`

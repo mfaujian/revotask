@@ -1,0 +1,4 @@
+# My Tasks with every card completed, fixed build, local API stub.
+[B5] /my-tasks when every assigned card is completed
+  'No open tasks': true | completed card listed: true | 'No cards are assigned to you': 0
+

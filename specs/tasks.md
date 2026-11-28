@@ -1,14 +1,14 @@
 # RevoTask Implementation Task Plan
 
-| Field | Value |
-| --- | --- |
-| Document | `specs/tasks.md` |
-| Project | RevoTask |
-| Phase | Phase 4, implementation task planning |
-| Status | Proposed for human review. T-DOC-01 (Guideline Evaluation), T-ENV-01 (backend toolchain, driver and local databases), T-ENV-02 (frontend scaffold and toolchain confirmations), T-ENV-03 (Railway Python 3.14 build support confirmation), T-API-01 (backend application foundation), T-API-02 (domain models and initial migration), T-API-03 (backend test harness, foundation tests and constraint tests) and T-API-04 (authentication, R01 and R02) are **COMPLETE**. T-DOC-01 evidence is in `docs/evidence/guideline-evaluation/` (see `results.md`). The remaining 39 tasks are **Planned** and have not started. Backend foundation and authentication implementation evidence exists: the application foundation (T-API-01, in `backend/app/` and `backend/app/blueprints/`), the six domain models and the initial migration (T-API-02, in `backend/app/models/` and `backend/migrations/versions/0001_initial_schema.py`) and the test harness (T-API-03, in `backend/tests/`, with 138 passing tests as reported by Kiro; no committed test-result report exists) and the authentication endpoints R01 and R02 (T-API-04, in `backend/app/blueprints/auth/` and `backend/tests/auth/`, with 201 passing tests in the full backend suite as reported by Kiro; no committed test-result report exists). R01 and R02 are implemented. The remaining business endpoints R03 to R25 are not yet implemented, and no production application deployment evidence exists or is claimed here. The completed guideline-evaluation evidence is separate from implementation evidence and production application deployment evidence. Feature-level implementation evidence and production application deployment evidence remain pending. Defining a task in this file is not evidence that it was done. |
-| Authority order | 1. `specs/requirements.md`. 2. `guidelines/*.md`. 3. `.kiro/steering/*.md` (bodies identical to the guidelines). 4. `specs/design.md`. This plan implements those documents. It changes none of them. |
-| Baseline | The approved design is the architecture baseline, including OA-1 to OA-6. The plan keeps its inventories unchanged: eight business blueprints, six models, 26 routes (R01 to R26), six pages (P1 to P6), three shared components, three hooks, the `apiClient` wrapper. |
-| Sources read | `specs/requirements.md` (130 requirements, 493 acceptance criteria), `specs/design.md`, `guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`, `.kiro/steering/project.md`, `.kiro/steering/backend.md`, `.kiro/steering/frontend.md`, `.kiro/steering/database.md`, `specs/CHANGELOG.md` (searched for planning guidance, not edited), and the repository state described in Section 2. The original assignment text is not in the repository (open point U-7). |
+| Field           | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Document        | `specs/tasks.md`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Project         | RevoTask                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Phase           | Phase 4, implementation task planning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Status          | Proposed for human review. 20 of 47 tasks are **COMPLETE**: T-DOC-01, T-ENV-01 to T-ENV-03, T-API-01 to T-API-09, T-WEB-01 to T-WEB-06 and T-WEB-13. The remaining 27 tasks are **Planned**. Verification of 2026-11-29: `docs/evidence/pytest/wave1-recovery-2026-11-29.txt` (477 backend tests passed) and `docs/evidence/rtl/wave1-recovery-2026-11-29.txt` (type check, lint, 236 frontend tests and production build passed). Implemented API routes are R01 to R06, R08, R09, R11, R21, R22, R24, R25 and the health route R26. R07, R10, R12 to R20 and R23 are not yet implemented. Frontend pages P1 to P6 exist. Pages that consume routes not yet implemented have been verified against mocks and, where stated, a local stub, not against the real API (T-INT-01). Recovery verification is separate from the final evidence of T-API-16 and T-WEB-15. The completed guideline-evaluation evidence is separate from implementation evidence. No production application deployment evidence exists or is claimed here. Defining a task in this file is not evidence that it was done. |
+| Authority order | 1. `specs/requirements.md`. 2. `guidelines/*.md`. 3. `.kiro/steering/*.md` (bodies identical to the guidelines). 4. `specs/design.md`. This plan implements those documents. It changes none of them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Baseline        | The approved design is the architecture baseline, including OA-1 to OA-6. The plan keeps its inventories unchanged: eight business blueprints, six models, 26 routes (R01 to R26), six pages (P1 to P6), three shared components, three hooks, the `apiClient` wrapper.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Sources read    | `specs/requirements.md` (130 requirements, 493 acceptance criteria), `specs/design.md`, `guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`, `.kiro/steering/project.md`, `.kiro/steering/backend.md`, `.kiro/steering/frontend.md`, `.kiro/steering/database.md`, `specs/CHANGELOG.md` (searched for planning guidance, not edited), and the repository state described in Section 2. The original assignment text is not in the repository (open point U-7).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 ---
 
@@ -20,39 +20,39 @@ This file turns the approved requirements and design into tasks that an engineer
 
 ### 1.2 Identifiers
 
-| Identifier | Meaning |
-| --- | --- |
-| `T-<WS>-<nn>` | A task. `<WS>` is the workstream code (ENV, API, WEB, INT, DEP, VER, DOC). IDs are stable and are never renumbered. |
-| R01 to R26 | The 26 routes of `specs/design.md` Section 7.3. |
-| P1 to P6 | The six pages of `specs/design.md` Section 8.2: P1 `/register`, P2 `/login`, P3 `/`, P4 `/boards/[id]`, P5 `/my-tasks`, P6 `/profile`. |
-| `FR-`, `NFR-`, `DC-`, `EXT-`, `AC-...` | Requirement and acceptance-criterion IDs, copied exactly from `specs/requirements.md`. |
-| OA-n, OQ-n | Decisions of `specs/design.md` Section 4. |
-| `§n` | A section of `specs/design.md`. |
-| BE-, FE-, DB- | Guideline IDs. |
-| C-n | An implementation confirmation (Section 6). |
-| X-n | A cross-cutting rule (Section 5). |
-| U-n | An open point for human review (Section 10.2). |
-| PA-n | A planning assumption (Section 10.1). |
+| Identifier                             | Meaning                                                                                                                                |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `T-<WS>-<nn>`                          | A task. `<WS>` is the workstream code (ENV, API, WEB, INT, DEP, VER, DOC). IDs are stable and are never renumbered.                    |
+| R01 to R26                             | The 26 routes of `specs/design.md` Section 7.3.                                                                                        |
+| P1 to P6                               | The six pages of `specs/design.md` Section 8.2: P1 `/register`, P2 `/login`, P3 `/`, P4 `/boards/[id]`, P5 `/my-tasks`, P6 `/profile`. |
+| `FR-`, `NFR-`, `DC-`, `EXT-`, `AC-...` | Requirement and acceptance-criterion IDs, copied exactly from `specs/requirements.md`.                                                 |
+| OA-n, OQ-n                             | Decisions of `specs/design.md` Section 4.                                                                                              |
+| `§n`                                   | A section of `specs/design.md`.                                                                                                        |
+| BE-, FE-, DB-                          | Guideline IDs.                                                                                                                         |
+| C-n                                    | An implementation confirmation (Section 6).                                                                                            |
+| X-n                                    | A cross-cutting rule (Section 5).                                                                                                      |
+| U-n                                    | An open point for human review (Section 10.2).                                                                                         |
+| PA-n                                   | A planning assumption (Section 10.1).                                                                                                  |
 
 ### 1.3 Task fields
 
-| Field | Meaning |
-| --- | --- |
-| Status | Evidence-based. A task is **Planned** until a real artifact proves a new state, and only then is it updated. In this version T-DOC-01 is **COMPLETE** (evidence: `docs/evidence/guideline-evaluation/results.md`), T-ENV-01 is **COMPLETE** (evidence: C-2 in the Confirmation log), T-ENV-02 is **COMPLETE** (evidence: C-1, C-3 and C-4 in the Confirmation log), T-ENV-03 is **COMPLETE** (evidence: C-5 in the Confirmation log), T-API-01 (Backend application foundation) is **COMPLETE** (evidence: `backend/app/`, `backend/app/blueprints/`, `backend/.env.example` and the violation evidence in `docs/evidence/violations/`), T-API-02 (Domain models and initial migration) is **COMPLETE** (evidence: `backend/app/models/` and `backend/migrations/versions/0001_initial_schema.py`), T-API-03 (Backend test harness, foundation tests and constraint tests) is **COMPLETE** (evidence: the test suite in `backend/tests/`, 138 passing tests as reported by Kiro; no committed test-result report), T-API-04 (Authentication, R01 and R02) is **COMPLETE** (evidence: `backend/app/blueprints/auth/routes.py`, `backend/app/blueprints/auth/schema.py`, `backend/app/blueprints/auth/service.py`, the tests in `backend/tests/auth/`, 201 passing tests in the full backend suite as reported by Kiro with no committed test-result report, and the violation evidence `docs/evidence/violations/V-004-V-005-before-source.txt`, `docs/evidence/violations/V-004-V-005-before-diagnostic.txt` and `docs/evidence/violations/V-004-V-005-after-diagnostic.txt`) and every other task is **Planned**. |
-| Type | Investigation, implementation, tests, deployment, evidence, documentation or audit. |
-| Purpose, Scope, Out of scope | Why the task exists, what it includes, what it explicitly excludes. |
-| Routes and pages | The Flask routes (R-IDs) and Next.js pages (P-IDs) the task implements or exercises, or the statement **Not route-specific**. This satisfies AC-NFR-TD-017.1. In backend tasks the routes are implemented by the task. In frontend tasks they are consumed. |
-| Implements | The acceptance criteria that become true through this task. The task's own tests or checks (see Done when) verify them, unless **Verified by** names another task. |
-| Verified by | Present only when the verification of the Implements criteria belongs to another task. |
-| Also verifies | Acceptance criteria implemented elsewhere that this task verifies. |
-| UI for | Requirements whose interface entry point this task builds while their acceptance criteria are owned by a backend task. |
-| Design, Guidelines | Where the approved decision and the rules are written. |
-| Files and modules | Where the work lands, as far as the design fixes it. |
-| Depends on | Hard prerequisites. Each is a task ID, and all must be finished before this task starts. |
-| Parallel with | Tasks that can proceed at the same time. |
-| Integrates with | Frontend tasks only. Backend tasks whose routes the frontend consumes. These are **not** prerequisites. The frontend is built against the design contracts and mocks, and T-INT-01 checks the real combination. |
-| Gates | The confirmations (Section 6) that must be resolved before this task, or part of it, can finish. |
-| Done when | The verification: observable conditions and the evidence produced. |
+| Field                        | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Status                       | Evidence-based. A task is **Planned** until a real artifact proves a new state, and only then is it updated. In this version T-DOC-01 is **COMPLETE** (evidence: `docs/evidence/guideline-evaluation/results.md`), T-ENV-01 is **COMPLETE** (evidence: C-2 in the Confirmation log), T-ENV-02 is **COMPLETE** (evidence: C-1, C-3 and C-4 in the Confirmation log), T-ENV-03 is **COMPLETE** (evidence: C-5 in the Confirmation log), T-API-01 (Backend application foundation) is **COMPLETE** (evidence: `backend/app/`, `backend/app/blueprints/`, `backend/.env.example` and the violation evidence in `docs/evidence/violations/`), T-API-02 (Domain models and initial migration) is **COMPLETE** (evidence: `backend/app/models/` and `backend/migrations/versions/0001_initial_schema.py`), T-API-03 (Backend test harness, foundation tests and constraint tests) is **COMPLETE** (evidence: the test suite in `backend/tests/`, 138 passing tests as reported by Kiro; no committed test-result report), T-API-04 (Authentication, R01 and R02) is **COMPLETE** (evidence: `backend/app/blueprints/auth/routes.py`, `backend/app/blueprints/auth/schema.py`, `backend/app/blueprints/auth/service.py`, the tests in `backend/tests/auth/`, 201 passing tests in the full backend suite as reported by Kiro with no committed test-result report, and the violation evidence `docs/evidence/violations/V-004-V-005-before-source.txt`, `docs/evidence/violations/V-004-V-005-before-diagnostic.txt` and `docs/evidence/violations/V-004-V-005-after-diagnostic.txt`). T-API-05, T-API-06, T-API-07 and T-API-09 are **COMPLETE** (evidence: their blueprints and tests under `backend/`), T-API-08 is **COMPLETE** (evidence: `backend/app/blueprints/columns/` and `backend/tests/columns/`), T-WEB-01, T-WEB-02, T-WEB-03, T-WEB-04, T-WEB-05, T-WEB-06 and T-WEB-13 are **COMPLETE** (evidence: the sources and tests under `frontend/`; for the due-date, retry, empty-state and login behaviour also `docs/evidence/violations/V-006-*`, `V-007-*` and `docs/evidence/browser-checks/`). The committed run reports for these tasks are `docs/evidence/pytest/wave1-recovery-2026-11-29.txt` (477 backend tests passed) and `docs/evidence/rtl/wave1-recovery-2026-11-29.txt` (type check, lint, 236 frontend tests and production build passed). Every other task is **Planned**. |
+| Type                         | Investigation, implementation, tests, deployment, evidence, documentation or audit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Purpose, Scope, Out of scope | Why the task exists, what it includes, what it explicitly excludes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Routes and pages             | The Flask routes (R-IDs) and Next.js pages (P-IDs) the task implements or exercises, or the statement **Not route-specific**. This satisfies AC-NFR-TD-017.1. In backend tasks the routes are implemented by the task. In frontend tasks they are consumed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Implements                   | The acceptance criteria that become true through this task. The task's own tests or checks (see Done when) verify them, unless **Verified by** names another task.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Verified by                  | Present only when the verification of the Implements criteria belongs to another task.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Also verifies                | Acceptance criteria implemented elsewhere that this task verifies.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| UI for                       | Requirements whose interface entry point this task builds while their acceptance criteria are owned by a backend task.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Design, Guidelines           | Where the approved decision and the rules are written.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Files and modules            | Where the work lands, as far as the design fixes it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Depends on                   | Hard prerequisites. Each is a task ID, and all must be finished before this task starts.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Parallel with                | Tasks that can proceed at the same time.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Integrates with              | Frontend tasks only. Backend tasks whose routes the frontend consumes. These are **not** prerequisites. The frontend is built against the design contracts and mocks, and T-INT-01 checks the real combination.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Gates                        | The confirmations (Section 6) that must be resolved before this task, or part of it, can finish.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Done when                    | The verification: observable conditions and the evidence produced.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 Acceptance criteria written `[Optional]` are optional in the requirements. This plan marks each one so and does not treat it as mandatory (Section 9.5).
 
@@ -62,13 +62,13 @@ Acceptance criteria written `[Optional]` are optional in the requirements. This 
 
 **Historical planning-time snapshot.** The table below was read from the working tree before planning. The tree was clean, and `specs/tasks.md` was an empty placeholder. It is not a description of the current repository state. The guideline-evaluation evidence under `docs/evidence/guideline-evaluation/` was added after this snapshot, so the statement that `docs/evidence/` is empty applies to planning time only.
 
-| Area | State |
-| --- | --- |
-| Backend | `backend/app/blueprints/<name>/` exists for all eight blueprints with empty `__init__.py`, `routes.py`, `schema.py` and `service.py` files tracked in Git. `backend/app/models/`, `backend/migrations/` and `backend/tests/` exist as empty directories. There is no `create_app`, no model and no dependency manifest. |
-| Frontend | `frontend/` is empty. |
-| Docs | `docs/violation-report.md` exists with status PENDING. `docs/evidence/` and `docs/screenshots/` exist and are empty. |
-| Root | `README.md` states initial repository setup. `.gitignore` already excludes `.env`, `.env.*` (keeping `.env.example`), `__pycache__/`, `.next/`, `node_modules/`, `test-results/` and `playwright/.cache/`. It does not exclude `docs/evidence/playwright-report/`. |
-| Git | Five commits, the latest `docs: finalize approved RevoTask specifications`. |
+| Area     | State                                                                                                                                                                                                                                                                                                                   |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend  | `backend/app/blueprints/<name>/` exists for all eight blueprints with empty `__init__.py`, `routes.py`, `schema.py` and `service.py` files tracked in Git. `backend/app/models/`, `backend/migrations/` and `backend/tests/` exist as empty directories. There is no `create_app`, no model and no dependency manifest. |
+| Frontend | `frontend/` is empty.                                                                                                                                                                                                                                                                                                   |
+| Docs     | `docs/violation-report.md` exists with status PENDING. `docs/evidence/` and `docs/screenshots/` exist and are empty.                                                                                                                                                                                                    |
+| Root     | `README.md` states initial repository setup. `.gitignore` already excludes `.env`, `.env.*` (keeping `.env.example`), `__pycache__/`, `.next/`, `node_modules/`, `test-results/` and `playwright/.cache/`. It does not exclude `docs/evidence/playwright-report/`.                                                      |
+| Git      | Five commits, the latest `docs: finalize approved RevoTask specifications`.                                                                                                                                                                                                                                             |
 
 Backend tasks fill the existing empty files. They do not create parallel structures.
 
@@ -88,67 +88,67 @@ Backend tasks fill the existing empty files. They do not create parallel structu
 
 ### 3.1 Workstreams
 
-| Code | Workstream | Tasks | Purpose |
-| --- | --- | --- | --- |
-| ENV | Environment and confirmations | T-ENV-01 to T-ENV-03 | Toolchains, driver, frontend scaffold, Railway Python support. |
-| API | Backend | T-API-01 to T-API-16 | Foundation, models, test harness, eight blueprints, cross-cutting verification. |
-| WEB | Frontend | T-WEB-01 to T-WEB-15 | Libraries, shared components, session, six pages and their features, quality passes. |
-| INT | Local integration | T-INT-01 | Backend and frontend together on one machine. |
-| DEP | Deployment | T-DEP-01 to T-DEP-03 | Railway, Vercel, cross-service wiring. |
-| VER | Deployed verification | T-VER-01 to T-VER-05 | Playwright feasibility, Postman, Playwright suite and run, responsive check and screenshots. |
-| DOC | Evaluation and deliverables | T-DOC-01 to T-DOC-04 | Guideline evaluation, Violation Report, README, final audit. |
+| Code | Workstream                    | Tasks                | Purpose                                                                                      |
+| ---- | ----------------------------- | -------------------- | -------------------------------------------------------------------------------------------- |
+| ENV  | Environment and confirmations | T-ENV-01 to T-ENV-03 | Toolchains, driver, frontend scaffold, Railway Python support.                               |
+| API  | Backend                       | T-API-01 to T-API-16 | Foundation, models, test harness, eight blueprints, cross-cutting verification.              |
+| WEB  | Frontend                      | T-WEB-01 to T-WEB-15 | Libraries, shared components, session, six pages and their features, quality passes.         |
+| INT  | Local integration             | T-INT-01             | Backend and frontend together on one machine.                                                |
+| DEP  | Deployment                    | T-DEP-01 to T-DEP-03 | Railway, Vercel, cross-service wiring.                                                       |
+| VER  | Deployed verification         | T-VER-01 to T-VER-05 | Playwright feasibility, Postman, Playwright suite and run, responsive check and screenshots. |
+| DOC  | Evaluation and deliverables   | T-DOC-01 to T-DOC-04 | Guideline evaluation, Violation Report, README, final audit.                                 |
 
 ### 3.2 Task index
 
-| ID | Task | Type | Depends on |
-| --- | --- | --- | --- |
-| T-ENV-01 | Backend toolchain, PostgreSQL driver and local databases | Investigation and environment setup | none |
-| T-ENV-02 | Frontend scaffold and toolchain confirmations | Investigation and scaffold | none |
-| T-ENV-03 | Railway Python 3.14 build support confirmation | Investigation | T-ENV-01 |
-| T-API-01 | Backend application foundation | Implementation | T-ENV-01 |
-| T-API-02 | Domain models and initial migration | Implementation | T-API-01 |
-| T-API-03 | Backend test harness, foundation tests and constraint tests | Test infrastructure and tests | T-API-01, T-API-02 |
-| T-API-04 | Authentication (R01, R02) | Implementation and tests | T-API-03 |
-| T-API-05 | Users and profile (R24, R25) | Implementation and tests | T-API-03 |
-| T-API-06 | Board access core and shared service primitives | Implementation and tests | T-API-02, T-API-03 |
-| T-API-07 | Boards (R03 to R06), members and roles | Implementation and tests | T-API-06 |
-| T-API-08 | Columns (R08, R09, R11) | Implementation and tests | T-API-06, T-API-07 |
-| T-API-09 | Notifications (R21, R22) and the notification creation function | Implementation and tests | T-API-03 |
-| T-API-10 | Cards: create, update, assignment and soft delete (R12, R13, R14) | Implementation and tests | T-API-05, T-API-07, T-API-08, T-API-09 |
-| T-API-11 | Card move and ordering (R15) | Implementation and tests | T-API-10 |
-| T-API-12 | Card listing and search (R16) | Implementation and tests | T-API-07, T-API-10 |
-| T-API-13 | Comments (R17 to R20) and mandatory comment tests | Implementation and tests | T-API-06, T-API-09, T-API-10 |
-| T-API-14 | Board and column deletion with the soft-deleted card purge (R07, R10) | Implementation and tests | T-API-07, T-API-08, T-API-10 |
-| T-API-15 | Board analytics (R23) | Implementation and tests | T-API-06, T-API-11 |
-| T-API-16 | Backend cross-cutting verification and evidence | Tests, inspection and evidence | T-API-04, T-API-05, T-API-07, T-API-08, T-API-11, T-API-12, T-API-13, T-API-14, T-API-15 |
-| T-WEB-01 | Frontend foundations: API client, errors, toast, constants and types | Implementation and tests | T-ENV-02 |
-| T-WEB-02 | Shared components: BaseButton, BaseBadge, BaseModal and shared states | Implementation and tests | T-ENV-02 |
-| T-WEB-03 | Session and authentication infrastructure | Implementation and tests | T-WEB-01, T-WEB-02, T-ENV-02 |
-| T-WEB-04 | Register, login and profile pages (P1, P2, P6) | Implementation and tests | T-WEB-03 |
-| T-WEB-05 | Dashboard (P3) and board creation | Implementation and tests | T-WEB-03 |
-| T-WEB-06 | Board Detail core (P4): board view, columns, cards, WIP and indicators | Implementation and tests | T-WEB-02, T-WEB-03 |
-| T-WEB-07 | Drag and drop with optimistic moves (`useDragAndDrop`) | Implementation and tests | T-WEB-06 |
-| T-WEB-08 | Card search | Implementation and tests | T-WEB-06, T-WEB-07 |
-| T-WEB-09 | Card detail modal, comments and keyboard move | Implementation and tests | T-WEB-06, T-WEB-07 |
-| T-WEB-10 | Member management and assignment controls | Implementation and tests | T-WEB-09 |
-| T-WEB-11 | Board administration: column controls, deletion and analytics panel | Implementation and tests | T-WEB-06 |
-| T-WEB-12 | Notifications: `useNotifications` and `NotificationBell` | Implementation and tests | T-WEB-03 |
-| T-WEB-13 | My Tasks and Next Up (P5) | Implementation and tests | T-WEB-02, T-WEB-03 |
-| T-WEB-14 | Accessibility, responsive layout and contrast pass | Implementation, tests and manual check | T-WEB-04, T-WEB-05, T-WEB-06, T-WEB-07, T-WEB-08, T-WEB-09, T-WEB-10, T-WEB-11, T-WEB-12, T-WEB-13 |
-| T-WEB-15 | Frontend conformance audit and React Testing Library evidence | Inspection, tests and evidence | T-WEB-14 |
-| T-INT-01 | Local full-stack integration | Integration check | T-API-16, T-WEB-15 |
-| T-DEP-01 | Railway deployment of the API and PostgreSQL | Deployment | T-API-16, T-ENV-03 |
-| T-DEP-02 | Vercel deployment of the frontend | Deployment | T-INT-01, T-DEP-01 |
-| T-DEP-03 | Cross-service wiring and deployed smoke check | Deployment verification | T-DEP-01, T-DEP-02 |
-| T-VER-01 | Playwright drag-and-drop feasibility spike | Investigation | T-INT-01 |
-| T-VER-02 | Postman collection and API evidence on the deployed API | Verification and evidence | T-DEP-01 |
-| T-VER-03 | Playwright suite authoring | Test implementation | T-VER-01, T-WEB-15 |
-| T-VER-04 | Playwright run on the deployed application and committed report | Verification and evidence | T-VER-03, T-DEP-03 |
-| T-VER-05 | Deployed responsive check and screenshots | Manual verification and evidence | T-DEP-03, T-WEB-14 |
-| T-DOC-01 | Guideline evaluation with a before-and-after comparison | Evaluation and evidence | none |
-| T-DOC-02 | Violation Report | Documentation and evidence | T-API-16, T-WEB-15 |
-| T-DOC-03 | README | Documentation | T-VER-02, T-VER-04, T-VER-05 |
-| T-DOC-04 | Final deliverable and traceability audit | Audit | T-DOC-01, T-DOC-02, T-DOC-03, T-API-16, T-WEB-15, T-VER-02, T-VER-04, T-VER-05, T-DEP-03 |
+| ID       | Task                                                                   | Type                                   | Depends on                                                                                         |
+| -------- | ---------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| T-ENV-01 | Backend toolchain, PostgreSQL driver and local databases               | Investigation and environment setup    | none                                                                                               |
+| T-ENV-02 | Frontend scaffold and toolchain confirmations                          | Investigation and scaffold             | none                                                                                               |
+| T-ENV-03 | Railway Python 3.14 build support confirmation                         | Investigation                          | T-ENV-01                                                                                           |
+| T-API-01 | Backend application foundation                                         | Implementation                         | T-ENV-01                                                                                           |
+| T-API-02 | Domain models and initial migration                                    | Implementation                         | T-API-01                                                                                           |
+| T-API-03 | Backend test harness, foundation tests and constraint tests            | Test infrastructure and tests          | T-API-01, T-API-02                                                                                 |
+| T-API-04 | Authentication (R01, R02)                                              | Implementation and tests               | T-API-03                                                                                           |
+| T-API-05 | Users and profile (R24, R25)                                           | Implementation and tests               | T-API-03                                                                                           |
+| T-API-06 | Board access core and shared service primitives                        | Implementation and tests               | T-API-02, T-API-03                                                                                 |
+| T-API-07 | Boards (R03 to R06), members and roles                                 | Implementation and tests               | T-API-06                                                                                           |
+| T-API-08 | Columns (R08, R09, R11)                                                | Implementation and tests               | T-API-06, T-API-07                                                                                 |
+| T-API-09 | Notifications (R21, R22) and the notification creation function        | Implementation and tests               | T-API-03                                                                                           |
+| T-API-10 | Cards: create, update, assignment and soft delete (R12, R13, R14)      | Implementation and tests               | T-API-05, T-API-07, T-API-08, T-API-09                                                             |
+| T-API-11 | Card move and ordering (R15)                                           | Implementation and tests               | T-API-10                                                                                           |
+| T-API-12 | Card listing and search (R16)                                          | Implementation and tests               | T-API-07, T-API-10                                                                                 |
+| T-API-13 | Comments (R17 to R20) and mandatory comment tests                      | Implementation and tests               | T-API-06, T-API-09, T-API-10                                                                       |
+| T-API-14 | Board and column deletion with the soft-deleted card purge (R07, R10)  | Implementation and tests               | T-API-07, T-API-08, T-API-10                                                                       |
+| T-API-15 | Board analytics (R23)                                                  | Implementation and tests               | T-API-06, T-API-11                                                                                 |
+| T-API-16 | Backend cross-cutting verification and evidence                        | Tests, inspection and evidence         | T-API-04, T-API-05, T-API-07, T-API-08, T-API-11, T-API-12, T-API-13, T-API-14, T-API-15           |
+| T-WEB-01 | Frontend foundations: API client, errors, toast, constants and types   | Implementation and tests               | T-ENV-02                                                                                           |
+| T-WEB-02 | Shared components: BaseButton, BaseBadge, BaseModal and shared states  | Implementation and tests               | T-ENV-02                                                                                           |
+| T-WEB-03 | Session and authentication infrastructure                              | Implementation and tests               | T-WEB-01, T-WEB-02, T-ENV-02                                                                       |
+| T-WEB-04 | Register, login and profile pages (P1, P2, P6)                         | Implementation and tests               | T-WEB-03                                                                                           |
+| T-WEB-05 | Dashboard (P3) and board creation                                      | Implementation and tests               | T-WEB-03                                                                                           |
+| T-WEB-06 | Board Detail core (P4): board view, columns, cards, WIP and indicators | Implementation and tests               | T-WEB-02, T-WEB-03                                                                                 |
+| T-WEB-07 | Drag and drop with optimistic moves (`useDragAndDrop`)                 | Implementation and tests               | T-WEB-06                                                                                           |
+| T-WEB-08 | Card search                                                            | Implementation and tests               | T-WEB-06, T-WEB-07                                                                                 |
+| T-WEB-09 | Card detail modal, comments and keyboard move                          | Implementation and tests               | T-WEB-06, T-WEB-07                                                                                 |
+| T-WEB-10 | Member management and assignment controls                              | Implementation and tests               | T-WEB-09                                                                                           |
+| T-WEB-11 | Board administration: column controls, deletion and analytics panel    | Implementation and tests               | T-WEB-06                                                                                           |
+| T-WEB-12 | Notifications: `useNotifications` and `NotificationBell`               | Implementation and tests               | T-WEB-03                                                                                           |
+| T-WEB-13 | My Tasks and Next Up (P5)                                              | Implementation and tests               | T-WEB-02, T-WEB-03                                                                                 |
+| T-WEB-14 | Accessibility, responsive layout and contrast pass                     | Implementation, tests and manual check | T-WEB-04, T-WEB-05, T-WEB-06, T-WEB-07, T-WEB-08, T-WEB-09, T-WEB-10, T-WEB-11, T-WEB-12, T-WEB-13 |
+| T-WEB-15 | Frontend conformance audit and React Testing Library evidence          | Inspection, tests and evidence         | T-WEB-14                                                                                           |
+| T-INT-01 | Local full-stack integration                                           | Integration check                      | T-API-16, T-WEB-15                                                                                 |
+| T-DEP-01 | Railway deployment of the API and PostgreSQL                           | Deployment                             | T-API-16, T-ENV-03                                                                                 |
+| T-DEP-02 | Vercel deployment of the frontend                                      | Deployment                             | T-INT-01, T-DEP-01                                                                                 |
+| T-DEP-03 | Cross-service wiring and deployed smoke check                          | Deployment verification                | T-DEP-01, T-DEP-02                                                                                 |
+| T-VER-01 | Playwright drag-and-drop feasibility spike                             | Investigation                          | T-INT-01                                                                                           |
+| T-VER-02 | Postman collection and API evidence on the deployed API                | Verification and evidence              | T-DEP-01                                                                                           |
+| T-VER-03 | Playwright suite authoring                                             | Test implementation                    | T-VER-01, T-WEB-15                                                                                 |
+| T-VER-04 | Playwright run on the deployed application and committed report        | Verification and evidence              | T-VER-03, T-DEP-03                                                                                 |
+| T-VER-05 | Deployed responsive check and screenshots                              | Manual verification and evidence       | T-DEP-03, T-WEB-14                                                                                 |
+| T-DOC-01 | Guideline evaluation with a before-and-after comparison                | Evaluation and evidence                | none                                                                                               |
+| T-DOC-02 | Violation Report                                                       | Documentation and evidence             | T-API-16, T-WEB-15                                                                                 |
+| T-DOC-03 | README                                                                 | Documentation                          | T-VER-02, T-VER-04, T-VER-05                                                                       |
+| T-DOC-04 | Final deliverable and traceability audit                               | Audit                                  | T-DOC-01, T-DOC-02, T-DOC-03, T-API-16, T-WEB-15, T-VER-02, T-VER-04, T-VER-05, T-DEP-03           |
 
 ---
 
@@ -303,25 +303,25 @@ flowchart LR
 
 A wave is the earliest point at which a task can start, counting every hard dependency. All tasks of a wave can run in parallel with each other once their own dependencies are met. The waves give the minimum sequence length, not a schedule.
 
-| Wave | Tasks that can start |
-| --- | --- |
-| 1 | T-ENV-01, T-ENV-02 |
-| 2 | T-ENV-03, T-API-01, T-WEB-01, T-WEB-02 |
-| 3 | T-API-02, T-WEB-03 |
-| 4 | T-API-03, T-WEB-04, T-WEB-05, T-WEB-06, T-WEB-12, T-WEB-13 |
-| 5 | T-API-04, T-API-05, T-API-06, T-API-09, T-WEB-07, T-WEB-11 |
-| 6 | T-API-07, T-WEB-08, T-WEB-09 |
-| 7 | T-API-08, T-WEB-10 |
-| 8 | T-API-10, T-WEB-14 |
-| 9 | T-API-11, T-API-12, T-API-13, T-API-14, T-WEB-15 |
-| 10 | T-API-15 |
-| 11 | T-API-16 |
-| 12 | T-INT-01, T-DEP-01, T-DOC-02 |
-| 13 | T-DEP-02, T-VER-01, T-VER-02 |
-| 14 | T-DEP-03, T-VER-03 |
-| 15 | T-VER-04, T-VER-05 |
-| 16 | T-DOC-03 |
-| 17 | T-DOC-04 |
+| Wave | Tasks that can start                                       |
+| ---- | ---------------------------------------------------------- |
+| 1    | T-ENV-01, T-ENV-02                                         |
+| 2    | T-ENV-03, T-API-01, T-WEB-01, T-WEB-02                     |
+| 3    | T-API-02, T-WEB-03                                         |
+| 4    | T-API-03, T-WEB-04, T-WEB-05, T-WEB-06, T-WEB-12, T-WEB-13 |
+| 5    | T-API-04, T-API-05, T-API-06, T-API-09, T-WEB-07, T-WEB-11 |
+| 6    | T-API-07, T-WEB-08, T-WEB-09                               |
+| 7    | T-API-08, T-WEB-10                                         |
+| 8    | T-API-10, T-WEB-14                                         |
+| 9    | T-API-11, T-API-12, T-API-13, T-API-14, T-WEB-15           |
+| 10   | T-API-15                                                   |
+| 11   | T-API-16                                                   |
+| 12   | T-INT-01, T-DEP-01, T-DOC-02                               |
+| 13   | T-DEP-02, T-VER-01, T-VER-02                               |
+| 14   | T-DEP-03, T-VER-03                                         |
+| 15   | T-VER-04, T-VER-05                                         |
+| 16   | T-DOC-03                                                   |
+| 17   | T-DOC-04                                                   |
 
 T-DOC-01 was originally in Wave 1. It has since been completed and is no longer a task that can start.
 
@@ -335,18 +335,18 @@ A delay of any task on this chain delays project completion.
 
 ### 4.4 Parallelization opportunities
 
-| Opportunity | Tasks |
-| --- | --- |
-| Start immediately, no prerequisite | T-ENV-01, T-ENV-02. T-DOC-01 was originally also an independent task and is now COMPLETE. |
-| Two independent tracks | Backend T-API-01 to T-API-16 and frontend T-WEB-01 to T-WEB-15, joined at T-INT-01 |
-| Backend, after T-API-03 | T-API-04 (authentication), T-API-05 (users), T-API-06 (access core) and T-API-09 (notifications) in parallel |
-| Backend, after T-API-06 | T-API-07 (boards), then T-API-08 (columns) |
-| Backend, after T-API-10 | T-API-11 (move), T-API-12 (listing and search), T-API-13 (comments), T-API-14 (deletion). T-API-15 (analytics) follows T-API-11 |
-| Frontend, after T-WEB-03 | T-WEB-04 (auth and profile), T-WEB-05 (dashboard), T-WEB-06 (board core), T-WEB-12 (notifications), T-WEB-13 (My Tasks) |
-| Frontend, after T-WEB-06 | T-WEB-07 (drag-and-drop) and T-WEB-11 (administration), then T-WEB-08 (search), T-WEB-09 (card modal) and T-WEB-10 (members) |
-| After the API is finished | T-DEP-01 (Railway) while the frontend is still in progress, then T-VER-02 (Postman) |
-| After local integration | T-VER-01 (spike), T-DEP-02, T-VER-03 in parallel with T-VER-02 |
-| Parallel, shared files | T-WEB-05 and T-WEB-12 edit `AppHeader.tsx`. T-WEB-07 to T-WEB-11 edit `BoardView.tsx`, `BoardColumn.tsx`, `CardItem.tsx`, `BoardHeader.tsx` and `useBoardActions.ts`. Coordinate the edits or run those tasks in sequence. |
+| Opportunity                        | Tasks                                                                                                                                                                                                                      |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start immediately, no prerequisite | T-ENV-01, T-ENV-02. T-DOC-01 was originally also an independent task and is now COMPLETE.                                                                                                                                  |
+| Two independent tracks             | Backend T-API-01 to T-API-16 and frontend T-WEB-01 to T-WEB-15, joined at T-INT-01                                                                                                                                         |
+| Backend, after T-API-03            | T-API-04 (authentication), T-API-05 (users), T-API-06 (access core) and T-API-09 (notifications) in parallel                                                                                                               |
+| Backend, after T-API-06            | T-API-07 (boards), then T-API-08 (columns)                                                                                                                                                                                 |
+| Backend, after T-API-10            | T-API-11 (move), T-API-12 (listing and search), T-API-13 (comments), T-API-14 (deletion). T-API-15 (analytics) follows T-API-11                                                                                            |
+| Frontend, after T-WEB-03           | T-WEB-04 (auth and profile), T-WEB-05 (dashboard), T-WEB-06 (board core), T-WEB-12 (notifications), T-WEB-13 (My Tasks)                                                                                                    |
+| Frontend, after T-WEB-06           | T-WEB-07 (drag-and-drop) and T-WEB-11 (administration), then T-WEB-08 (search), T-WEB-09 (card modal) and T-WEB-10 (members)                                                                                               |
+| After the API is finished          | T-DEP-01 (Railway) while the frontend is still in progress, then T-VER-02 (Postman)                                                                                                                                        |
+| After local integration            | T-VER-01 (spike), T-DEP-02, T-VER-03 in parallel with T-VER-02                                                                                                                                                             |
+| Parallel, shared files             | T-WEB-05 and T-WEB-12 edit `AppHeader.tsx`. T-WEB-07 to T-WEB-11 edit `BoardView.tsx`, `BoardColumn.tsx`, `CardItem.tsx`, `BoardHeader.tsx` and `useBoardActions.ts`. Coordinate the edits or run those tasks in sequence. |
 
 ---
 
@@ -354,22 +354,22 @@ A delay of any task on this chain delays project completion.
 
 These rules bind every task. Where a rule corresponds to a requirement, that requirement is listed under the task that proves it (mostly T-API-16, T-WEB-14 and T-WEB-15). They add no requirement of their own.
 
-| ID | Rule | Source |
-| --- | --- | --- |
-| X-1 | Layering: `routes.py` handles HTTP only, `schema.py` validation and serialization only, `service.py` rules, queries, transactions and authorization. No query or commit in routes or schemas. Services import other blueprints' services as modules at call time, never their routes or schemas. Each blueprint declares its own response schemas. | BE-003 to BE-007, NFR-MNT-003 |
-| X-2 | Every JSON response is `{ "data": ... }` or `{ "error": "<string>" }`. Domain failures are raised as exceptions and mapped centrally. No 204. | BE-009 to BE-012, NFR-API-001, NFR-API-002, NFR-REL-001 |
-| X-3 | One commit per service write, rollback on any exception, row locks in the order Board, Columns by UUID, Cards by UUID (OA-4). Read-only functions never commit. | BE-030, DB-017, NFR-DI-003 |
-| X-4 | Path, query and body ids are validated as UUIDs in `schema.py` before database access. Request schemas use `unknown = RAISE` and explicit maximum lengths. Server-controlled fields are never accepted from a client. | BE-025, BE-026, NFR-DI-001, NFR-DI-002 |
-| X-5 | The acting user comes only from the verified JWT. Actor fields in a request give 400. | BE-022, NFR-SEC-003 |
-| X-6 | Every board-scoped operation resolves the owning board from the resource and calls `boards.service.assert_board_access`. | BE-023, NFR-SEC-004 |
-| X-7 | Every card read uses the shared active-card helper, except `purge_soft_deleted_in_columns`. | BE-031, DB-020, DC-006 |
-| X-8 | No SQL is built from strings. Search input has `\`, `%` and `_` escaped and is bound as a parameter. | BE-027, NFR-SEC-005 |
-| X-9 | Frontend: Server Components by default and `"use client"` only where needed. All networking through `lib/apiClient.ts`. Client errors through `useErrorHandler`. All buttons, badges and modals from the shared components. No `localStorage` or `sessionStorage`. No token in a URL, log or toast. No hover-only feature. | FE-002, FE-005, FE-013, FE-019, FE-011 |
-| X-10 | Review capture: when a review of generated code finds a guideline violation, record it at that moment (guideline ID, location, offending code, reason, fix, evidence) for T-DOC-02. A violation fixed without a record cannot be reported later. Evidence is never invented. | NFR-TD-020 |
-| X-11 | Tests are written with the code they verify, in the same change, and test names or comments cite the acceptance-criterion IDs. | BE-034, FE-044, NFR-TD-001, NFR-TD-003 |
-| X-12 | Commit history: one or more meaningful commits per task, in the style of the existing history. A model change and its migration are committed together. Commits are made only when the human authorizes them. | NFR-TD-021, AC-DC-009.2 |
-| X-13 | No unapproved addition. No new route, model, field, page, component, hook, blueprint or library. If a task seems to need one, stop and raise it for human decision. | DC-008, NFR-API-003, NFR-MNT-001 |
-| X-14 | The accessible names used in design §11.4 are binding on the interface: "New board", "Add column", "Add card", "Search cards", "WIP limit exceeded", "Analytics", "Completed this week", "Log out", "Move to column". | NFR-TD-006, NFR-UX-003 |
+| ID   | Rule                                                                                                                                                                                                                                                                                                                                               | Source                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| X-1  | Layering: `routes.py` handles HTTP only, `schema.py` validation and serialization only, `service.py` rules, queries, transactions and authorization. No query or commit in routes or schemas. Services import other blueprints' services as modules at call time, never their routes or schemas. Each blueprint declares its own response schemas. | BE-003 to BE-007, NFR-MNT-003                           |
+| X-2  | Every JSON response is `{ "data": ... }` or `{ "error": "<string>" }`. Domain failures are raised as exceptions and mapped centrally. No 204.                                                                                                                                                                                                      | BE-009 to BE-012, NFR-API-001, NFR-API-002, NFR-REL-001 |
+| X-3  | One commit per service write, rollback on any exception, row locks in the order Board, Columns by UUID, Cards by UUID (OA-4). Read-only functions never commit.                                                                                                                                                                                    | BE-030, DB-017, NFR-DI-003                              |
+| X-4  | Path, query and body ids are validated as UUIDs in `schema.py` before database access. Request schemas use `unknown = RAISE` and explicit maximum lengths. Server-controlled fields are never accepted from a client.                                                                                                                              | BE-025, BE-026, NFR-DI-001, NFR-DI-002                  |
+| X-5  | The acting user comes only from the verified JWT. Actor fields in a request give 400.                                                                                                                                                                                                                                                              | BE-022, NFR-SEC-003                                     |
+| X-6  | Every board-scoped operation resolves the owning board from the resource and calls `boards.service.assert_board_access`.                                                                                                                                                                                                                           | BE-023, NFR-SEC-004                                     |
+| X-7  | Every card read uses the shared active-card helper, except `purge_soft_deleted_in_columns`.                                                                                                                                                                                                                                                        | BE-031, DB-020, DC-006                                  |
+| X-8  | No SQL is built from strings. Search input has `\`, `%` and `_` escaped and is bound as a parameter.                                                                                                                                                                                                                                               | BE-027, NFR-SEC-005                                     |
+| X-9  | Frontend: Server Components by default and `"use client"` only where needed. All networking through `lib/apiClient.ts`. Client errors through `useErrorHandler`. All buttons, badges and modals from the shared components. No `localStorage` or `sessionStorage`. No token in a URL, log or toast. No hover-only feature.                         | FE-002, FE-005, FE-013, FE-019, FE-011                  |
+| X-10 | Review capture: when a review of generated code finds a guideline violation, record it at that moment (guideline ID, location, offending code, reason, fix, evidence) for T-DOC-02. A violation fixed without a record cannot be reported later. Evidence is never invented.                                                                       | NFR-TD-020                                              |
+| X-11 | Tests are written with the code they verify, in the same change, and test names or comments cite the acceptance-criterion IDs.                                                                                                                                                                                                                     | BE-034, FE-044, NFR-TD-001, NFR-TD-003                  |
+| X-12 | Commit history: one or more meaningful commits per task, in the style of the existing history. A model change and its migration are committed together. Commits are made only when the human authorizes them.                                                                                                                                      | NFR-TD-021, AC-DC-009.2                                 |
+| X-13 | No unapproved addition. No new route, model, field, page, component, hook, blueprint or library. If a task seems to need one, stop and raise it for human decision.                                                                                                                                                                                | DC-008, NFR-API-003, NFR-MNT-001                        |
+| X-14 | The accessible names used in design §11.4 are binding on the interface: "New board", "Add column", "Add card", "Search cards", "WIP limit exceeded", "Analytics", "Completed this week", "Log out", "Move to column".                                                                                                                              | NFR-TD-006, NFR-UX-003                                  |
 
 ---
 
@@ -377,30 +377,30 @@ These rules bind every task. Where a rule corresponds to a requirement, that req
 
 The design lists five confirmations that cannot be settled in a document (§14.3). None is answered in this plan. Each is a task step that records an observed result in the log below. If a result conflicts with the approved design, the task stops and the human decides. No design or guideline text is changed by the plan.
 
-| ID | Confirmation | Resolved by | Gates | Status | Observed result |
-| --- | --- | --- | --- | --- | --- |
-| C-1 | The installed Next.js major version, which decides `proxy.ts` (Next.js 16) or `middleware.ts` (earlier). The design pre-approves both names. | T-ENV-02 | T-WEB-03 | RESOLVED | Observed in T-ENV-02 with Node.js v24.16.0 and npm 11.13.0: Next.js 16.4.6 (React 19.3.0, React DOM 19.3.0), so the guard file is `proxy.ts`. |
-| C-2 | A PostgreSQL driver with a Python 3.14 build (psycopg 3 is the design's recommendation). | T-ENV-01 | T-API-01, T-API-02, T-API-03, T-ENV-03 | RESOLVED | Observed in T-ENV-01 on macOS arm64 with Python 3.14.5 in `backend/.venv`: psycopg 3.3.9 with psycopg-binary 3.3.9, installed from a binary wheel (`--only-binary=:all:`). Connections through the `postgresql+psycopg` driver to `revotask_dev` and `revotask_test` on local PostgreSQL 18.4 both succeeded, using URLs held only in the git-ignored `backend/.env`. |
-| C-3 | The Jest and React Testing Library setup (`next/jest`, jsdom, `@testing-library/react`, `user-event`, `jest-dom`). Vitest is named in §12.6 as an alternative. | T-ENV-02 | Every frontend task that writes tests, T-WEB-01 onward | RESOLVED | Observed in T-ENV-02: Jest 30.5.2 through `next/jest` with jest-environment-jsdom 30.5.2, @testing-library/react 16.3.3 (peer @testing-library/dom 10.4.2), @testing-library/user-event 14.6.13 and @testing-library/jest-dom 8.0.0. A throwaway smoke test (render, `getByRole`, `toBeInTheDocument`, `userEvent.click`) passed through `npm test` (1 test passed) and was then removed. `npm test` uses `jest --passWithNoTests`. Vitest was not needed. |
-| C-4 | The `server-only` package. | T-ENV-02 | T-WEB-03 | RESOLVED | Observed in T-ENV-02 with server-only 0.0.1 on Next.js 16.4.6. A probe module importing `server-only`, used by a Server Component page, built successfully. A probe `"use client"` component importing `server-only` failed the build with `'server-only' cannot be imported from a Client Component module`. Both probes were removed and a clean `npm run build` then passed. |
-| C-5 | Railway's builder support for Python 3.14 and its version-pinning mechanism. | T-ENV-03 | T-DEP-01 | RESOLVED | Observed on 2026-11-28 in a throwaway Railway probe service in the `RevoTask` project, built by Railpack 0.44.0 from an exact copy of the T-ENV-01 `backend/requirements.txt` (25 pinned packages). Version-pinning mechanism: a `.python-version` file containing `3.14.5`; Railpack reported `3.14.5 \| idiomatic-version-file (3.14.5)`. pip reported `Successfully installed` (psycopg 3.3.9 and psycopg-binary 3.3.9). Railway reported `Deploy complete`; Gunicorn 27.0.1 listened on `0.0.0.0:8080`, its worker booted and the service was Online. Live `GET /health` returned `HTTP/2 200` and reported CPython 3.14.5, Flask 3.1.3, Gunicorn 27.0.1, psycopg 3.3.9, psycopg-binary 3.3.9 and `psycopg_pq_implementation: binary`. The `python314-probe` service was deleted afterwards; the `RevoTask` project and `production` environment were kept (`railway status` showed `Service: None`). |
-| C-6 | Whether Playwright `dragTo` drives native HTML5 drag-and-drop in Chromium, or the event-dispatch fallback of §11.4 is needed. | T-VER-01 (re-confirmed in T-VER-04) | T-VER-03 | PENDING | not yet observed |
-| C-7 | Evidence, measurements and results are PENDING until produced. The guideline evaluation is complete. The remaining items (pytest, React Testing Library, Playwright, Postman, screenshots, contrast, Violation Report) are pending. | The evidence-producing tasks (Section 11) | none | PARTIAL | COMPLETE: T-DOC-01 guideline evaluation (six runs, see `docs/evidence/guideline-evaluation/results.md`). PENDING and not yet produced: pytest, React Testing Library, Playwright, Postman, screenshot, contrast and Violation Report evidence. |
+| ID  | Confirmation                                                                                                                                                                                                                        | Resolved by                               | Gates                                                  | Status   | Observed result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C-1 | The installed Next.js major version, which decides `proxy.ts` (Next.js 16) or `middleware.ts` (earlier). The design pre-approves both names.                                                                                        | T-ENV-02                                  | T-WEB-03                                               | RESOLVED | Observed in T-ENV-02 with Node.js v24.16.0 and npm 11.13.0: Next.js 16.4.6 (React 19.3.0, React DOM 19.3.0), so the guard file is `proxy.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| C-2 | A PostgreSQL driver with a Python 3.14 build (psycopg 3 is the design's recommendation).                                                                                                                                            | T-ENV-01                                  | T-API-01, T-API-02, T-API-03, T-ENV-03                 | RESOLVED | Observed in T-ENV-01 on macOS arm64 with Python 3.14.5 in `backend/.venv`: psycopg 3.3.9 with psycopg-binary 3.3.9, installed from a binary wheel (`--only-binary=:all:`). Connections through the `postgresql+psycopg` driver to `revotask_dev` and `revotask_test` on local PostgreSQL 18.4 both succeeded, using URLs held only in the git-ignored `backend/.env`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| C-3 | The Jest and React Testing Library setup (`next/jest`, jsdom, `@testing-library/react`, `user-event`, `jest-dom`). Vitest is named in §12.6 as an alternative.                                                                      | T-ENV-02                                  | Every frontend task that writes tests, T-WEB-01 onward | RESOLVED | Observed in T-ENV-02: Jest 30.5.2 through `next/jest` with jest-environment-jsdom 30.5.2, @testing-library/react 16.3.3 (peer @testing-library/dom 10.4.2), @testing-library/user-event 14.6.13 and @testing-library/jest-dom 8.0.0. A throwaway smoke test (render, `getByRole`, `toBeInTheDocument`, `userEvent.click`) passed through `npm test` (1 test passed) and was then removed. `npm test` uses `jest --passWithNoTests`. Vitest was not needed.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| C-4 | The `server-only` package.                                                                                                                                                                                                          | T-ENV-02                                  | T-WEB-03                                               | RESOLVED | Observed in T-ENV-02 with server-only 0.0.1 on Next.js 16.4.6. A probe module importing `server-only`, used by a Server Component page, built successfully. A probe `"use client"` component importing `server-only` failed the build with `'server-only' cannot be imported from a Client Component module`. Both probes were removed and a clean `npm run build` then passed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| C-5 | Railway's builder support for Python 3.14 and its version-pinning mechanism.                                                                                                                                                        | T-ENV-03                                  | T-DEP-01                                               | RESOLVED | Observed on 2026-11-28 in a throwaway Railway probe service in the `RevoTask` project, built by Railpack 0.44.0 from an exact copy of the T-ENV-01 `backend/requirements.txt` (25 pinned packages). Version-pinning mechanism: a `.python-version` file containing `3.14.5`; Railpack reported `3.14.5 \| idiomatic-version-file (3.14.5)`. pip reported `Successfully installed` (psycopg 3.3.9 and psycopg-binary 3.3.9). Railway reported `Deploy complete`; Gunicorn 27.0.1 listened on `0.0.0.0:8080`, its worker booted and the service was Online. Live `GET /health` returned `HTTP/2 200` and reported CPython 3.14.5, Flask 3.1.3, Gunicorn 27.0.1, psycopg 3.3.9, psycopg-binary 3.3.9 and `psycopg_pq_implementation: binary`. The `python314-probe` service was deleted afterwards; the `RevoTask` project and `production` environment were kept (`railway status` showed `Service: None`). |
+| C-6 | Whether Playwright `dragTo` drives native HTML5 drag-and-drop in Chromium, or the event-dispatch fallback of §11.4 is needed.                                                                                                       | T-VER-01 (re-confirmed in T-VER-04)       | T-VER-03                                               | PENDING  | not yet observed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| C-7 | Evidence, measurements and results are PENDING until produced. The guideline evaluation is complete. The remaining items (pytest, React Testing Library, Playwright, Postman, screenshots, contrast, Violation Report) are pending. | The evidence-producing tasks (Section 11) | none                                                   | PARTIAL  | COMPLETE: T-DOC-01 guideline evaluation (six runs, see `docs/evidence/guideline-evaluation/results.md`). INTERIM: pytest and React Testing Library recovery runs of 2026-11-29 in `docs/evidence/pytest/` and `docs/evidence/rtl/` (the final evidence of T-API-16 and T-WEB-15 is pending). PENDING and not yet produced: Playwright, Postman, screenshot and contrast evidence and the final Violation Report. |
 
 The Confirmation log is updated in later phases, and each entry cites the artifact or command output that supports it.
 
 The design's other deferred details (§14.4) have an owner:
 
-| Deferred detail | Owner |
-| --- | --- |
+| Deferred detail                                  | Owner                                                                       |
+| ------------------------------------------------ | --------------------------------------------------------------------------- |
 | Error message wording beyond the design examples | Each backend task, within the status and message contracts of §5.5 and §7.5 |
-| Tailwind palette values | T-WEB-02, then checked in T-WEB-14 |
-| Skeleton layouts | T-WEB-05, T-WEB-06, T-WEB-13, T-WEB-04 |
-| Migration revision names | T-API-02 |
-| Gunicorn worker tuning | T-DEP-01 (initial value fixed by the design, tuning optional) |
-| Accessible names beyond §11.4 | Each frontend task, consistent with X-14 |
-| Test data values | Each test-writing task |
-| Exact Jest and Playwright configuration files | T-ENV-02 and T-VER-03 |
+| Tailwind palette values                          | T-WEB-02, then checked in T-WEB-14                                          |
+| Skeleton layouts                                 | T-WEB-05, T-WEB-06, T-WEB-13, T-WEB-04                                      |
+| Migration revision names                         | T-API-02                                                                    |
+| Gunicorn worker tuning                           | T-DEP-01 (initial value fixed by the design, tuning optional)               |
+| Accessible names beyond §11.4                    | Each frontend task, consistent with X-14                                    |
+| Test data values                                 | Each test-writing task                                                      |
+| Exact Jest and Playwright configuration files    | T-ENV-02 and T-VER-03                                                       |
 
 ---
 
@@ -408,21 +408,22 @@ The design's other deferred details (§14.4) have an owner:
 
 These were found while planning. None changes an approved decision. They use the prefix DO to avoid confusion with the requirements dependencies D-1 to D-6.
 
-| ID | Observation | Handling in this plan |
-| --- | --- | --- |
-| DO-1 | §8.2 lists R06 and R09 among the API calls of P4, while §8.5.1 and §14.3 state that board and column renaming have no interface form and R06 and R09 are API-only. | The plan follows §8.5.1 and §14.3. No rename form is planned. R06 and R09 are implemented and tested in T-API-07 and T-API-08 and have no frontend consumer. |
-| DO-2 | The Playwright configuration must throw for a `localhost` base URL (AC-NFR-TD-004.1), so the committed suite cannot be debugged against a local build. | T-VER-01 uses a temporary uncommitted configuration for the one local feasibility check. The committed suite is run only against the deployed application. |
-| DO-3 | Requirements and design mention the Playwright run creating users through R01 on the deployed API. No route deletes a user, and a board can be deleted only when it holds no active cards. | Test data from T-VER-02 and T-VER-04 remains in the production database (open point U-6). |
+| ID   | Observation                                                                                                                                                                                | Handling in this plan                                                                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| DO-1 | §8.2 lists R06 and R09 among the API calls of P4, while §8.5.1 and §14.3 state that board and column renaming have no interface form and R06 and R09 are API-only.                         | The plan follows §8.5.1 and §14.3. No rename form is planned. R06 and R09 are implemented and tested in T-API-07 and T-API-08 and have no frontend consumer. |
+| DO-2 | The Playwright configuration must throw for a `localhost` base URL (AC-NFR-TD-004.1), so the committed suite cannot be debugged against a local build.                                     | T-VER-01 uses a temporary uncommitted configuration for the one local feasibility check. The committed suite is run only against the deployed application.   |
+| DO-3 | Requirements and design mention the Playwright run creating users through R01 on the deployed API. No route deletes a user, and a board can be deleted only when it holds no active cards. | Test data from T-VER-02 and T-VER-04 remains in the production database (open point U-6).                                                                    |
 
 ---
 
 ## 8. Task catalogue
 
-All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-API-03 and T-API-04 are **Planned** (39 tasks); T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-API-03 and T-API-04 are **COMPLETE** (8 tasks). Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
+T-DOC-01, T-ENV-01 to T-ENV-03, T-API-01 to T-API-09, T-WEB-01 to T-WEB-06 and T-WEB-13 are **COMPLETE** (20 tasks). All other tasks are **Planned** (27 tasks). Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
 
 ### 8.1 Workstream ENV: environment and confirmations
 
 ### T-ENV-01: Backend toolchain, PostgreSQL driver and local databases
+
 - **Status:** COMPLETE
 - **Type:** Investigation and environment setup
 - **Purpose:** Settle confirmation C-2 (a PostgreSQL driver with a Python 3.14 build) before any backend dependency is pinned, and give every backend task a development and a test database.
@@ -438,6 +439,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** The Confirmation log records the driver package, its version and whether it installs from a wheel or a source build on Python 3.14. `python --version` in the environment reports 3.14. Both databases accept a connection from a URL held only in an untracked `.env`. If no driver installs on Python 3.14, stop and ask the human, because Python 3.14 is an approved stack constraint.
 
 ### T-ENV-02: Frontend scaffold and toolchain confirmations
+
 - **Status:** COMPLETE
 - **Type:** Investigation and scaffold
 - **Purpose:** Settle confirmations C-1 (Next.js major version and guard filename), C-3 (Jest and React Testing Library setup) and C-4 (`server-only`) before dependent frontend work starts, and create the frontend project in the shape the design fixes.
@@ -453,6 +455,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** The Confirmation log records the Next.js, React and Node versions, the guard filename, the Jest stack versions and the `server-only` result. `npm run build` and `npm test` pass on the scaffold. `tsconfig.json` has `strict: true`. `package.json` has no drag-and-drop dependency. If Jest cannot run under the installed Next.js and React versions, stop and ask the human before switching to Vitest, because §11.3 names Jest and §12.6 names Vitest only as an alternative (open point U-1).
 
 ### T-ENV-03: Railway Python 3.14 build support confirmation
+
 - **Status:** COMPLETE
 - **Type:** Investigation
 - **Purpose:** Settle confirmation C-5 early, so that a platform that cannot build Python 3.14 is found before the backend is finished.
@@ -470,6 +473,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 ### 8.2 Workstream API: backend
 
 ### T-API-01: Backend application foundation
+
 - **Status:** COMPLETE
 - **Type:** Implementation
 - **Purpose:** Provide the application factory, configuration, error handling, CORS, JWT error callbacks and health route that every backend task builds on.
@@ -496,6 +500,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** `create_app` starts against the dev database. `GET /api/health` returns `{ "data": { "status": "ok" } }` without a JWT. Startup fails for each invalid configuration listed above. All eight blueprints are registered. `app/` contains no module beyond those the design lists. Behaviour is proved by T-API-03.
 
 ### T-API-02: Domain models and initial migration
+
 - **Status:** COMPLETE
 - **Type:** Implementation
 - **Purpose:** Create the six approved models and the schema they imply, exactly as designed, so no later task changes the schema.
@@ -518,6 +523,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** `flask db upgrade`, `flask db downgrade` and `flask db upgrade` all succeed on the development database. The migration creates exactly the six tables with the listed constraints and indexes and no other domain table. Constraint behaviour is proved by T-API-03.
 
 ### T-API-03: Backend test harness, foundation tests and constraint tests
+
 - **Status:** COMPLETE
 - **Type:** Test infrastructure and tests
 - **Purpose:** Give every later backend task the same safe fixtures, and prove the foundation (T-API-01) and the schema (T-API-02).
@@ -539,6 +545,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** `pytest` runs against the test database and passes. The harness aborts when pointed at a non-test database (proved by a test of the guard itself). Every behaviour listed under Scope has a passing test. It satisfies the verification of T-API-01 and T-API-02.
 
 ### T-API-04: Authentication (R01, R02)
+
 - **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Let a visitor register and log in, and issue the JWT that all protected routes use.
@@ -554,7 +561,8 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests assert 201, 409 (including a case-only difference), 400 for each invalid payload, 200 and the token payload holding only the UUID subject, identical 401 bodies for both failure modes, no password or hash at any depth in any response, a failed-login log capture that contains no credential, and no user row after a failed registration. `AC-FR-AUTH-002.5` (the token is accepted by a protected route) is proved in T-API-16, which needs R24 from T-API-05.
 
 ### T-API-05: Users and profile (R24, R25)
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Let a user read and update their own name and email, and give the cards service a user lookup by email and id.
 - **Scope:** `users/schema.py` (`UserUpdateSchema` with `name` and/or `email`, at least one, unknown fields rejected including `password` and `id`; its own user response schema). `users/service.py`: `get_profile`, `update_profile` (409 for an email used by another user, lower-case storage) and the lookup functions `cards.service` will call (user by id, user by email, case-insensitive). `users/routes.py` for R24 and R25. The acting user comes only from the JWT, and any query or body naming another user is ignored on R24. pytest in `backend/tests/users/`.
@@ -569,7 +577,8 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests cover 200, 400 for a forbidden field and for a malformed email, 409, 401, lower-case storage and no password in any response including a rejected request that contained `password`.
 
 ### T-API-06: Board access core and shared service primitives
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Build the one access check and the small shared helpers that nearly every other service calls, so that those tasks stay independent of each other.
 - **Scope:**
@@ -589,7 +598,8 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Service-level tests prove for each of administrator, member (assigned to one active card), a user whose only card is soft-deleted or reassigned, and a non-participant: access granted or 403, the 404 for an unknown board, the administrator-only option, and `accessible_boards`. A soft-deleted card is never returned by the helper. Exactly one access-check function exists. Route-level 403 coverage comes with each route task and with T-API-16.
 
 ### T-API-07: Boards (R03 to R06), members and roles
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Create, list, read, and rename boards, including the complete nested board response with members and the viewer's role.
 - **Scope:** `boards/schema.py` (`BoardCreateSchema`, `BoardUpdateSchema`, UUID path validation, response schemas for `Board` and `BoardDetail`). `boards/service.py`: `create_board` (owner from the JWT, the three default columns at 1024, 2048 and 3072 in one transaction, response with the creator as only member), `list_boards` (newest first, `role` computed), `get_board` (four statements: board, `selectinload` columns ordered by `order`, `selectinload` active cards ordered by `order` through the shared clause, one `members` aggregate with `id`, `name`, `email`, `role`, `assigned_cards`, administrator first, each user once; no limit), `update_board` (administrator only). `boards/routes.py` for R03 to R06. Actor fields in the body give 400. pytest in `backend/tests/boards/`.
@@ -604,7 +614,8 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests cover 201 with exactly three default columns, 400 for an invalid payload or actor field, 401, 403 for a non-participant, 404, 400 for a non-UUID id, the board in the creator's list, an empty list, a member's `role`, `members` content, a board with more than 50 and more than 200 cards returned in full and in order, a soft-deleted card absent (set directly on the model until T-API-10 exists), a member getting 403 on R06, and a statement count that does not grow with the number of cards.
 
 ### T-API-08: Columns (R08, R09, R11)
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Create, rename and reorder columns, with column order as its own float sequence per board.
 - **Scope:** `columns/schema.py` (`ColumnCreateSchema` rejecting `order` and `board_id`, `ColumnUpdateSchema`, `ColumnReorderSchema` with `column_ids` as 1 to 100 unique UUIDs). `columns/service.py`: `create_column` (lock the board row, then `max(order) + 1024.0` or 1024.0), `update_column` (a rename that changes the Done result sets `completed_at` on the column's active cards that have none, or clears it, in the same transaction, using the lock hierarchy Board, Column, Cards), `reorder_columns` (lock Board then all columns by UUID, complete duplicate-free list only: 400 for duplicate, malformed or foreign id, 409 for a stale list, rewrite to 1024 times position in one transaction, no card touched). `columns/routes.py` for R08, R09, R11. `COLUMN_ORDER_SPACING` is used only in `columns/service.py` and shares nothing with card ordering. pytest in `backend/tests/columns/`.
@@ -619,7 +630,8 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests cover the first column getting 1024, a new column after the last, 400 for client `order` or `board_id`, a complete reorder returned in order with strictly increasing positive values, 400 for duplicate, non-UUID and foreign ids with no value changed, 409 for a stale list, a forced failure that leaves all `order` values unchanged, no card `order` changed, and the Done rename setting and clearing `completed_at` on the column's active cards only. Member access to R08, R09 and R11 succeeds and non-participants get 403.
 
 ### T-API-09: Notifications (R21, R22) and the notification creation function
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Deliver the polled notification list with an accurate unread count, and the one internal function through which other services create notifications.
 - **Scope:** `notifications/schema.py` (`NotificationQuerySchema`: `page` default 1, `per_page` default 10 and at most 50, positive integers only; a no-body schema for R22 that rejects any field). `notifications/service.py`: `list_notifications` (one page statement of `per_page + 1` rows newest first, with the card and column loaded to derive `board_id`, and one separate `COUNT` of all the user's unread notifications; response `items`, `page`, `per_page`, `has_next`, `unread_count`), `mark_read` (recipient only, idempotent), and `create_notification` (adds the row to the session, never commits, builds the three message texts of §4.6). `notifications/routes.py` for R21 and R22. pytest in `backend/tests/notifications/`, creating notifications through fixtures.
@@ -634,6 +646,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests cover only the caller's notifications, newest first, `per_page` limits and the 400 above 50, an empty page past the end, `unread_count` of 27 with `per_page=10` identical on page 1 and page 3, other users' unread notifications not counted, the count dropping by one after marking read, 403 for another user's notification, exactly one page query and one count query per request, and `create_notification` not committing.
 
 ### T-API-10: Cards: create, update, assignment and soft delete (R12, R13, R14)
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Create, edit, assign and soft-delete cards, with the administrator and member assignment rules and the assignment notification.
@@ -649,6 +662,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests cover every status listed in the ACs above, `assignee_email` in mixed letter case, an unknown assignee and both assignee fields giving 400, each member and administrator row of the §4.3 assignment table, a mixed request (new title plus an unauthorized assignee) returning 403 with the title unchanged, the row still present with `deleted_at` set after R14, 404 on every card route after soft delete, a member deleting an unassigned or own card (200) versus another member's card (403), notification recipients (assignee and administrator minus the actor, one each, none for unchanged assignment, self-action or administrator acting on an unassigned card), and `updated_at` advancing while `created_at` does not.
 
 ### T-API-11: Card move and ordering (R15)
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Move cards between and within columns with spaced float ordering, safe concurrency, completion tracking and the move-into-Done notification.
@@ -664,6 +678,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests cover append, midpoint, before first, after last, a forced collision and re-index with soft-deleted siblings ignored, a forced failure inside the re-index leaving every `order` unchanged, `order` of 0, -5, NaN, Infinity, `1e999` and a string all giving 400 with the card unchanged, a column of another board giving 400, a column count above 4 still giving 200, no column `order` changed, `completed_at` set, cleared, reset and unchanged within Done, notifications for entering Done only, two simultaneous moves into one column ending with distinct increasing values, and opposite-direction moves between two columns ending in success or the defined 409 and never a 500.
 
 ### T-API-12: Card listing and search (R16)
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Serve the assigned-card listing and board search from the single `GET /api/cards` route, and prove the member-access lifecycle that depends on it.
@@ -679,6 +694,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests cover only own assigned cards, soft-deleted and reassigned cards absent, `assignee` other than `me` giving 400, neither parameter giving 400, a user id in the query ignored or rejected, case-insensitive match, `%` and `_` matching literally, the injection string `'; DROP TABLE cards; --` returning 200 with the table intact, another board's cards excluded, 400 for a non-UUID `board_id`, 403 without access, and the member-access lifecycle: a member with two assigned cards keeps access after one is cleared and loses it from R04, R05 and R16 after the last is unassigned, reassigned or soft-deleted, and the administrator never loses access.
 
 ### T-API-13: Comments (R17 to R20) and mandatory comment tests
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Create, list, edit and delete comments with strictly author-only edit and delete, and deliver the four assignment-mandated test scenarios.
@@ -694,6 +710,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** The tests named `test_create_comment_returns_201`, `test_create_comment_missing_content_returns_400`, `test_create_comment_unauthenticated_returns_401`, `test_non_owner_edit_returns_403`, `test_non_owner_delete_returns_403` and `test_board_owner_cannot_edit_or_delete_others_comment` exist and pass. The second user in the 403 tests gets board access by being assigned a card on the board. Further tests cover 400 for a non-UUID id, 404 for an unknown comment or a soft-deleted card, 403 without board access, an empty list, and comment-added notification recipients.
 
 ### T-API-14: Board and column deletion with the soft-deleted card purge (R07, R10)
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Delete empty boards and columns safely, implementing the narrow purge exception of OA-6.
@@ -709,6 +726,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests cover 409 for a board or column with an active card and nothing changed, 200 with a `data` envelope (never 204) for an eligible one, only already soft-deleted cards purged with their comments and notifications, the board gone from R04 and R05 (404), a member getting 403, a forced failure rolling the whole operation back, the purge not callable from R14, and a column delete racing a card move finishing with success or the defined 409 and never a 500.
 
 ### T-API-15: Board analytics (R23)
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Give the administrator three read-only aggregates computed in SQL.
@@ -724,6 +742,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 - **Done when:** Tests cover counts of 2, 0 and 5 with soft-deleted and other-board cards excluded, a card completed one second before and one second after the week boundary falling in different weeks, a previous-week card edited this week not counted, a card moved out of Done not counted, a separate figure per user, a soft-deleted card contributing nothing, 403 for a member and a non-participant, 200 for the administrator, no read of `updated_at` for completion, and, as an optional target, an equal statement count for a 10-card and a 500-card board.
 
 ### T-API-16: Backend cross-cutting verification and evidence
+
 - **Status:** Planned
 - **Type:** Tests, inspection and evidence
 - **Purpose:** Prove the rules that cut across every route, fix any deviation found, and produce the saved pytest evidence.
@@ -748,7 +767,8 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-A
 All frontend tasks write React Testing Library tests with their code (rule X-11), mock `lib/apiClient` at its boundary, query by role and label, and use the accessible names of design §11.4 (rule X-14). They can be built against the contracts of design §7 without a running backend. The backend tasks named in **Integrates with** must be finished before T-INT-01 checks the combination.
 
 ### T-WEB-01: Frontend foundations: API client, errors, toast, constants and types
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Provide the single networking layer and shared constants that every frontend task uses.
 - **Scope:** `lib/apiClient.ts` (the only code that calls `fetch` against the API; `API_BASE_URL` on the server and `NEXT_PUBLIC_API_BASE_URL` in the browser, both including `/api`; optional per-call `token` sent as `Authorization: Bearer`; `cache: "no-store"` on the server; JSON in and out; unwraps `{ data }`; converts `{ error }`, network failures and non-JSON bodies into `ApiError`; supports `AbortSignal` and an abort-marked error that handlers ignore; imports no React and no `AuthContext`; holds no token state). `lib/errors.ts` (`ApiError` with `statusCode` and `message`, `isApiError`, `isAbortError`, `toUserMessage`). `lib/toast.ts` (`showSuccess`, `showError`, `showLoading` over react-hot-toast, the only module that imports it). `lib/constants.ts` (`WIP_LIMIT = 4`, `SEARCH_DEBOUNCE_MS = 300`, `NOTIFICATION_POLL_MS = 30000`, `NOTIFICATION_PAGE_SIZE = 10`, `CARD_ORDER_SPACING = 1024`, each defined once). `types/api.ts` mirroring design §7.2, `ApiEnvelope` and `ApiErrorBody`.
@@ -765,7 +785,8 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove that a success body returns its `data`, an error body throws `ApiError` with `statusCode` and the backend message, a network failure and a non-JSON body throw `ApiError`, an aborted request is not reported as an error, the right base URL is used on the server and in the browser, and `apiClient` imports no `AuthContext`. After `npm run build`, the value of `API_BASE_URL` does not appear in the browser bundle. No secret variable uses the `NEXT_PUBLIC_` prefix.
 
 ### T-WEB-02: Shared components: BaseButton, BaseBadge, BaseModal and shared states
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Build the three mandatory shared components and the small composed pieces that every page uses, once.
 - **Scope:** `components/shared/BaseButton.tsx` (real `<button>`, `type="button"` by default, `primary`, `secondary` and `destructive` variants, a `loading` prop that disables it and shows a spinner, forwards native props and `ref`). `BaseBadge.tsx` (`neutral`, `info`, `warning`, `danger`, `success`, always readable text or `aria-label`). `BaseModal.tsx` with two presentations: `overlay` (default; `role="dialog"`, `aria-modal="true"`, accessible title through `aria-labelledby`, focus trap, focus restore, close on Escape and through a visible control, body scroll lock) and `page` (the same shell inline, without dialog role, trap, lock or close control). `ConfirmDialog` composed from `BaseModal` and `BaseButton`. `EmptyState` and `ErrorState`. Choose the Tailwind palette values (a detail deferred by §14.4) from a small documented set so that T-WEB-14 can compute contrast, and give interactive controls `min-h-11 min-w-11`.
@@ -782,7 +803,8 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove `BaseButton` type, variants, loading state and ref forwarding, `BaseBadge` text or label, and for the overlay `BaseModal` the role, `aria-modal`, accessible name, focus trap, focus restore on Escape and on the close control, and scroll lock, and for the page presentation the absence of dialog semantics.
 
 ### T-WEB-03: Session and authentication infrastructure
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Implement OA-1 on the frontend: in-memory client session, HttpOnly cookie for Server Components, route guard, and the one owner of client 401 handling.
 - **Scope:**
@@ -804,7 +826,8 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove that `useErrorHandler` shows the backend message for a 403, shows the session-expired toast and logs out through `AuthContext` for a 401, shows a generic message for a network failure and ignores an abort. `AuthContext` never writes browser storage. The guard's redirect decision is covered by a unit test of its pure function. `handleServerError` redirects only a 401. The guard's behaviour on real navigation is checked in T-INT-01 and T-VER-04.
 
 ### T-WEB-04: Register, login and profile pages (P1, P2, P6)
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Let a visitor register and log in, and let a user update their profile.
 - **Scope:** `app/register/page.tsx` and `RegisterForm`, `app/login/page.tsx` (passes the `reason` search parameter as a prop) and `LoginForm`, `app/profile/page.tsx` with `loading.tsx` and `ProfileForm`. Each form is a controlled Client Component rendered in `BaseModal` with `presentation="page"`. Register: field validation before any request (valid email, password of at least 8 characters), `type="password"` with `autoComplete`, a `<label>` on each input, a 409 shown as "Email already registered" at the email field, no optimistic update, on success a "Account created. Please log in." toast and navigation to `/login`. Login: `AuthContext.login` calls R02, then `createSession`, then `router.replace("/")` and `router.refresh()`; a 401 shows the backend message as a toast and the user stays on `/login`; the `reason=expired` notice appears and stale cookie is cleared through `logout()`. Profile: pre-populated from `AuthContext`, sends only `name` and/or `email` to R25, shows the server response, calls `setUser`, shows a 409 at the email field, and has no password control. Submission is disabled while a request runs.
@@ -820,7 +843,8 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests cover valid register and login submissions sending exactly one request, client-side field errors with no request, the 409 messages, the 401 toast, the token absent from any URL, the profile pre-population and update, and the disabled state while pending.
 
 ### T-WEB-05: Dashboard (P3) and board creation
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Show the user's boards from a Server Component and let the user create a board.
 - **Scope:** `app/page.tsx` (Server Component without `"use client"`, fetches R04 through `apiClient` with the cookie token and `API_BASE_URL`, calls `handleServerError`), `app/loading.tsx` (skeleton of board cards), `app/error.tsx` (retry), `BoardList` (server; each board links to `/boards/<id>` and shows a `BaseBadge` with the viewer's role), `EmptyState` "You have no boards yet" with a "Create board" action, `CreateBoardForm` in `BaseModal` overlay (R03, not optimistic, navigates to `/boards/<id>` on success). The "New board" control in `AppHeader`, available on every authenticated page including Board Detail.
@@ -837,7 +861,8 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove the page has no `"use client"` and imports no `useAuth` and reads no browser storage, boards are listed with the role badge, the empty state shows the create action, the form sends one R03 request and shows server-returned data, a server error shows the backend message through a toast with no phantom item, and the loading skeleton renders.
 
 ### T-WEB-06: Board Detail core (P4): board view, columns, cards, WIP and indicators
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Render the complete board from a Server Component and let users add columns and cards.
 - **Scope:** `app/boards/[id]/page.tsx` (Server Component without `"use client"`, fetches R05 with the cookie token and `API_BASE_URL`, passes the board as props to Client `BoardView`; 401 redirects; 403 and 404 render `ErrorState` "You do not have access to this board" and "Board not found" with a link to `/`), `loading.tsx` (three-column skeleton), `error.tsx`. Client components `BoardView` (holds board state), `BoardHeader`, `BoardColumn`, `CardItem`, `AddColumnForm` and `AddCardForm` (each in `BaseModal` overlay; created items come from the server response, not optimistic), and `hooks/useBoardActions.ts` (create column, create card; failures go to `useErrorHandler`). Columns and cards render in `order`. `CardItem` shows a priority `BaseBadge`, an "Overdue" `BaseBadge` when `due_date` is before the current UTC time (due date displayed in local time), a "Completed" badge when `completed_at` is set, and a `BaseButton` that opens the card detail (the modal itself is T-WEB-09). `BoardColumn` shows a `BaseBadge variant="warning"` with the text "WIP limit exceeded" and a highlighted header when it holds more than `WIP_LIMIT` cards, and never shows a dialog or blocks a move. Empty states: "No cards yet" with "Add card", "No columns yet" with "Add column". The board strip scrolls horizontally with a column minimum width of 18 rem.
@@ -853,6 +878,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove every column and card is rendered in order from props, soft-deleted cards (absent from the fixture) do not count, 4 cards show no WIP badge and 5 show the text, no `window.confirm` or dialog is raised, created column and card are the server-returned items, an error toast shows the backend message, priority and Overdue badges follow their rules, empty states render, and the page has no `"use client"`.
 
 ### T-WEB-07: Drag and drop with optimistic moves (`useDragAndDrop`)
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Move cards with native HTML5 drag-and-drop, immediately in the interface, and roll back on failure.
@@ -869,6 +895,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove the card shows in its new place before the mocked response resolves, exactly one request carries a UUID `column_id` and a positive finite `order`, a failure restores the original column and position and shows the backend message through `useErrorHandler` (not from the hook), a returned `order` that differs triggers a board reload, an in-flight card and an invalid target send nothing, an overflow drop proceeds with no dialog, and the highlight is visible during a drag.
 
 ### T-WEB-08: Card search
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Filter the board by server-side search with a 300 ms debounce and no stale results.
@@ -885,6 +912,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests with fake timers prove exactly one request 300 ms after the last keystroke and none before, none for blank input, the first of "ab" then "abc" aborted and a late "ab" response discarded, no toast on abort, and the no-result text differing from the empty-board text.
 
 ### T-WEB-09: Card detail modal, comments and keyboard move
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Let users open a card, edit it, move it with the keyboard, delete it, and read and write comments.
@@ -901,6 +929,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove `CommentList` renders inside `BaseModal` inside `CardDetailModal`, comments load on open and render the server response after create and edit, a 400 or 403 shows the backend message and keeps the text, Edit appears only for the author's comments and no delete control exists, "Move to column" is keyboard-reachable and uses the same request and rollback as a drag, and delete goes through `ConfirmDialog`.
 
 ### T-WEB-10: Member management and assignment controls
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Implement the administrator and member interface of OA-2 using only the existing card routes.
@@ -918,6 +947,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove the panel contents, that a member sees no add or remove control and no delete control on another member's card, the form offers only unassigned active cards and calls R13 with `assignee_email`, the empty-case explanation and add-card action, the removal confirmation text, the per-card sequence, its stop on failure and the reload, and each of the three access-loss warnings and their absence when another assignment exists.
 
 ### T-WEB-11: Board administration: column controls, deletion and analytics panel
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Give the administrator the interface for column order, deleting columns and boards, and the analytics panel.
@@ -936,6 +966,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove the confirmation texts and the disabled confirm for a container with active cards, the success paths, the 409 handling, the full `column_ids` list sent by "Move left" and "Move right", the panel hidden and R23 never called for a member, the weekly figure taken from the response and never counted from card lists, and no weekly figure shown until the response arrives.
 
 ### T-WEB-12: Notifications: `useNotifications` and `NotificationBell`
+
 - **Status:** Planned
 - **Type:** Implementation and tests
 - **Purpose:** Poll notifications every 30 seconds and show the server's unread count.
@@ -952,7 +983,8 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests with fake timers prove one request at mount and one more after each 30 000 ms, no overlap, cleanup on unmount and logout, a failed poll keeping the list and count with one toast, the server values replacing state on success, the label for counts of 0, 3 and 27, the badge "9+" with a count of 27 beside ten loaded items, the keyboard focusability, and the optimistic mark-as-read restoring on failure.
 
 ### T-WEB-13: My Tasks and Next Up (P5)
-- **Status:** Planned
+
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Show the cards assigned to the user grouped by board, with one derived Next Up spotlight.
 - **Scope:** `app/my-tasks/page.tsx` (Server Component, fetches R16 with `assignee=me` using the cookie token and `API_BASE_URL`, no other cards request) and `loading.tsx`. `MyTasksList` groups cards by `board_name` (groups in ascending name, cards in Next Up ranking order, each linking to `/boards/<board_id>`, a "Completed" badge when `completed_at` is set). `NextUpSpotlight` and the pure `lib/nextUp.ts` `selectNextUp(cards)`: eligible cards have `completed_at` null; ranking is earliest `due_date` first with cards without one last, then higher priority (`high`, `medium`, `low`), then earlier `created_at`, then smaller `id`. Exactly one spotlight when an eligible card exists, none otherwise. `EmptyState` "No cards are assigned to you". Nothing is persisted and every load recomputes.
@@ -968,6 +1000,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Tests prove grouping by board name, the empty state with no Next Up block, exactly one spotlight, the chosen card for a fixture matching each ranking step including the final `id` tie-break, completed cards never selected, and the page having no `"use client"` and one cards request.
 
 ### T-WEB-14: Accessibility, responsive layout and contrast pass
+
 - **Status:** Planned
 - **Type:** Implementation, tests and manual check
 - **Purpose:** Bring the finished interface to the accessibility and responsive criteria, and produce the contrast evidence.
@@ -984,6 +1017,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** The tests listed in §11.3 for labels, roles and states pass. The contrast table is computed from the real palette. Every ratio below its threshold is fixed. The manual layout result is recorded as observed. Measurements stay PENDING until performed, and T-VER-05 repeats the layout check on the deployed application.
 
 ### T-WEB-15: Frontend conformance audit and React Testing Library evidence
+
 - **Status:** Planned
 - **Type:** Inspection, tests and evidence
 - **Purpose:** Prove the structural frontend rules that no single feature test proves, and save the React Testing Library run.
@@ -1007,6 +1041,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 ### 8.4 Workstream INT: local integration
 
 ### T-INT-01: Local full-stack integration
+
 - **Status:** Planned
 - **Type:** Integration check
 - **Purpose:** Find contract mismatches between the finished backend and frontend on one machine, before anything is deployed.
@@ -1025,6 +1060,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 ### 8.5 Workstream DEP: deployment
 
 ### T-DEP-01: Railway deployment of the API and PostgreSQL
+
 - **Status:** Planned
 - **Type:** Deployment
 - **Purpose:** Run the backend on Railway behind HTTPS with its own PostgreSQL service.
@@ -1041,6 +1077,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** `GET https://<railway-host>/api/health` returns 200 with `{ "data": { "status": "ok" } }` over HTTPS. The service runs under Gunicorn on the platform port. The migration ran as a deploy step. All four settings exist as Railway variables and none is committed. The real URL is recorded in the task's status note.
 
 ### T-DEP-02: Vercel deployment of the frontend
+
 - **Status:** Planned
 - **Type:** Deployment
 - **Purpose:** Publish the Next.js application on Vercel.
@@ -1056,6 +1093,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** `/login` renders over HTTPS on the production URL. The build used the two variables. The production URL is recorded in the task's status note.
 
 ### T-DEP-03: Cross-service wiring and deployed smoke check
+
 - **Status:** Planned
 - **Type:** Deployment verification
 - **Purpose:** Make the deployed frontend and API work together, which needs the Vercel URL in the API's CORS list.
@@ -1074,6 +1112,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 ### 8.6 Workstream VER: verification on the deployed system
 
 ### T-VER-01: Playwright drag-and-drop feasibility spike
+
 - **Status:** Planned
 - **Type:** Investigation
 - **Purpose:** Settle confirmation C-6 before the committed Playwright suite is written.
@@ -1089,6 +1128,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** C-6 records the approach that moved a card between columns and kept it there after a reload. If neither approach works, stop and ask the human.
 
 ### T-VER-02: Postman collection and API evidence on the deployed API
+
 - **Status:** Planned
 - **Type:** Verification and evidence
 - **Purpose:** Verify the deployed Railway API with Postman and store the evidence.
@@ -1105,6 +1145,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** The evidence comes from a real run against the deployed API and covers at least the health check, registration and login. If the optional targets are pursued, the 26-route and four-comment-outcome coverage is shown in the run results. The run creates test users in the production database (open point U-6).
 
 ### T-VER-03: Playwright suite authoring
+
 - **Status:** Planned
 - **Type:** Test implementation
 - **Purpose:** Write the committed end-to-end suite: four authentication scenarios and one eight-step Kanban workflow.
@@ -1121,6 +1162,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** `npx playwright test --list` shows exactly four authentication scenarios and the one workflow test. A text search of `frontend/e2e/` finds no `waitForTimeout`. The configuration throws for a missing or `localhost` base URL. The suite cannot pass until the application is deployed, so its pass result belongs to T-VER-04.
 
 ### T-VER-04: Playwright run on the deployed application and committed report
+
 - **Status:** Planned
 - **Type:** Verification and evidence
 - **Purpose:** Run the suite against the Vercel production URL and commit the full HTML report.
@@ -1137,6 +1179,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** All four authentication scenarios and the eight-step workflow pass against the deployed application, the card is still in its destination column after the reload in step K4, the report opens locally, and it comes from that run. The run creates users and boards in the production database (open point U-6).
 
 ### T-VER-05: Deployed responsive check and screenshots
+
 - **Status:** Planned
 - **Type:** Manual verification and evidence
 - **Purpose:** Check all six pages on the deployed application at desktop and mobile widths and capture the required screenshots.
@@ -1155,6 +1198,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 ### 8.7 Workstream DOC: evaluation, reports and final deliverables
 
 ### T-DOC-01: Guideline evaluation with a before-and-after comparison
+
 - **Status:** COMPLETE
 - **Completion note:** All six runs were executed and scored. Evidence is in `docs/evidence/guideline-evaluation/` (results in `results.md`). Overall results: Condition A 25/30 (83.33%), Condition B 26/30 (86.67%). This remains a limited descriptive evaluation of six outputs, not statistical or causal proof. Execution occurred before T-API-11, T-API-13 and T-WEB-06. No implementation, migration, implementation test or deployment evidence is claimed by this completion. The Condition A temporary workspace was manually deleted by the human after the evidence was saved. This cleanup is human-confirmed, it was not performed by Kiro. The six evaluation runs and their results remain recorded in `docs/evidence/guideline-evaluation/`.
 - **Type:** Evaluation and evidence
@@ -1178,6 +1222,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** The six outputs and the scoring sheet exist and come from recorded runs. The prompts, checklist, applicability list, Kiro version, model and agent settings are recorded and dated before the first run and are identical for both conditions. Condition A ran in the isolated workspace without `guidelines/`, `.kiro/steering/` and any `AGENTS.md`, and Condition B in the RevoTask workspace. The global steering check is recorded. The temporary workspace is deleted. No value is invented.
 
 ### T-DOC-02: Violation Report
+
 - **Status:** Planned
 - **Type:** Documentation and evidence
 - **Purpose:** Record at least three genuine guideline violations found in AI-generated application code and fixed.
@@ -1193,6 +1238,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** At least three entries exist with real evidence. If fewer than three genuine violations were found, record that fact and ask the human (open point U-3).
 
 ### T-DOC-03: README
+
 - **Status:** Planned
 - **Type:** Documentation
 - **Purpose:** Give a reader what is needed to understand, run, test and deploy the project.
@@ -1208,6 +1254,7 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Done when:** Every item in AC-NFR-TD-012.1 is present. The optional criterion, reproducing a running local application from a clean checkout by following the README, is performed if the human wants it.
 
 ### T-DOC-04: Final deliverable and traceability audit
+
 - **Status:** Planned
 - **Type:** Audit
 - **Purpose:** Confirm the repository-level deliverables and the specification set at project completion.
@@ -1223,7 +1270,6 @@ All frontend tasks write React Testing Library tests with their code (rule X-11)
 - **Parallel with:** none (last task)
 - **Done when:** Every check above passes or its failure is reported to the human. The evidence list matches real files.
 
-
 ---
 
 ## 9. Traceability
@@ -1234,34 +1280,34 @@ The tables in 9.1 to 9.4 are derived from the task definitions in Section 8, so 
 
 All 26 routes. "Implemented by" lists the backend task. "Consumed by" lists the frontend tasks that call the route. "Exercised in" lists the integration, deployment and verification tasks. Every route has exactly one implementing task.
 
-| Route | Method and path | Implemented by | Consumed by (frontend) | Exercised in |
-| --- | --- | --- | --- | --- |
-| R01 | `POST /api/auth/register` | T-API-04 | T-WEB-04 | T-API-16, T-INT-01, T-VER-02, T-VER-03 |
-| R02 | `POST /api/auth/login` | T-API-04 | T-WEB-04 | T-API-16, T-INT-01, T-DEP-03, T-VER-02, T-VER-03 |
-| R03 | `POST /api/boards` | T-API-07 | T-WEB-05 | T-API-16, T-INT-01, T-VER-02 |
-| R04 | `GET /api/boards` | T-API-07 | T-WEB-05 | T-API-16, T-INT-01, T-DEP-03, T-VER-02, T-VER-03 |
-| R05 | `GET /api/boards/<board_id>` | T-API-07 | T-WEB-06, T-WEB-07, T-WEB-10 | T-API-16, T-INT-01, T-DEP-03, T-VER-02, T-VER-03 |
-| R06 | `PATCH /api/boards/<board_id>` | T-API-07 | none | T-API-16, T-VER-02 |
-| R07 | `DELETE /api/boards/<board_id>` | T-API-14 | T-WEB-11 | T-API-16, T-INT-01, T-VER-02 |
-| R08 | `POST /api/boards/<board_id>/columns` | T-API-08 | T-WEB-06 | T-API-16, T-INT-01, T-VER-02, T-VER-03 |
-| R09 | `PATCH /api/columns/<column_id>` | T-API-08 | none | T-API-16, T-VER-02 |
-| R10 | `DELETE /api/columns/<column_id>` | T-API-14 | T-WEB-11 | T-API-16, T-INT-01, T-VER-02 |
-| R11 | `PATCH /api/boards/<board_id>/columns/reorder` | T-API-08 | T-WEB-11 | T-API-16, T-INT-01, T-VER-02 |
-| R12 | `POST /api/columns/<column_id>/cards` | T-API-10 | T-WEB-06 | T-API-16, T-INT-01, T-VER-02, T-VER-03 |
-| R13 | `PATCH /api/cards/<card_id>` | T-API-10 | T-WEB-09, T-WEB-10 | T-API-16, T-INT-01, T-VER-02, T-VER-03 |
-| R14 | `DELETE /api/cards/<card_id>` | T-API-10 | T-WEB-09, T-WEB-10 | T-API-16, T-INT-01, T-VER-02 |
-| R15 | `PATCH /api/cards/<card_id>/position` | T-API-11 | T-WEB-07, T-WEB-09 | T-API-16, T-INT-01, T-VER-01, T-VER-02, T-VER-03 |
-| R16 | `GET /api/cards` | T-API-12 | T-WEB-08, T-WEB-13 | T-API-16, T-INT-01, T-DEP-03, T-VER-02, T-VER-03 |
-| R17 | `POST /api/cards/<card_id>/comments` | T-API-13 | T-WEB-09 | T-API-16, T-INT-01, T-VER-02, T-VER-03 |
-| R18 | `GET /api/cards/<card_id>/comments` | T-API-13 | T-WEB-09 | T-API-16, T-INT-01, T-VER-02 |
-| R19 | `PATCH /api/comments/<comment_id>` | T-API-13 | T-WEB-09 | T-API-16, T-INT-01, T-VER-02, T-VER-03 |
-| R20 | `DELETE /api/comments/<comment_id>` | T-API-13 | none | T-API-16, T-VER-02 |
-| R21 | `GET /api/notifications` | T-API-09 | T-WEB-12 | T-API-16, T-INT-01, T-VER-02 |
-| R22 | `PATCH /api/notifications/<notification_id>/read` | T-API-09 | T-WEB-12 | T-API-16, T-INT-01, T-VER-02 |
-| R23 | `GET /api/boards/<board_id>/analytics` | T-API-15 | T-WEB-11 | T-API-16, T-INT-01, T-VER-02, T-VER-03 |
-| R24 | `GET /api/users/me` | T-API-05 | T-WEB-03 | T-API-16, T-INT-01, T-DEP-03, T-VER-02 |
-| R25 | `PATCH /api/users/me` | T-API-05 | T-WEB-04 | T-API-16, T-INT-01, T-VER-02 |
-| R26 | `GET /api/health` | T-API-01 | none | T-API-03, T-API-16, T-DEP-01, T-VER-02 |
+| Route | Method and path                                   | Implemented by | Consumed by (frontend)       | Exercised in                                     |
+| ----- | ------------------------------------------------- | -------------- | ---------------------------- | ------------------------------------------------ |
+| R01   | `POST /api/auth/register`                         | T-API-04       | T-WEB-04                     | T-API-16, T-INT-01, T-VER-02, T-VER-03           |
+| R02   | `POST /api/auth/login`                            | T-API-04       | T-WEB-04                     | T-API-16, T-INT-01, T-DEP-03, T-VER-02, T-VER-03 |
+| R03   | `POST /api/boards`                                | T-API-07       | T-WEB-05                     | T-API-16, T-INT-01, T-VER-02                     |
+| R04   | `GET /api/boards`                                 | T-API-07       | T-WEB-05                     | T-API-16, T-INT-01, T-DEP-03, T-VER-02, T-VER-03 |
+| R05   | `GET /api/boards/<board_id>`                      | T-API-07       | T-WEB-06, T-WEB-07, T-WEB-10 | T-API-16, T-INT-01, T-DEP-03, T-VER-02, T-VER-03 |
+| R06   | `PATCH /api/boards/<board_id>`                    | T-API-07       | none                         | T-API-16, T-VER-02                               |
+| R07   | `DELETE /api/boards/<board_id>`                   | T-API-14       | T-WEB-11                     | T-API-16, T-INT-01, T-VER-02                     |
+| R08   | `POST /api/boards/<board_id>/columns`             | T-API-08       | T-WEB-06                     | T-API-16, T-INT-01, T-VER-02, T-VER-03           |
+| R09   | `PATCH /api/columns/<column_id>`                  | T-API-08       | none                         | T-API-16, T-VER-02                               |
+| R10   | `DELETE /api/columns/<column_id>`                 | T-API-14       | T-WEB-11                     | T-API-16, T-INT-01, T-VER-02                     |
+| R11   | `PATCH /api/boards/<board_id>/columns/reorder`    | T-API-08       | T-WEB-11                     | T-API-16, T-INT-01, T-VER-02                     |
+| R12   | `POST /api/columns/<column_id>/cards`             | T-API-10       | T-WEB-06                     | T-API-16, T-INT-01, T-VER-02, T-VER-03           |
+| R13   | `PATCH /api/cards/<card_id>`                      | T-API-10       | T-WEB-09, T-WEB-10           | T-API-16, T-INT-01, T-VER-02, T-VER-03           |
+| R14   | `DELETE /api/cards/<card_id>`                     | T-API-10       | T-WEB-09, T-WEB-10           | T-API-16, T-INT-01, T-VER-02                     |
+| R15   | `PATCH /api/cards/<card_id>/position`             | T-API-11       | T-WEB-07, T-WEB-09           | T-API-16, T-INT-01, T-VER-01, T-VER-02, T-VER-03 |
+| R16   | `GET /api/cards`                                  | T-API-12       | T-WEB-08, T-WEB-13           | T-API-16, T-INT-01, T-DEP-03, T-VER-02, T-VER-03 |
+| R17   | `POST /api/cards/<card_id>/comments`              | T-API-13       | T-WEB-09                     | T-API-16, T-INT-01, T-VER-02, T-VER-03           |
+| R18   | `GET /api/cards/<card_id>/comments`               | T-API-13       | T-WEB-09                     | T-API-16, T-INT-01, T-VER-02                     |
+| R19   | `PATCH /api/comments/<comment_id>`                | T-API-13       | T-WEB-09                     | T-API-16, T-INT-01, T-VER-02, T-VER-03           |
+| R20   | `DELETE /api/comments/<comment_id>`               | T-API-13       | none                         | T-API-16, T-VER-02                               |
+| R21   | `GET /api/notifications`                          | T-API-09       | T-WEB-12                     | T-API-16, T-INT-01, T-VER-02                     |
+| R22   | `PATCH /api/notifications/<notification_id>/read` | T-API-09       | T-WEB-12                     | T-API-16, T-INT-01, T-VER-02                     |
+| R23   | `GET /api/boards/<board_id>/analytics`            | T-API-15       | T-WEB-11                     | T-API-16, T-INT-01, T-VER-02, T-VER-03           |
+| R24   | `GET /api/users/me`                               | T-API-05       | T-WEB-03                     | T-API-16, T-INT-01, T-DEP-03, T-VER-02           |
+| R25   | `PATCH /api/users/me`                             | T-API-05       | T-WEB-04                     | T-API-16, T-INT-01, T-VER-02                     |
+| R26   | `GET /api/health`                                 | T-API-01       | none                         | T-API-03, T-API-16, T-DEP-01, T-VER-02           |
 
 Three routes have no frontend consumer by design: R06 and R09 (renaming has no interface form, observation DO-1), and R20 (comment deletion has no interface control, OQ-10, and the author-only rule is proved by pytest and Postman). R26 is a health check used by the platform and by Postman. The count of implementing tasks per route is one for every route.
 
@@ -1269,172 +1315,172 @@ Three routes have no frontend consumer by design: R06 and R09 (renaming has no i
 
 All six pages. "Built by" lists the tasks that create the page or its features. "Exercised in" lists the checks.
 
-| Page | Route | Built by | Exercised in |
-| --- | --- | --- | --- |
-| P1 | `/register` | T-WEB-03, T-WEB-04 | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-VER-05 |
-| P2 | `/login` | T-WEB-03, T-WEB-04 | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-DEP-03, T-VER-03, T-VER-04, T-VER-05 |
-| P3 | `/` | T-WEB-03, T-WEB-05, T-WEB-12 | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-DEP-03, T-VER-03, T-VER-04, T-VER-05 |
-| P4 | `/boards/[id]` | T-WEB-03, T-WEB-06, T-WEB-07, T-WEB-08, T-WEB-09, T-WEB-10, T-WEB-11, T-WEB-12 | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-DEP-03, T-VER-01, T-VER-03, T-VER-04, T-VER-05 |
-| P5 | `/my-tasks` | T-WEB-03, T-WEB-12, T-WEB-13 | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-DEP-03, T-VER-03, T-VER-04, T-VER-05 |
-| P6 | `/profile` | T-WEB-03, T-WEB-04, T-WEB-12 | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-VER-03, T-VER-04, T-VER-05 |
+| Page | Route          | Built by                                                                       | Exercised in                                                                             |
+| ---- | -------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| P1   | `/register`    | T-WEB-03, T-WEB-04                                                             | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-VER-05                                         |
+| P2   | `/login`       | T-WEB-03, T-WEB-04                                                             | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-DEP-03, T-VER-03, T-VER-04, T-VER-05           |
+| P3   | `/`            | T-WEB-03, T-WEB-05, T-WEB-12                                                   | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-DEP-03, T-VER-03, T-VER-04, T-VER-05           |
+| P4   | `/boards/[id]` | T-WEB-03, T-WEB-06, T-WEB-07, T-WEB-08, T-WEB-09, T-WEB-10, T-WEB-11, T-WEB-12 | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-DEP-03, T-VER-01, T-VER-03, T-VER-04, T-VER-05 |
+| P5   | `/my-tasks`    | T-WEB-03, T-WEB-12, T-WEB-13                                                   | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-DEP-03, T-VER-03, T-VER-04, T-VER-05           |
+| P6   | `/profile`     | T-WEB-03, T-WEB-04, T-WEB-12                                                   | T-WEB-14, T-WEB-15, T-INT-01, T-DEP-02, T-VER-03, T-VER-04, T-VER-05                     |
 
 ### 9.3 Architecture decisions
 
-| Decision | Tasks |
-| --- | --- |
+| Decision                                      | Tasks                                                                                                                                                 |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | OA-1 Authentication between client and server | T-API-01 (JWT, CORS), T-API-04 (token issue), T-WEB-03 (`AuthContext`, cookie, guard, 401 handling), T-WEB-04, T-WEB-05, T-WEB-06, T-WEB-13, T-DEP-03 |
-| OA-2 Board administrators, members and access | T-API-06 (access function), T-API-07, T-API-08, T-API-10 (assignment rules), T-API-12 (member lifecycle), T-API-13, T-API-15, T-WEB-10 |
-| OA-3 Weekly completion | T-API-02 (`completed_at`), T-API-08 (rename rule), T-API-10, T-API-11 (set and clear), T-API-15, T-WEB-11, T-WEB-13 |
-| OA-4 Ordering and concurrency | T-API-08, T-API-10, T-API-11, T-WEB-07 (proposal mirror) |
-| OA-5 Notification events | T-API-09, T-API-10, T-API-11, T-API-13, T-WEB-12 |
-| OA-6 Board and column deletion | T-API-02 (RESTRICT keys), T-API-14, T-WEB-11 |
+| OA-2 Board administrators, members and access | T-API-06 (access function), T-API-07, T-API-08, T-API-10 (assignment rules), T-API-12 (member lifecycle), T-API-13, T-API-15, T-WEB-10                |
+| OA-3 Weekly completion                        | T-API-02 (`completed_at`), T-API-08 (rename rule), T-API-10, T-API-11 (set and clear), T-API-15, T-WEB-11, T-WEB-13                                   |
+| OA-4 Ordering and concurrency                 | T-API-08, T-API-10, T-API-11, T-WEB-07 (proposal mirror)                                                                                              |
+| OA-5 Notification events                      | T-API-09, T-API-10, T-API-11, T-API-13, T-WEB-12                                                                                                      |
+| OA-6 Board and column deletion                | T-API-02 (RESTRICT keys), T-API-14, T-WEB-11                                                                                                          |
 
 ### 9.4 Requirement and acceptance-criteria coverage
 
 The matrix lists every requirement. **Implemented by** names the task whose Implements line contains the criteria. Where the criteria of one requirement are split across tasks, the split is shown. **Verified by** names the task whose tests or checks prove the criteria: the implementing task itself unless it names another verifier, plus every task that lists the criteria under Also verifies. A criterion shared by two tasks (for example one that needs both a service and a route) is listed in both.
 
-| Measure | Count |
-| --- | --- |
-| Tasks | 47 |
-| Requirement IDs in `specs/requirements.md` | 130 |
-| Requirement IDs whose every acceptance criterion is assigned to a task | 130 |
-| Acceptance-criterion IDs in `specs/requirements.md` | 493 (486 mandatory, 7 optional) |
-| Acceptance-criterion IDs assigned to at least one implementing task | 493 |
-| Acceptance-criterion IDs assigned to more than one task (shared) | 10 |
-| Acceptance-criterion IDs with no task | 0 |
+| Measure                                                                | Count                           |
+| ---------------------------------------------------------------------- | ------------------------------- |
+| Tasks                                                                  | 47                              |
+| Requirement IDs in `specs/requirements.md`                             | 130                             |
+| Requirement IDs whose every acceptance criterion is assigned to a task | 130                             |
+| Acceptance-criterion IDs in `specs/requirements.md`                    | 493 (486 mandatory, 7 optional) |
+| Acceptance-criterion IDs assigned to at least one implementing task    | 493                             |
+| Acceptance-criterion IDs assigned to more than one task (shared)       | 10                              |
+| Acceptance-criterion IDs with no task                                  | 0                               |
 
-| Requirement | Title | Criteria | Implemented by (criteria split where more than one task) | Verified by | Method (requirements §9) |
-| --- | --- | --- | --- | --- | --- |
-| FR-AUTH-001 | Register a user account (`POST /api/auth/register`) | 6 | T-API-04 | T-API-04 | pytest (API) |
-| FR-AUTH-002 | Log in (`POST /api/auth/login`) | 5 | T-API-04 (.1 to .4); T-API-16 (.5) | T-API-04, T-API-16 | pytest (API) |
-| FR-AUTH-003 | Authentication protects every endpoint that requires a user | 5 | T-API-16 | T-API-16 | pytest (API); inspection |
-| FR-AUTH-004 | Passwords are not exposed by authentication responses | 3 | T-API-04 | T-API-04 | pytest (API) |
-| FR-BRD-001 | Create a board (`POST /api/boards`) | 5 | T-API-07 | T-API-07 | pytest (API) |
-| FR-BRD-002 | List boards (`GET /api/boards`) | 4 | T-API-07 | T-API-07 | pytest (API) |
-| FR-BRD-003 | Retrieve one complete board (`GET /api/boards/<id>`) | 5 | T-API-07 | T-API-07 | pytest (API) |
-| FR-BRD-004 | Update a board (`PATCH /api/boards/<id>`) | 3 | T-API-07 | T-API-07 | pytest (API) |
-| FR-BRD-005 | Delete a board (`DELETE /api/boards/<id>`) | 3 | T-API-14; interface: T-WEB-11 | T-API-14 | pytest (API) |
-| FR-BRD-006 | Board administrator and member roles | 5 | T-API-07 (.1, .2, .4, .5); T-API-14 (.2); T-API-15 (.3) | T-API-07, T-API-14, T-API-15, T-WEB-05, T-WEB-10, T-WEB-11 | pytest (API); React Testing Library |
-| FR-COL-001 | Create a column (`POST /api/boards/<id>/columns`) | 5 | T-API-08 | T-API-08 | pytest (API) |
-| FR-COL-002 | Update a column (`PATCH /api/columns/<id>`) | 3 | T-API-08 | T-API-08 | pytest (API) |
-| FR-COL-003 | Delete a column (`DELETE /api/columns/<id>`) | 2 | T-API-14; interface: T-WEB-11 | T-API-14 | pytest (API) |
-| FR-COL-004 | Reorder columns (`PATCH /api/boards/<id>/columns/reorder`) | 7 | T-API-08; interface: T-WEB-11 | T-API-08 | pytest (API) |
-| FR-COL-005 | Column ordering is floating point and separate from card ordering | 4 | T-API-08 (.1, .3, .4); T-API-11 (.2) | T-API-08, T-API-11, T-API-16 | pytest (API); inspection |
-| FR-CRD-001 | Create a card (`POST /api/columns/<id>/cards`) | 6 | T-API-10 | T-API-10 | pytest (API) |
-| FR-CRD-002 | Update a card (`PATCH /api/cards/<id>`) | 5 | T-API-10 | T-API-10 | pytest (API) |
-| FR-CRD-003 | Delete a card by soft deletion (`DELETE /api/cards/<id>`) | 5 | T-API-10 | T-API-10 | pytest (API) |
-| FR-CRD-004 | Move a card (`PATCH /api/cards/<id>/position`) | 8 | T-API-11 | T-API-11, T-VER-04 | pytest (API) |
-| FR-CRD-005 | Card ordering uses spaced floating-point values | 6 | T-API-11 | T-API-11 | pytest (API) |
-| FR-CRD-006 | List cards assigned to me (`GET /api/cards?assignee=me`) | 6 | T-API-12 | T-API-12 | pytest (API) |
-| FR-CRD-007 | Search cards (`GET /api/cards?board_id=<uuid>&search=<term>`) | 7 | T-API-12 | T-API-12 | pytest (API) |
-| FR-CRD-008 | Assign cards and manage member access | 7 | T-API-10 (.1 to .3, .5 to .7); T-API-12 (.4) | T-API-10, T-API-12 | pytest (API) |
-| FR-CMT-001 | Create a comment (`POST /api/cards/<id>/comments`) | 5 | T-API-13 | T-API-13 | pytest (API) |
-| FR-CMT-002 | List comments of a card (`GET /api/cards/<id>/comments`) | 3 | T-API-13 | T-API-13 | pytest (API) |
-| FR-CMT-003 | Edit a comment as its owner (`PATCH /api/comments/<id>`) | 4 | T-API-13 | T-API-13 | pytest (API) |
-| FR-CMT-004 | Delete a comment as its owner (`DELETE /api/comments/<id>`) | 3 | T-API-13 | T-API-13 | pytest (API) |
-| FR-CMT-005 | No administrator or board-owner override of comment ownership | 4 | T-API-13 | T-API-13, T-API-16 | pytest (API); inspection |
-| FR-NTF-001 | List own notifications with pagination (`GET /api/notifications`) | 7 | T-API-09 | T-API-09 | pytest (API) |
-| FR-NTF-002 | Unread count covers all unread notifications | 5 | T-API-09 | T-API-09, T-API-16 | pytest (API); inspection |
-| FR-NTF-003 | Mark a notification as read (`PATCH /api/notifications/<id>/read`) | 3 | T-API-09 | T-API-09 | pytest (API) |
-| FR-NTF-004 | Only the approved events create notifications | 3 | T-API-09 (.3); T-API-10 (.1, .2); T-API-11 (.1, .2); T-API-13 (.1, .2) | T-API-09, T-API-10, T-API-11, T-API-13, T-API-16 | pytest (API); inspection |
-| FR-NTF-005 | Frontend polls notifications every 30 seconds | 5 | T-WEB-12 | T-WEB-12 | React Testing Library |
-| FR-NTF-006 | NotificationBell shows the server unread count | 6 | T-WEB-12 | T-WEB-12 | React Testing Library |
-| FR-ANL-001 | Board analytics endpoint (`GET /api/boards/<id>/analytics`) | 2 | T-API-15; interface: T-WEB-11 | T-API-15, T-VER-04 | pytest (API) |
-| FR-ANL-002 | Metric: total cards per column | 3 | T-API-15 | T-API-15 | pytest (API) |
-| FR-ANL-003 | Metric: cards completed this week | 4 | T-API-15 | T-API-15, T-API-16 | pytest (API); inspection |
-| FR-ANL-004 | Metric: member activity | 3 | T-API-15 | T-API-15 | pytest (API); inspection |
-| FR-ANL-005 | Metrics are computed with SQLAlchemy joins and database-side aggregation | 2 | T-API-15 | T-API-15, T-API-16 | pytest (API); inspection |
-| FR-USR-001 | Read own profile (`GET /api/users/me`) | 3 | T-API-05 | T-API-05 | pytest (API) |
-| FR-USR-002 | Update own name and email (`PATCH /api/users/me`) | 6 | T-API-05 | T-API-05 | pytest (API) |
-| FR-USR-003 | Profile responses exclude passwords | 2 | T-API-05 | T-API-05 | pytest (API) |
-| FR-FE-001 | Application routes and route protection | 4 | T-API-16 (.4); T-WEB-03 (.2, .3); T-WEB-15 (.1) | T-API-16, T-WEB-03, T-WEB-15, T-INT-01, T-VER-04 | Playwright; React Testing Library |
-| FR-FE-002 | Register page (/register) | 5 | T-WEB-04 | T-WEB-04 | React Testing Library; pytest (API) |
-| FR-FE-003 | Login page (/login) and client session | 4 | T-WEB-03 (.3, .4); T-WEB-04 (.1, .2) | T-WEB-03, T-WEB-04, T-WEB-15, T-INT-01, T-VER-04 | React Testing Library; Playwright |
-| FR-FE-004 | Dashboard (/) is a Server Component listing boards | 5 | T-WEB-05 | T-WEB-05, T-WEB-15, T-VER-04 | inspection; React Testing Library; Playwright |
-| FR-FE-005 | Board Detail (/boards/[id]) is a Server Component | 5 | T-WEB-06 | T-WEB-06, T-WEB-15 | inspection; React Testing Library; Playwright |
-| FR-FE-006 | Create boards, columns and cards in the Board Detail interface | 5 | T-WEB-05 (.1, .4, .5); T-WEB-06 (.2 to .5) | T-WEB-05, T-WEB-06 | React Testing Library; Playwright |
-| FR-FE-007 | Server Components do not depend on browser-only authentication state | 3 | T-WEB-03 (.2); T-WEB-15 (.1, .3) | T-WEB-03, T-WEB-15, T-INT-01 | inspection; Playwright |
-| FR-FE-008 | Native HTML5 drag-and-drop of cards | 6 | T-WEB-07 | T-WEB-07, T-WEB-15, T-VER-04 | React Testing Library; Playwright; inspection |
-| FR-FE-009 | Optimistic card moves with rollback | 4 | T-WEB-07 | T-WEB-07, T-INT-01, T-VER-04 | React Testing Library; Playwright |
-| FR-FE-010 | WIP warning is derived in the frontend and never blocks | 5 | T-WEB-06 | T-WEB-06, T-WEB-15, T-VER-04 | React Testing Library; inspection |
-| FR-FE-011 | Card search with a 300 ms debounce | 6 | T-WEB-08 | T-WEB-08, T-WEB-15, T-VER-04 | React Testing Library |
-| FR-FE-012 | CardDetailModal with comments | 6 | T-WEB-09 | T-WEB-09, T-VER-04 | React Testing Library; Playwright |
-| FR-FE-013 | My Tasks (/my-tasks) grouped by board name | 4 | T-WEB-13 | T-WEB-13 | React Testing Library; Playwright |
-| FR-FE-014 | Next Up spotlight is derived and not persisted | 5 | T-WEB-13 | T-WEB-13, T-WEB-15 | React Testing Library; inspection |
-| FR-FE-015 | Profile page (/profile) | 4 | T-WEB-04 | T-WEB-04 | React Testing Library; Playwright |
-| FR-FE-016 | Mandatory shared components | 5 | T-WEB-02 (.1 to .4); T-WEB-15 (.5) | T-WEB-02, T-WEB-15 | React Testing Library; inspection |
-| FR-FE-017 | Mandatory custom hooks with single responsibilities | 5 | T-WEB-03 (.4); T-WEB-07 (.2); T-WEB-12 (.3); T-WEB-15 (.1, .5) | T-WEB-03, T-WEB-07, T-WEB-12, T-WEB-15 | React Testing Library; inspection |
-| FR-FE-018 | Shared libraries apiClient, errors and toast | 7 | T-WEB-01 | T-WEB-01, T-WEB-15 | React Testing Library; inspection |
-| FR-FE-019 | Server and client base URLs are selected by runtime | 3 | T-WEB-01 | T-WEB-01, T-WEB-15 | React Testing Library; inspection |
-| FR-FE-020 | Typed errors and toast notifications through useErrorHandler | 6 | T-WEB-03 | T-WEB-03, T-WEB-15 | React Testing Library; inspection |
-| FR-FE-021 | Priority and overdue indicators | 4 | T-WEB-06 (.1 to .3); T-WEB-11 (.4) | T-WEB-06, T-WEB-11, T-VER-04 | React Testing Library |
-| FR-FE-022 | Member management interface | 6 | T-WEB-10 | T-WEB-10 | React Testing Library |
-| FR-HLT-001 | Health check (`GET /api/health`) | 3 | T-API-01 | T-API-03, T-API-16, T-VER-02 | pytest (API); Postman; inspection |
-| NFR-SEC-001 | Passwords are stored only as salted adaptive hashes | 2 | T-API-04 | T-API-04, T-API-16 | pytest (API); inspection |
-| NFR-SEC-002 | JWT access tokens with explicit expiry and minimal payload | 4 | T-API-01 (.2 to .4); T-API-04 (.1) | T-API-03, T-API-04, T-API-16 | pytest (API); inspection |
-| NFR-SEC-003 | The acting user comes only from the verified token | 2 | T-API-16 | T-API-16 | pytest (API) |
-| NFR-SEC-004 | Every board-scoped operation checks board access in one shared function | 4 | T-API-06 (.3, .4); T-API-16 (.1, .2) | T-API-06, T-API-16 | pytest (API); inspection |
-| NFR-SEC-005 | SQL injection prevention | 3 | T-API-12 (.2); T-API-16 (.1, .3) | T-API-12, T-API-16 | pytest (API); inspection |
-| NFR-SEC-006 | Secrets and configuration stay in the environment | 4 | T-API-01 (.1, .3); T-WEB-15 (.4); T-DOC-04 (.2) | T-API-03, T-API-16, T-WEB-15, T-DOC-04 | pytest (API); inspection |
-| NFR-SEC-007 | CORS is restricted to configured origins | 3 | T-API-01 | T-API-03, T-API-16, T-DEP-03 | pytest (API) |
-| NFR-SEC-008 | Logs never contain credentials | 2 | T-API-01 (.2); T-API-04 (.1) | T-API-03, T-API-04, T-API-16 | pytest (API); inspection |
-| NFR-SEC-009 | Frontend handles credentials safely | 4 | T-WEB-03 (.3); T-WEB-15 (.1, .2, .4) | T-WEB-03, T-WEB-15 | inspection; React Testing Library |
-| NFR-DI-001 | Every resource id is validated as a UUID before database access | 3 | T-API-16 | T-API-16 | pytest (API) |
-| NFR-DI-002 | Malformed payloads are rejected with 400, never 500 | 5 | T-API-16 | T-API-16 | pytest (API); inspection |
-| NFR-DI-003 | Each write is one atomic transaction | 3 | T-API-08 (.1); T-API-11 (.1); T-API-16 (.2, .3) | T-API-08, T-API-11, T-API-16 | pytest (API); inspection |
-| NFR-API-001 | Standard JSON envelope on every response | 4 | T-API-01 (.4); T-API-16 (.1 to .3) | T-API-03, T-API-16 | pytest (API) |
-| NFR-API-002 | Consistent HTTP status codes | 3 | T-API-16 | T-API-16 | pytest (API) |
-| NFR-API-003 | The route inventory is closed | 2 | T-API-16 | T-API-16 | pytest (API) |
-| NFR-PRF-001 | Board retrieval uses a fixed number of queries | 2 | T-API-07 | T-API-07, T-API-16 | pytest (API); inspection |
-| NFR-PRF-002 | The polled notification query is bounded and indexed | 3 | T-API-09 | T-API-09, T-API-16 | pytest (API); inspection |
-| NFR-PRF-003 | The interface reflects user actions before the server replies | 2 | T-WEB-07 (.1); T-WEB-14 (.2) | T-WEB-07, T-WEB-14 | React Testing Library |
-| NFR-REL-001 | Central error handling maps domain errors to the envelope | 3 | T-API-01 (.1); T-API-16 (.2, .3) | T-API-03, T-API-16 | pytest (API); inspection |
-| NFR-REL-002 | Unexpected errors do not leak internals | 2 | T-API-01 | T-API-03, T-API-16 | pytest (API); inspection |
-| NFR-REL-003 | Every frontend request path handles failure | 3 | T-WEB-12 (.2); T-WEB-15 (.1, .3) | T-WEB-12, T-WEB-15 | React Testing Library; inspection |
-| NFR-MNT-001 | Exactly eight business blueprints | 4 | T-API-01 (.1 to .3); T-API-12 (.4) | T-API-03, T-API-12, T-API-16 | inspection; pytest (API) |
-| NFR-MNT-002 | Each blueprint has routes.py, schema.py and service.py | 2 | T-API-01 (.1); T-API-16 (.2) | T-API-03, T-API-16 | inspection; pytest (API) |
-| NFR-MNT-003 | Layer responsibilities are separated | 4 | T-API-16 | T-API-16 | inspection; static check |
-| NFR-MNT-004 | Application structure and code style | 3 | T-API-01 (.1); T-API-03 (.2); T-API-16 (.3) | T-API-03, T-API-16 | inspection; pytest (API) |
-| NFR-MNT-005 | Frontend structure and typing | 4 | T-ENV-02 (.1, .2); T-WEB-15 (.3, .4) | T-ENV-02, T-WEB-15 | inspection |
-| NFR-UX-001 | BaseModal is accessible | 4 | T-WEB-02 | T-WEB-02 | React Testing Library |
-| NFR-UX-002 | Drag-and-drop has a keyboard alternative | 2 | T-WEB-09 | T-WEB-09 | React Testing Library |
-| NFR-UX-003 | Semantic, labelled, non-colour-only interface | 5 | T-WEB-14 | T-WEB-14 | React Testing Library; inspection |
-| NFR-UX-004 | Loading and empty states | 4 | T-WEB-14 | T-WEB-14 | React Testing Library |
-| NFR-UX-005 | Responsive and touch-friendly layout | 3 | T-WEB-14 | T-WEB-14, T-VER-05 | inspection; manual check |
-| NFR-UX-006 | Forms are controlled and validated | 2 | T-WEB-14 | T-WEB-14 | React Testing Library |
-| NFR-TD-001 | Backend pytest suite | 4 | T-API-03 (.3); T-API-16 (.1, .2, .4) | T-API-03, T-API-16 | pytest run; inspection |
-| NFR-TD-002 | Mandatory comment test cases | 4 | T-API-13 | T-API-13 | pytest run; inspection |
-| NFR-TD-003 | Frontend tests with React Testing Library | 3 | T-WEB-15 | T-WEB-15 | test run; inspection |
-| NFR-TD-004 | Playwright end-to-end tests against the deployed Vercel application | 2 | T-VER-03 (.1); T-VER-04 (.2) | T-VER-03, T-VER-04 | Playwright run; inspection |
-| NFR-TD-005 | Four authentication end-to-end scenarios | 3 | T-VER-03 (.1, .3); T-VER-04 (.2) | T-VER-03, T-VER-04 | Playwright run; inspection |
-| NFR-TD-006 | Complete eight-step Kanban workflow end-to-end test | 3 | T-VER-03 (.1); T-VER-04 (.2, .3) | T-VER-03, T-VER-04 | Playwright run; inspection |
-| NFR-TD-007 | No waitForTimeout in Playwright tests | 2 | T-VER-03 | T-VER-03 | inspection |
-| NFR-TD-008 | Full Playwright HTML report is committed | 2 | T-VER-04 | T-VER-04 | inspection |
-| NFR-TD-009 | Backend and database deployed on Railway | 4 | T-DEP-01 | T-DEP-01, T-VER-02 | demonstration; Postman; inspection |
-| NFR-TD-010 | Frontend deployed on Vercel | 4 | T-DEP-02 (.1); T-DEP-03 (.2, .3); T-VER-05 (.4) | T-DEP-02, T-DEP-03, T-VER-05 | demonstration; Playwright |
-| NFR-TD-011 | Environment example files | 3 | T-ENV-02 (.1, .2); T-API-01 (.1, .2); T-DOC-04 (.3) | T-ENV-02, T-API-03, T-API-16, T-DOC-04 | inspection |
-| NFR-TD-012 | README with setup, configuration and deployment instructions | 2 | T-DOC-03 | T-DOC-03 | inspection; demonstration |
-| NFR-TD-013 | Postman evidence for API verification | 4 | T-VER-02 | T-VER-02 | inspection |
-| NFR-TD-014 | Application screenshots and evidence | 3 | T-VER-05 (.1, .3); T-DOC-04 (.2) | T-VER-05, T-DOC-04 | inspection |
-| NFR-TD-015 | Specification documents in the root specs directory | 2 | T-DOC-04 | T-DOC-04 | inspection |
-| NFR-TD-016 | Every requirement has acceptance criteria and design maps them to routes and pages | 2 | T-DOC-04 | T-DOC-04 | inspection |
-| NFR-TD-017 | Tasks map to routes and pages | 2 | T-DOC-04 | T-DOC-04 | inspection |
-| NFR-TD-018 | CHANGELOG with genuine before-and-after refinements | 2 | T-DOC-04 | T-DOC-04 | inspection |
-| NFR-TD-019 | Guideline evaluation with measurable before-and-after comparison | 2 | T-DOC-01 | T-DOC-01 | inspection |
-| NFR-TD-020 | Violation Report with at least three real fixed violations | 3 | T-DOC-02 | T-DOC-02 | inspection |
-| NFR-TD-021 | Source repository hygiene and history | 2 | T-DOC-04 | T-DOC-04 | inspection |
-| DC-001 | Exactly six domain models | 2 | T-API-02 | T-API-03 | inspection; pytest (API) |
-| DC-002 | UUID primary keys and foreign keys | 3 | T-API-02 (.1, .2); T-API-16 (.3) | T-API-03, T-API-16 | inspection; pytest (API) |
-| DC-003 | Card record structure | 4 | T-API-02 (.1, .2); T-API-10 (.3, .4) | T-API-03, T-API-10 | inspection; pytest (API) |
-| DC-004 | Timestamps are timezone-aware UTC | 4 | T-API-02 (.1, .2, .4); T-API-16 (.3) | T-API-03, T-API-16 | pytest (API); inspection |
-| DC-005 | Floating-point order fields with a positive constraint | 3 | T-API-02 (.1); T-API-08 (.3); T-API-11 (.2, .3) | T-API-03, T-API-08, T-API-11 | pytest (API); inspection |
-| DC-006 | Soft-deleted cards are excluded from every active-card query | 3 | T-API-06 (.1, .2); T-API-10 (.3); T-API-14 (.3) | T-API-06, T-API-10, T-API-14, T-API-16 | pytest (API); inspection |
-| DC-007 | Database-level constraints and indexes | 5 | T-API-02 | T-API-03 | inspection; pytest (API) |
-| DC-008 | No speculative schema or endpoints | 3 | T-API-02 (.3); T-API-16 (.1, .2) | T-API-03, T-API-16 | inspection |
-| DC-009 | Schema changes only through reviewed migrations | 3 | T-API-02 | T-API-03 | inspection; pytest (API) |
-| EXT-001 | Frontend environment variables | 3 | T-ENV-02 (.1); T-WEB-01 (.2, .3) | T-ENV-02, T-WEB-01, T-WEB-15 | inspection; React Testing Library |
-| EXT-002 | Backend environment variables | 2 | T-API-01 | T-API-03, T-API-16 | inspection; pytest (API) |
-| EXT-003 | PostgreSQL as the database with a separate test database | 2 | T-API-03 | T-API-03 | inspection; pytest (API) |
+| Requirement | Title                                                                              | Criteria | Implemented by (criteria split where more than one task)               | Verified by                                                | Method (requirements §9)                      |
+| ----------- | ---------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------- |
+| FR-AUTH-001 | Register a user account (`POST /api/auth/register`)                                | 6        | T-API-04                                                               | T-API-04                                                   | pytest (API)                                  |
+| FR-AUTH-002 | Log in (`POST /api/auth/login`)                                                    | 5        | T-API-04 (.1 to .4); T-API-16 (.5)                                     | T-API-04, T-API-16                                         | pytest (API)                                  |
+| FR-AUTH-003 | Authentication protects every endpoint that requires a user                        | 5        | T-API-16                                                               | T-API-16                                                   | pytest (API); inspection                      |
+| FR-AUTH-004 | Passwords are not exposed by authentication responses                              | 3        | T-API-04                                                               | T-API-04                                                   | pytest (API)                                  |
+| FR-BRD-001  | Create a board (`POST /api/boards`)                                                | 5        | T-API-07                                                               | T-API-07                                                   | pytest (API)                                  |
+| FR-BRD-002  | List boards (`GET /api/boards`)                                                    | 4        | T-API-07                                                               | T-API-07                                                   | pytest (API)                                  |
+| FR-BRD-003  | Retrieve one complete board (`GET /api/boards/<id>`)                               | 5        | T-API-07                                                               | T-API-07                                                   | pytest (API)                                  |
+| FR-BRD-004  | Update a board (`PATCH /api/boards/<id>`)                                          | 3        | T-API-07                                                               | T-API-07                                                   | pytest (API)                                  |
+| FR-BRD-005  | Delete a board (`DELETE /api/boards/<id>`)                                         | 3        | T-API-14; interface: T-WEB-11                                          | T-API-14                                                   | pytest (API)                                  |
+| FR-BRD-006  | Board administrator and member roles                                               | 5        | T-API-07 (.1, .2, .4, .5); T-API-14 (.2); T-API-15 (.3)                | T-API-07, T-API-14, T-API-15, T-WEB-05, T-WEB-10, T-WEB-11 | pytest (API); React Testing Library           |
+| FR-COL-001  | Create a column (`POST /api/boards/<id>/columns`)                                  | 5        | T-API-08                                                               | T-API-08                                                   | pytest (API)                                  |
+| FR-COL-002  | Update a column (`PATCH /api/columns/<id>`)                                        | 3        | T-API-08                                                               | T-API-08                                                   | pytest (API)                                  |
+| FR-COL-003  | Delete a column (`DELETE /api/columns/<id>`)                                       | 2        | T-API-14; interface: T-WEB-11                                          | T-API-14                                                   | pytest (API)                                  |
+| FR-COL-004  | Reorder columns (`PATCH /api/boards/<id>/columns/reorder`)                         | 7        | T-API-08; interface: T-WEB-11                                          | T-API-08                                                   | pytest (API)                                  |
+| FR-COL-005  | Column ordering is floating point and separate from card ordering                  | 4        | T-API-08 (.1, .3, .4); T-API-11 (.2)                                   | T-API-08, T-API-11, T-API-16                               | pytest (API); inspection                      |
+| FR-CRD-001  | Create a card (`POST /api/columns/<id>/cards`)                                     | 6        | T-API-10                                                               | T-API-10                                                   | pytest (API)                                  |
+| FR-CRD-002  | Update a card (`PATCH /api/cards/<id>`)                                            | 5        | T-API-10                                                               | T-API-10                                                   | pytest (API)                                  |
+| FR-CRD-003  | Delete a card by soft deletion (`DELETE /api/cards/<id>`)                          | 5        | T-API-10                                                               | T-API-10                                                   | pytest (API)                                  |
+| FR-CRD-004  | Move a card (`PATCH /api/cards/<id>/position`)                                     | 8        | T-API-11                                                               | T-API-11, T-VER-04                                         | pytest (API)                                  |
+| FR-CRD-005  | Card ordering uses spaced floating-point values                                    | 6        | T-API-11                                                               | T-API-11                                                   | pytest (API)                                  |
+| FR-CRD-006  | List cards assigned to me (`GET /api/cards?assignee=me`)                           | 6        | T-API-12                                                               | T-API-12                                                   | pytest (API)                                  |
+| FR-CRD-007  | Search cards (`GET /api/cards?board_id=<uuid>&search=<term>`)                      | 7        | T-API-12                                                               | T-API-12                                                   | pytest (API)                                  |
+| FR-CRD-008  | Assign cards and manage member access                                              | 7        | T-API-10 (.1 to .3, .5 to .7); T-API-12 (.4)                           | T-API-10, T-API-12                                         | pytest (API)                                  |
+| FR-CMT-001  | Create a comment (`POST /api/cards/<id>/comments`)                                 | 5        | T-API-13                                                               | T-API-13                                                   | pytest (API)                                  |
+| FR-CMT-002  | List comments of a card (`GET /api/cards/<id>/comments`)                           | 3        | T-API-13                                                               | T-API-13                                                   | pytest (API)                                  |
+| FR-CMT-003  | Edit a comment as its owner (`PATCH /api/comments/<id>`)                           | 4        | T-API-13                                                               | T-API-13                                                   | pytest (API)                                  |
+| FR-CMT-004  | Delete a comment as its owner (`DELETE /api/comments/<id>`)                        | 3        | T-API-13                                                               | T-API-13                                                   | pytest (API)                                  |
+| FR-CMT-005  | No administrator or board-owner override of comment ownership                      | 4        | T-API-13                                                               | T-API-13, T-API-16                                         | pytest (API); inspection                      |
+| FR-NTF-001  | List own notifications with pagination (`GET /api/notifications`)                  | 7        | T-API-09                                                               | T-API-09                                                   | pytest (API)                                  |
+| FR-NTF-002  | Unread count covers all unread notifications                                       | 5        | T-API-09                                                               | T-API-09, T-API-16                                         | pytest (API); inspection                      |
+| FR-NTF-003  | Mark a notification as read (`PATCH /api/notifications/<id>/read`)                 | 3        | T-API-09                                                               | T-API-09                                                   | pytest (API)                                  |
+| FR-NTF-004  | Only the approved events create notifications                                      | 3        | T-API-09 (.3); T-API-10 (.1, .2); T-API-11 (.1, .2); T-API-13 (.1, .2) | T-API-09, T-API-10, T-API-11, T-API-13, T-API-16           | pytest (API); inspection                      |
+| FR-NTF-005  | Frontend polls notifications every 30 seconds                                      | 5        | T-WEB-12                                                               | T-WEB-12                                                   | React Testing Library                         |
+| FR-NTF-006  | NotificationBell shows the server unread count                                     | 6        | T-WEB-12                                                               | T-WEB-12                                                   | React Testing Library                         |
+| FR-ANL-001  | Board analytics endpoint (`GET /api/boards/<id>/analytics`)                        | 2        | T-API-15; interface: T-WEB-11                                          | T-API-15, T-VER-04                                         | pytest (API)                                  |
+| FR-ANL-002  | Metric: total cards per column                                                     | 3        | T-API-15                                                               | T-API-15                                                   | pytest (API)                                  |
+| FR-ANL-003  | Metric: cards completed this week                                                  | 4        | T-API-15                                                               | T-API-15, T-API-16                                         | pytest (API); inspection                      |
+| FR-ANL-004  | Metric: member activity                                                            | 3        | T-API-15                                                               | T-API-15                                                   | pytest (API); inspection                      |
+| FR-ANL-005  | Metrics are computed with SQLAlchemy joins and database-side aggregation           | 2        | T-API-15                                                               | T-API-15, T-API-16                                         | pytest (API); inspection                      |
+| FR-USR-001  | Read own profile (`GET /api/users/me`)                                             | 3        | T-API-05                                                               | T-API-05                                                   | pytest (API)                                  |
+| FR-USR-002  | Update own name and email (`PATCH /api/users/me`)                                  | 6        | T-API-05                                                               | T-API-05                                                   | pytest (API)                                  |
+| FR-USR-003  | Profile responses exclude passwords                                                | 2        | T-API-05                                                               | T-API-05                                                   | pytest (API)                                  |
+| FR-FE-001   | Application routes and route protection                                            | 4        | T-API-16 (.4); T-WEB-03 (.2, .3); T-WEB-15 (.1)                        | T-API-16, T-WEB-03, T-WEB-15, T-INT-01, T-VER-04           | Playwright; React Testing Library             |
+| FR-FE-002   | Register page (/register)                                                          | 5        | T-WEB-04                                                               | T-WEB-04                                                   | React Testing Library; pytest (API)           |
+| FR-FE-003   | Login page (/login) and client session                                             | 4        | T-WEB-03 (.3, .4); T-WEB-04 (.1, .2)                                   | T-WEB-03, T-WEB-04, T-WEB-15, T-INT-01, T-VER-04           | React Testing Library; Playwright             |
+| FR-FE-004   | Dashboard (/) is a Server Component listing boards                                 | 5        | T-WEB-05                                                               | T-WEB-05, T-WEB-15, T-VER-04                               | inspection; React Testing Library; Playwright |
+| FR-FE-005   | Board Detail (/boards/[id]) is a Server Component                                  | 5        | T-WEB-06                                                               | T-WEB-06, T-WEB-15                                         | inspection; React Testing Library; Playwright |
+| FR-FE-006   | Create boards, columns and cards in the Board Detail interface                     | 5        | T-WEB-05 (.1, .4, .5); T-WEB-06 (.2 to .5)                             | T-WEB-05, T-WEB-06                                         | React Testing Library; Playwright             |
+| FR-FE-007   | Server Components do not depend on browser-only authentication state               | 3        | T-WEB-03 (.2); T-WEB-15 (.1, .3)                                       | T-WEB-03, T-WEB-15, T-INT-01                               | inspection; Playwright                        |
+| FR-FE-008   | Native HTML5 drag-and-drop of cards                                                | 6        | T-WEB-07                                                               | T-WEB-07, T-WEB-15, T-VER-04                               | React Testing Library; Playwright; inspection |
+| FR-FE-009   | Optimistic card moves with rollback                                                | 4        | T-WEB-07                                                               | T-WEB-07, T-INT-01, T-VER-04                               | React Testing Library; Playwright             |
+| FR-FE-010   | WIP warning is derived in the frontend and never blocks                            | 5        | T-WEB-06                                                               | T-WEB-06, T-WEB-15, T-VER-04                               | React Testing Library; inspection             |
+| FR-FE-011   | Card search with a 300 ms debounce                                                 | 6        | T-WEB-08                                                               | T-WEB-08, T-WEB-15, T-VER-04                               | React Testing Library                         |
+| FR-FE-012   | CardDetailModal with comments                                                      | 6        | T-WEB-09                                                               | T-WEB-09, T-VER-04                                         | React Testing Library; Playwright             |
+| FR-FE-013   | My Tasks (/my-tasks) grouped by board name                                         | 4        | T-WEB-13                                                               | T-WEB-13                                                   | React Testing Library; Playwright             |
+| FR-FE-014   | Next Up spotlight is derived and not persisted                                     | 5        | T-WEB-13                                                               | T-WEB-13, T-WEB-15                                         | React Testing Library; inspection             |
+| FR-FE-015   | Profile page (/profile)                                                            | 4        | T-WEB-04                                                               | T-WEB-04                                                   | React Testing Library; Playwright             |
+| FR-FE-016   | Mandatory shared components                                                        | 5        | T-WEB-02 (.1 to .4); T-WEB-15 (.5)                                     | T-WEB-02, T-WEB-15                                         | React Testing Library; inspection             |
+| FR-FE-017   | Mandatory custom hooks with single responsibilities                                | 5        | T-WEB-03 (.4); T-WEB-07 (.2); T-WEB-12 (.3); T-WEB-15 (.1, .5)         | T-WEB-03, T-WEB-07, T-WEB-12, T-WEB-15                     | React Testing Library; inspection             |
+| FR-FE-018   | Shared libraries apiClient, errors and toast                                       | 7        | T-WEB-01                                                               | T-WEB-01, T-WEB-15                                         | React Testing Library; inspection             |
+| FR-FE-019   | Server and client base URLs are selected by runtime                                | 3        | T-WEB-01                                                               | T-WEB-01, T-WEB-15                                         | React Testing Library; inspection             |
+| FR-FE-020   | Typed errors and toast notifications through useErrorHandler                       | 6        | T-WEB-03                                                               | T-WEB-03, T-WEB-15                                         | React Testing Library; inspection             |
+| FR-FE-021   | Priority and overdue indicators                                                    | 4        | T-WEB-06 (.1 to .3); T-WEB-11 (.4)                                     | T-WEB-06, T-WEB-11, T-VER-04                               | React Testing Library                         |
+| FR-FE-022   | Member management interface                                                        | 6        | T-WEB-10                                                               | T-WEB-10                                                   | React Testing Library                         |
+| FR-HLT-001  | Health check (`GET /api/health`)                                                   | 3        | T-API-01                                                               | T-API-03, T-API-16, T-VER-02                               | pytest (API); Postman; inspection             |
+| NFR-SEC-001 | Passwords are stored only as salted adaptive hashes                                | 2        | T-API-04                                                               | T-API-04, T-API-16                                         | pytest (API); inspection                      |
+| NFR-SEC-002 | JWT access tokens with explicit expiry and minimal payload                         | 4        | T-API-01 (.2 to .4); T-API-04 (.1)                                     | T-API-03, T-API-04, T-API-16                               | pytest (API); inspection                      |
+| NFR-SEC-003 | The acting user comes only from the verified token                                 | 2        | T-API-16                                                               | T-API-16                                                   | pytest (API)                                  |
+| NFR-SEC-004 | Every board-scoped operation checks board access in one shared function            | 4        | T-API-06 (.3, .4); T-API-16 (.1, .2)                                   | T-API-06, T-API-16                                         | pytest (API); inspection                      |
+| NFR-SEC-005 | SQL injection prevention                                                           | 3        | T-API-12 (.2); T-API-16 (.1, .3)                                       | T-API-12, T-API-16                                         | pytest (API); inspection                      |
+| NFR-SEC-006 | Secrets and configuration stay in the environment                                  | 4        | T-API-01 (.1, .3); T-WEB-15 (.4); T-DOC-04 (.2)                        | T-API-03, T-API-16, T-WEB-15, T-DOC-04                     | pytest (API); inspection                      |
+| NFR-SEC-007 | CORS is restricted to configured origins                                           | 3        | T-API-01                                                               | T-API-03, T-API-16, T-DEP-03                               | pytest (API)                                  |
+| NFR-SEC-008 | Logs never contain credentials                                                     | 2        | T-API-01 (.2); T-API-04 (.1)                                           | T-API-03, T-API-04, T-API-16                               | pytest (API); inspection                      |
+| NFR-SEC-009 | Frontend handles credentials safely                                                | 4        | T-WEB-03 (.3); T-WEB-15 (.1, .2, .4)                                   | T-WEB-03, T-WEB-15                                         | inspection; React Testing Library             |
+| NFR-DI-001  | Every resource id is validated as a UUID before database access                    | 3        | T-API-16                                                               | T-API-16                                                   | pytest (API)                                  |
+| NFR-DI-002  | Malformed payloads are rejected with 400, never 500                                | 5        | T-API-16                                                               | T-API-16                                                   | pytest (API); inspection                      |
+| NFR-DI-003  | Each write is one atomic transaction                                               | 3        | T-API-08 (.1); T-API-11 (.1); T-API-16 (.2, .3)                        | T-API-08, T-API-11, T-API-16                               | pytest (API); inspection                      |
+| NFR-API-001 | Standard JSON envelope on every response                                           | 4        | T-API-01 (.4); T-API-16 (.1 to .3)                                     | T-API-03, T-API-16                                         | pytest (API)                                  |
+| NFR-API-002 | Consistent HTTP status codes                                                       | 3        | T-API-16                                                               | T-API-16                                                   | pytest (API)                                  |
+| NFR-API-003 | The route inventory is closed                                                      | 2        | T-API-16                                                               | T-API-16                                                   | pytest (API)                                  |
+| NFR-PRF-001 | Board retrieval uses a fixed number of queries                                     | 2        | T-API-07                                                               | T-API-07, T-API-16                                         | pytest (API); inspection                      |
+| NFR-PRF-002 | The polled notification query is bounded and indexed                               | 3        | T-API-09                                                               | T-API-09, T-API-16                                         | pytest (API); inspection                      |
+| NFR-PRF-003 | The interface reflects user actions before the server replies                      | 2        | T-WEB-07 (.1); T-WEB-14 (.2)                                           | T-WEB-07, T-WEB-14                                         | React Testing Library                         |
+| NFR-REL-001 | Central error handling maps domain errors to the envelope                          | 3        | T-API-01 (.1); T-API-16 (.2, .3)                                       | T-API-03, T-API-16                                         | pytest (API); inspection                      |
+| NFR-REL-002 | Unexpected errors do not leak internals                                            | 2        | T-API-01                                                               | T-API-03, T-API-16                                         | pytest (API); inspection                      |
+| NFR-REL-003 | Every frontend request path handles failure                                        | 3        | T-WEB-12 (.2); T-WEB-15 (.1, .3)                                       | T-WEB-12, T-WEB-15                                         | React Testing Library; inspection             |
+| NFR-MNT-001 | Exactly eight business blueprints                                                  | 4        | T-API-01 (.1 to .3); T-API-12 (.4)                                     | T-API-03, T-API-12, T-API-16                               | inspection; pytest (API)                      |
+| NFR-MNT-002 | Each blueprint has routes.py, schema.py and service.py                             | 2        | T-API-01 (.1); T-API-16 (.2)                                           | T-API-03, T-API-16                                         | inspection; pytest (API)                      |
+| NFR-MNT-003 | Layer responsibilities are separated                                               | 4        | T-API-16                                                               | T-API-16                                                   | inspection; static check                      |
+| NFR-MNT-004 | Application structure and code style                                               | 3        | T-API-01 (.1); T-API-03 (.2); T-API-16 (.3)                            | T-API-03, T-API-16                                         | inspection; pytest (API)                      |
+| NFR-MNT-005 | Frontend structure and typing                                                      | 4        | T-ENV-02 (.1, .2); T-WEB-15 (.3, .4)                                   | T-ENV-02, T-WEB-15                                         | inspection                                    |
+| NFR-UX-001  | BaseModal is accessible                                                            | 4        | T-WEB-02                                                               | T-WEB-02                                                   | React Testing Library                         |
+| NFR-UX-002  | Drag-and-drop has a keyboard alternative                                           | 2        | T-WEB-09                                                               | T-WEB-09                                                   | React Testing Library                         |
+| NFR-UX-003  | Semantic, labelled, non-colour-only interface                                      | 5        | T-WEB-14                                                               | T-WEB-14                                                   | React Testing Library; inspection             |
+| NFR-UX-004  | Loading and empty states                                                           | 4        | T-WEB-14                                                               | T-WEB-14                                                   | React Testing Library                         |
+| NFR-UX-005  | Responsive and touch-friendly layout                                               | 3        | T-WEB-14                                                               | T-WEB-14, T-VER-05                                         | inspection; manual check                      |
+| NFR-UX-006  | Forms are controlled and validated                                                 | 2        | T-WEB-14                                                               | T-WEB-14                                                   | React Testing Library                         |
+| NFR-TD-001  | Backend pytest suite                                                               | 4        | T-API-03 (.3); T-API-16 (.1, .2, .4)                                   | T-API-03, T-API-16                                         | pytest run; inspection                        |
+| NFR-TD-002  | Mandatory comment test cases                                                       | 4        | T-API-13                                                               | T-API-13                                                   | pytest run; inspection                        |
+| NFR-TD-003  | Frontend tests with React Testing Library                                          | 3        | T-WEB-15                                                               | T-WEB-15                                                   | test run; inspection                          |
+| NFR-TD-004  | Playwright end-to-end tests against the deployed Vercel application                | 2        | T-VER-03 (.1); T-VER-04 (.2)                                           | T-VER-03, T-VER-04                                         | Playwright run; inspection                    |
+| NFR-TD-005  | Four authentication end-to-end scenarios                                           | 3        | T-VER-03 (.1, .3); T-VER-04 (.2)                                       | T-VER-03, T-VER-04                                         | Playwright run; inspection                    |
+| NFR-TD-006  | Complete eight-step Kanban workflow end-to-end test                                | 3        | T-VER-03 (.1); T-VER-04 (.2, .3)                                       | T-VER-03, T-VER-04                                         | Playwright run; inspection                    |
+| NFR-TD-007  | No waitForTimeout in Playwright tests                                              | 2        | T-VER-03                                                               | T-VER-03                                                   | inspection                                    |
+| NFR-TD-008  | Full Playwright HTML report is committed                                           | 2        | T-VER-04                                                               | T-VER-04                                                   | inspection                                    |
+| NFR-TD-009  | Backend and database deployed on Railway                                           | 4        | T-DEP-01                                                               | T-DEP-01, T-VER-02                                         | demonstration; Postman; inspection            |
+| NFR-TD-010  | Frontend deployed on Vercel                                                        | 4        | T-DEP-02 (.1); T-DEP-03 (.2, .3); T-VER-05 (.4)                        | T-DEP-02, T-DEP-03, T-VER-05                               | demonstration; Playwright                     |
+| NFR-TD-011  | Environment example files                                                          | 3        | T-ENV-02 (.1, .2); T-API-01 (.1, .2); T-DOC-04 (.3)                    | T-ENV-02, T-API-03, T-API-16, T-DOC-04                     | inspection                                    |
+| NFR-TD-012  | README with setup, configuration and deployment instructions                       | 2        | T-DOC-03                                                               | T-DOC-03                                                   | inspection; demonstration                     |
+| NFR-TD-013  | Postman evidence for API verification                                              | 4        | T-VER-02                                                               | T-VER-02                                                   | inspection                                    |
+| NFR-TD-014  | Application screenshots and evidence                                               | 3        | T-VER-05 (.1, .3); T-DOC-04 (.2)                                       | T-VER-05, T-DOC-04                                         | inspection                                    |
+| NFR-TD-015  | Specification documents in the root specs directory                                | 2        | T-DOC-04                                                               | T-DOC-04                                                   | inspection                                    |
+| NFR-TD-016  | Every requirement has acceptance criteria and design maps them to routes and pages | 2        | T-DOC-04                                                               | T-DOC-04                                                   | inspection                                    |
+| NFR-TD-017  | Tasks map to routes and pages                                                      | 2        | T-DOC-04                                                               | T-DOC-04                                                   | inspection                                    |
+| NFR-TD-018  | CHANGELOG with genuine before-and-after refinements                                | 2        | T-DOC-04                                                               | T-DOC-04                                                   | inspection                                    |
+| NFR-TD-019  | Guideline evaluation with measurable before-and-after comparison                   | 2        | T-DOC-01                                                               | T-DOC-01                                                   | inspection                                    |
+| NFR-TD-020  | Violation Report with at least three real fixed violations                         | 3        | T-DOC-02                                                               | T-DOC-02                                                   | inspection                                    |
+| NFR-TD-021  | Source repository hygiene and history                                              | 2        | T-DOC-04                                                               | T-DOC-04                                                   | inspection                                    |
+| DC-001      | Exactly six domain models                                                          | 2        | T-API-02                                                               | T-API-03                                                   | inspection; pytest (API)                      |
+| DC-002      | UUID primary keys and foreign keys                                                 | 3        | T-API-02 (.1, .2); T-API-16 (.3)                                       | T-API-03, T-API-16                                         | inspection; pytest (API)                      |
+| DC-003      | Card record structure                                                              | 4        | T-API-02 (.1, .2); T-API-10 (.3, .4)                                   | T-API-03, T-API-10                                         | inspection; pytest (API)                      |
+| DC-004      | Timestamps are timezone-aware UTC                                                  | 4        | T-API-02 (.1, .2, .4); T-API-16 (.3)                                   | T-API-03, T-API-16                                         | pytest (API); inspection                      |
+| DC-005      | Floating-point order fields with a positive constraint                             | 3        | T-API-02 (.1); T-API-08 (.3); T-API-11 (.2, .3)                        | T-API-03, T-API-08, T-API-11                               | pytest (API); inspection                      |
+| DC-006      | Soft-deleted cards are excluded from every active-card query                       | 3        | T-API-06 (.1, .2); T-API-10 (.3); T-API-14 (.3)                        | T-API-06, T-API-10, T-API-14, T-API-16                     | pytest (API); inspection                      |
+| DC-007      | Database-level constraints and indexes                                             | 5        | T-API-02                                                               | T-API-03                                                   | inspection; pytest (API)                      |
+| DC-008      | No speculative schema or endpoints                                                 | 3        | T-API-02 (.3); T-API-16 (.1, .2)                                       | T-API-03, T-API-16                                         | inspection                                    |
+| DC-009      | Schema changes only through reviewed migrations                                    | 3        | T-API-02                                                               | T-API-03                                                   | inspection; pytest (API)                      |
+| EXT-001     | Frontend environment variables                                                     | 3        | T-ENV-02 (.1); T-WEB-01 (.2, .3)                                       | T-ENV-02, T-WEB-01, T-WEB-15                               | inspection; React Testing Library             |
+| EXT-002     | Backend environment variables                                                      | 2        | T-API-01                                                               | T-API-03, T-API-16                                         | inspection; pytest (API)                      |
+| EXT-003     | PostgreSQL as the database with a separate test database                           | 2        | T-API-03                                                               | T-API-03                                                   | inspection; pytest (API)                      |
 
 ### 9.5 Optional acceptance criteria (AC-NFR-TD-017.2 and others)
 
@@ -1442,15 +1488,15 @@ AC-NFR-TD-017.2 is **optional**. It asks that each requirement ID is referenced 
 
 The requirements define seven optional criteria. The plan schedules each as a stretch target inside the task named below. None is a precondition for completing a requirement.
 
-| Optional criterion | Task | Planned handling |
-| --- | --- | --- |
-| AC-FR-ANL-005.2 | T-API-15 | Statement counter comparing a 10-card and a 500-card board |
-| AC-NFR-PRF-001.2 | T-API-07 | Statement counter comparing a 5-card and a 200-card board |
-| AC-DC-009.3 | T-API-02, T-API-03 | Upgrade, downgrade, upgrade on the test database |
-| AC-NFR-TD-012.2 | T-DOC-03 | Reproduce a running local application from a clean checkout |
-| AC-NFR-TD-013.1 | T-VER-02 | Postman coverage of all 26 routes |
-| AC-NFR-TD-013.2 | T-VER-02 | Postman evidence of the four mandatory comment outcomes |
-| AC-NFR-TD-017.2 | T-DOC-04 | Requirement-to-task coverage, produced by this plan and refreshed |
+| Optional criterion | Task               | Planned handling                                                  |
+| ------------------ | ------------------ | ----------------------------------------------------------------- |
+| AC-FR-ANL-005.2    | T-API-15           | Statement counter comparing a 10-card and a 500-card board        |
+| AC-NFR-PRF-001.2   | T-API-07           | Statement counter comparing a 5-card and a 200-card board         |
+| AC-DC-009.3        | T-API-02, T-API-03 | Upgrade, downgrade, upgrade on the test database                  |
+| AC-NFR-TD-012.2    | T-DOC-03           | Reproduce a running local application from a clean checkout       |
+| AC-NFR-TD-013.1    | T-VER-02           | Postman coverage of all 26 routes                                 |
+| AC-NFR-TD-013.2    | T-VER-02           | Postman evidence of the four mandatory comment outcomes           |
+| AC-NFR-TD-017.2    | T-DOC-04           | Requirement-to-task coverage, produced by this plan and refreshed |
 
 The human may remove any optional target without affecting acceptance.
 
@@ -1458,13 +1504,13 @@ The human may remove any optional target without affecting acceptance.
 
 No requirement is left without a task. Some requirements are satisfied by process or inspection rather than by new code. Each of these still has a task:
 
-| Requirement | Task | Nature |
-| --- | --- | --- |
-| NFR-TD-015, NFR-TD-016, NFR-TD-017 | T-DOC-04 | Inspection of the specification set. The planning phase produced `tasks.md` itself. |
-| NFR-TD-018 | T-DOC-04 | Verification of the existing CHANGELOG. No edit is planned. |
-| NFR-TD-021 | T-DOC-04 | Repository hygiene and commit history, with rule X-12. |
-| NFR-TD-019 | T-DOC-01 | Evaluation. COMPLETE: six runs recorded in `docs/evidence/guideline-evaluation/results.md` (Condition A 25/30, 83.33%. Condition B 26/30, 86.67%). A limited descriptive comparison. |
-| NFR-TD-020 | T-DOC-02 | Violation Report. PENDING until reviews of actual application code produce genuine violations and evidence. It may not reach three genuine violations (open point U-3). |
+| Requirement                        | Task     | Nature                                                                                                                                                                               |
+| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| NFR-TD-015, NFR-TD-016, NFR-TD-017 | T-DOC-04 | Inspection of the specification set. The planning phase produced `tasks.md` itself.                                                                                                  |
+| NFR-TD-018                         | T-DOC-04 | Verification of the existing CHANGELOG. No edit is planned.                                                                                                                          |
+| NFR-TD-021                         | T-DOC-04 | Repository hygiene and commit history, with rule X-12.                                                                                                                               |
+| NFR-TD-019                         | T-DOC-01 | Evaluation. COMPLETE: six runs recorded in `docs/evidence/guideline-evaluation/results.md` (Condition A 25/30, 83.33%. Condition B 26/30, 86.67%). A limited descriptive comparison. |
+| NFR-TD-020                         | T-DOC-02 | Violation Report. PENDING until reviews of actual application code produce genuine violations and evidence. It may not reach three genuine violations (open point U-3).              |
 
 ---
 
@@ -1472,54 +1518,54 @@ No requirement is left without a task. Some requirements are satisfied by proces
 
 ### 10.1 Planning assumptions
 
-| ID | Assumption |
-| --- | --- |
-| PA-1 | The design contracts of §7 are stable enough for frontend tasks to be built against them with mocked `apiClient` calls. T-INT-01 finds any mismatch. |
-| PA-2 | The dependency manifest is `backend/requirements.txt`. The design does not name a file. |
-| PA-3 | Frontend test files follow one location convention chosen in T-ENV-02 and applied everywhere. The design fixes only the E2E location, `frontend/e2e/`. |
-| PA-4 | Each blueprint declares its own user response schema, because BE-007 forbids importing another blueprint's schemas. The small duplication between `auth` and `users` is accepted. |
-| PA-5 | Backend tests that need a protected or failing route use test-only routes registered in the test app fixture, not in `create_app`. |
-| PA-6 | Playwright runs in Chromium only (§11.4). |
-| PA-7 | Confirmation results are recorded in the Confirmation log of this file, and task status changes are made in this file, in later phases. |
-| PA-8 | A task is the unit of commit planning. Task sizes were chosen so a task can be finished and verified in one focused piece of work. |
-| PA-9 | The tasks of the same workstream that edit the same file are coordinated by the implementer. The plan flags them but does not serialize them. |
+| ID    | Assumption                                                                                                                                                                                      |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PA-1  | The design contracts of §7 are stable enough for frontend tasks to be built against them with mocked `apiClient` calls. T-INT-01 finds any mismatch.                                            |
+| PA-2  | The dependency manifest is `backend/requirements.txt`. The design does not name a file.                                                                                                         |
+| PA-3  | Frontend test files follow one location convention chosen in T-ENV-02 and applied everywhere. The design fixes only the E2E location, `frontend/e2e/`.                                          |
+| PA-4  | Each blueprint declares its own user response schema, because BE-007 forbids importing another blueprint's schemas. The small duplication between `auth` and `users` is accepted.               |
+| PA-5  | Backend tests that need a protected or failing route use test-only routes registered in the test app fixture, not in `create_app`.                                                              |
+| PA-6  | Playwright runs in Chromium only (§11.4).                                                                                                                                                       |
+| PA-7  | Confirmation results are recorded in the Confirmation log of this file, and task status changes are made in this file, in later phases.                                                         |
+| PA-8  | A task is the unit of commit planning. Task sizes were chosen so a task can be finished and verified in one focused piece of work.                                                              |
+| PA-9  | The tasks of the same workstream that edit the same file are coordinated by the implementer. The plan flags them but does not serialize them.                                                   |
 | PA-10 | No linter is part of the approved stack. PEP 8 and type-hint conformance of the backend is checked by inspection (AC-NFR-MNT-004.3 allows it). A linter is added only if the human approves it. |
 
 ### 10.2 Open points for human review
 
-| ID | Point | Why it needs a decision |
-| --- | --- | --- |
-| U-1 | If Jest cannot run under the installed Next.js and React versions (C-3), §12.6 names Vitest as an alternative but §11.3 names Jest. | Switching changes the approved test runner. T-ENV-02 stops and asks. |
-| U-3 | NFR-TD-020 needs at least three genuine, fixed violations. | The number found depends on the generated code. If fewer than three occur, the requirement cannot be met honestly, and the plan does not allow inventing any. |
-| U-4 | The plan records confirmation results and task statuses in this file during implementation. | It means editing `specs/tasks.md` in later phases, which the human may prefer to restrict or move. |
-| U-5 | T-VER-01 uses a temporary, uncommitted Playwright configuration against a local stack. | AC-NFR-TD-004.1 requires the committed configuration to reject `localhost`. The spike is the only local use. |
-| U-6 | T-VER-02 and T-VER-04 create users and boards in the production database, and no route removes users. Postman run results can contain tokens. | Accepting production test data is a human choice. The plan removes tokens from committed results. |
-| U-7 | The original assignment document is not in the repository. | The plan takes the assignment scope from `specs/requirements.md`, which formalizes it. |
-| U-8 | The seven optional acceptance criteria are scheduled as stretch targets. | The human may drop any of them. |
-| U-9 | Commit cadence and authorization (rule X-12). | The plan assumes commits are made only on the human's instruction. |
+| ID  | Point                                                                                                                                         | Why it needs a decision                                                                                                                                       |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| U-1 | If Jest cannot run under the installed Next.js and React versions (C-3), §12.6 names Vitest as an alternative but §11.3 names Jest.           | Switching changes the approved test runner. T-ENV-02 stops and asks.                                                                                          |
+| U-3 | NFR-TD-020 needs at least three genuine, fixed violations.                                                                                    | The number found depends on the generated code. If fewer than three occur, the requirement cannot be met honestly, and the plan does not allow inventing any. |
+| U-4 | The plan records confirmation results and task statuses in this file during implementation.                                                   | It means editing `specs/tasks.md` in later phases, which the human may prefer to restrict or move.                                                            |
+| U-5 | T-VER-01 uses a temporary, uncommitted Playwright configuration against a local stack.                                                        | AC-NFR-TD-004.1 requires the committed configuration to reject `localhost`. The spike is the only local use.                                                  |
+| U-6 | T-VER-02 and T-VER-04 create users and boards in the production database, and no route removes users. Postman run results can contain tokens. | Accepting production test data is a human choice. The plan removes tokens from committed results.                                                             |
+| U-7 | The original assignment document is not in the repository.                                                                                    | The plan takes the assignment scope from `specs/requirements.md`, which formalizes it.                                                                        |
+| U-8 | The seven optional acceptance criteria are scheduled as stretch targets.                                                                      | The human may drop any of them.                                                                                                                               |
+| U-9 | Commit cadence and authorization (rule X-12).                                                                                                 | The plan assumes commits are made only on the human's instruction.                                                                                            |
 
 **Resolved points.** The ID is kept and is not reused.
 
-| ID | Point | Resolution |
-| --- | --- | --- |
+| ID  | Point                                              | Resolution                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | U-2 | Timing of T-DOC-01 and the global-context finding. | RESOLVED. T-DOC-01 was executed before the matching implementation tasks (T-API-11, T-API-13, T-WEB-06). The unread Kiro memory database (`~/.kiro/memories/memories.db`) was accepted as a disclosed limitation. It was not read, modified or deleted. The global steering and `AGENTS.md` checks are documented in `docs/evidence/guideline-evaluation/settings.md`: `~/.kiro/steering/` was empty and no `AGENTS.md` was found. The isolation method was unchanged. |
 
 ### 10.3 Implementation risks
 
 Risks already accepted in design §14.1 are not repeated. These are added by the plan.
 
-| ID | Risk | Effect | Mitigation in the plan |
-| --- | --- | --- | --- |
-| K-1 | Python 3.14 ecosystem gaps (driver, extensions, Railway) | Blocks the backend or deployment | T-ENV-01 and T-ENV-03 run first and stop for a human decision if a gap is found. |
-| K-2 | Lock-order and race tests are timing-sensitive | Flaky tests that hide a real fault | Use separate sessions with explicit synchronization. Treat a flaky result as a defect, not noise (T-API-11, T-API-14). |
-| K-3 | Service import cycles between `boards`, `columns` and `cards` | Startup import errors | Module imports resolved at call time, introduced in T-API-06 and enforced in T-API-16. |
-| K-4 | Frontend and backend contract drift | Integration failures late | `types/api.ts` mirrors §7.2, and T-INT-01 checks the combination before deployment. |
-| K-5 | Parallel frontend tasks edit the same files | Merge conflicts | Flagged in Parallel with and Section 4.4. |
-| K-6 | Playwright drag-and-drop instability | Unreliable K4, K7 and K8 | T-VER-01 settles the approach before the suite is written. |
-| K-7 | Fewer than three genuine violations (U-3), or violations fixed without a record | NFR-TD-020 unmet | Rule X-10 requires recording at the time of review. |
-| K-8 | Guideline evaluation is small and descriptive | Over-reading of the result | T-DOC-01 states the limits and claims nothing general. |
-| K-9 | The Vercel URL is needed in Railway's CORS list, and the API URL in Vercel's variables | Circular setup | T-DEP-01, T-DEP-02, T-DEP-03 in that order, with a CORS update in T-DEP-03. |
-| K-10 | Production test data accumulates | Clutter in the production database | Accepted for this project (U-6). Users cannot be deleted through the API. |
+| ID   | Risk                                                                                   | Effect                             | Mitigation in the plan                                                                                                 |
+| ---- | -------------------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| K-1  | Python 3.14 ecosystem gaps (driver, extensions, Railway)                               | Blocks the backend or deployment   | T-ENV-01 and T-ENV-03 run first and stop for a human decision if a gap is found.                                       |
+| K-2  | Lock-order and race tests are timing-sensitive                                         | Flaky tests that hide a real fault | Use separate sessions with explicit synchronization. Treat a flaky result as a defect, not noise (T-API-11, T-API-14). |
+| K-3  | Service import cycles between `boards`, `columns` and `cards`                          | Startup import errors              | Module imports resolved at call time, introduced in T-API-06 and enforced in T-API-16.                                 |
+| K-4  | Frontend and backend contract drift                                                    | Integration failures late          | `types/api.ts` mirrors §7.2, and T-INT-01 checks the combination before deployment.                                    |
+| K-5  | Parallel frontend tasks edit the same files                                            | Merge conflicts                    | Flagged in Parallel with and Section 4.4.                                                                              |
+| K-6  | Playwright drag-and-drop instability                                                   | Unreliable K4, K7 and K8           | T-VER-01 settles the approach before the suite is written.                                                             |
+| K-7  | Fewer than three genuine violations (U-3), or violations fixed without a record        | NFR-TD-020 unmet                   | Rule X-10 requires recording at the time of review.                                                                    |
+| K-8  | Guideline evaluation is small and descriptive                                          | Over-reading of the result         | T-DOC-01 states the limits and claims nothing general.                                                                 |
+| K-9  | The Vercel URL is needed in Railway's CORS list, and the API URL in Vercel's variables | Circular setup                     | T-DEP-01, T-DEP-02, T-DEP-03 in that order, with a CORS update in T-DEP-03.                                            |
+| K-10 | Production test data accumulates                                                       | Clutter in the production database | Accepted for this project (U-6). Users cannot be deleted through the API.                                              |
 
 ---
 
@@ -1527,16 +1573,16 @@ Risks already accepted in design §14.1 are not repeated. These are added by the
 
 A task is complete when its **Done when** conditions are met by real runs or real inspection. A passing result is recorded only from a real run. Evidence is never prepared in advance.
 
-| Evidence | Produced by | Location |
-| --- | --- | --- |
-| pytest output and JUnit XML | T-API-16 | `docs/evidence/pytest/` |
-| React Testing Library output | T-WEB-15 | `docs/evidence/rtl/` |
-| Contrast check | T-WEB-14, T-VER-05 | `docs/evidence/contrast-check.md` |
-| Postman collection, environment (placeholders), run results | T-VER-02 | `docs/evidence/postman/` |
-| Playwright HTML report | T-VER-04 | `docs/evidence/playwright-report/` |
-| Playwright console output | T-VER-04 | `docs/evidence/playwright/` |
-| Screenshots | T-VER-02, T-VER-04, T-VER-05 | `docs/screenshots/` |
-| Guideline evaluation | T-DOC-01 | `docs/evidence/guideline-evaluation/` |
-| Violation Report | T-DOC-02 | `docs/violation-report.md` |
+| Evidence                                                    | Produced by                  | Location                              |
+| ----------------------------------------------------------- | ---------------------------- | ------------------------------------- |
+| pytest output and JUnit XML                                 | T-API-16                     | `docs/evidence/pytest/`               |
+| React Testing Library output                                | T-WEB-15                     | `docs/evidence/rtl/`                  |
+| Contrast check                                              | T-WEB-14, T-VER-05           | `docs/evidence/contrast-check.md`     |
+| Postman collection, environment (placeholders), run results | T-VER-02                     | `docs/evidence/postman/`              |
+| Playwright HTML report                                      | T-VER-04                     | `docs/evidence/playwright-report/`    |
+| Playwright console output                                   | T-VER-04                     | `docs/evidence/playwright/`           |
+| Screenshots                                                 | T-VER-02, T-VER-04, T-VER-05 | `docs/screenshots/`                   |
+| Guideline evaluation                                        | T-DOC-01                     | `docs/evidence/guideline-evaluation/` |
+| Violation Report                                            | T-DOC-02                     | `docs/violation-report.md`            |
 
 Project completion needs all mandatory acceptance criteria of all 130 requirements verified by the method the requirements name. Optional criteria are excluded from that test.

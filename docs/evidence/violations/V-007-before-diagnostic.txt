@@ -1,0 +1,13 @@
+# V-007 before: Chrome check of the unfixed production build.
+# Next.js server TZ=UTC, browser time zone Asia/Jakarta, local API stub with sample data.
+browser time zone: Asia/Jakarta
+due_date sent by API: 2025-06-01T17:00:00+00:00 (Jakarta: 2 Jun 2025 00:00)
+
+[B1] /boards/b1
+  server HTML <time>: ["Jun 1, 2025, 5:00 PM"] server 'Due' spans: []
+  browser after hydration: ["Due Jun 1, 2025, 5:00 PM"]
+
+[B1] /my-tasks
+  server HTML <time>: [] server 'Due' spans: ["Due Jun 1, 2025","Due Jun 1, 2025"]
+  browser after hydration: ["Due Jun 1, 2025","Due Jun 1, 2025"]
+

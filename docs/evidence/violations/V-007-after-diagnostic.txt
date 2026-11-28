@@ -1,0 +1,18 @@
+# V-007 after: Chrome check of the fixed production build.
+# Next.js server TZ=UTC, browser time zone Asia/Jakarta, local API stub with sample data.
+browser time zone: Asia/Jakarta
+due_date sent by API: 2025-06-01T17:00:00+00:00 (Jakarta: 2 Jun 2025 00:00)
+
+[B1] /boards/b1
+  server HTML <time>: ["Jun 1, 2025, 5:00 PM UTC"] server 'Due' spans: []
+  browser after hydration: ["Due Jun 2, 2025, 12:00 AM"]
+
+[B1] /my-tasks
+  server HTML <time>: ["Jun 1, 2025, 5:00 PM UTC","Jun 1, 2025, 5:00 PM UTC"] server 'Due' spans: ["Due Jun 1, 2025, 5:00 PM UTC","Due Jun 1, 2025, 5:00 PM UTC"]
+  browser after hydration: ["Due Jun 2, 2025, 12:00 AM","Due Jun 2, 2025, 12:00 AM"]
+
+# No React hydration mismatch error was reported during these page loads.
+
+# Remaining local formatters or suppressions in components and app:
+frontend/components/DueDate.tsx:31:    return date.toLocaleDateString(locale, { timeZone: "UTC", dateStyle: "medium" });
+frontend/components/DueDate.tsx:33:  return date.toLocaleString(locale, { timeZone, dateStyle: "medium", timeStyle: "short" });

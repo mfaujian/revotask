@@ -1,0 +1,30 @@
+# V-006 before: source excerpt (frontend/components/LoginForm.tsx)
+11:import { isApiError, toUserMessage } from "../lib/errors";
+12:import { showError } from "../lib/toast";
+
+75:
+76:    setSubmitting(true);
+77:    try {
+78:      const result = await api.post<LoginResult>("/auth/login", {
+79:        email: email.trim(),
+80:        password,
+81:      });
+82:      await login(result);
+83:      router.replace("/");
+84:      router.refresh();
+85:    } catch (error) {
+86:      setSubmitting(false);
+87:      if (isApiError(error) && error.statusCode === 401) {
+88:        // Failed credentials, not an expired session: show the backend message and stay here.
+89:        // useErrorHandler would show the session-expired text and call logout().
+90:        showError(toUserMessage(error));
+91:        return;
+92:      }
+93:      handleError(error);
+94:    }
+95:  }
+96:
+97:  return (
+98:    <main className="flex flex-1 items-start justify-center p-4 sm:p-8">
+99:      <BaseModal presentation="page" title="Log in">
+100:        {expired ? (

@@ -1,0 +1,19 @@
+# V-006 after: components or hooks that call showError
+$ grep -rnE "showError\(" frontend/components frontend/hooks
+frontend/hooks/useErrorHandler.ts:37:        showError(SESSION_EXPIRED_MESSAGE, { id: SESSION_EXPIRED_TOAST_ID });
+frontend/hooks/useErrorHandler.ts:42:      showError(toUserMessage(error));
+
+# LoginForm now delegates to the shared handler
+86:      handleError(error, { credentialFailure: true });
+
+# Jest: useErrorHandler and LoginForm
+Test Suites: 2 passed, 2 total
+Tests:       19 passed, 19 total
+Snapshots:   0 total
+Time:        0.81 s, estimated 1 s
+Ran all test suites matching __tests__/hooks/useErrorHandler.test.tsx|__tests__/components/LoginForm.test.tsx.
+
+# Chrome check, local API stub answering login with 401
+[B6] login rejected with 401 (visitor)
+  backend message shown: true | session-expired text: 0 | path: /login | email kept: true
+

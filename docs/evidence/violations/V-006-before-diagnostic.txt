@@ -1,0 +1,10 @@
+# V-006 before: components or hooks (other than useErrorHandler) that call showError
+$ grep -rnE "showError\(" frontend/components frontend/hooks
+frontend/components/LoginForm.tsx:90:        showError(toUserMessage(error));
+frontend/hooks/useErrorHandler.ts:28:        showError(SESSION_EXPIRED_MESSAGE, { id: SESSION_EXPIRED_TOAST_ID });
+frontend/hooks/useErrorHandler.ts:33:      showError(toUserMessage(error));
+
+# lib/toast.ts: showError calls toast.error
+20:export function showError(message: string, options: ToastOptions = {}): string {
+21-  return toast.error(message, { id: options.id });
+22-}

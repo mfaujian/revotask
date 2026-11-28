@@ -1,0 +1,7 @@
+# Board Detail retry, fixed build (error.tsx uses the Next.js 16.4.6 retry prop).
+# React #441 is the forced server failure. #419 is React moving that failed boundary to client rendering on retry.
+[B2] /boards/b1 with the first server fetch failing
+  error shown: true | board fetches: 1
+  after 'Try again' with the API healthy:
+  board shown: true | error still shown: false | board fetches: 2
+
