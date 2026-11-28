@@ -1,15 +1,16 @@
-# T-VER-04: Playwright run against the deployed application. 2026-11-29T03:48:09+0700
+# T-VER-04: Playwright run against the deployed application. 2026-11-29T03:54:15+0700
+# Frontend deployed from commit 7360d21, API from cc6b0fe (backend unchanged since).
 # E2E_BASE_URL=https://revotask-three.vercel.app
 # E2E_API_BASE_URL=https://revotask-api-production.up.railway.app/api
 $ npx playwright test   (Playwright 1.65.1, bundled Chromium)
 
 Running 5 tests using 1 worker
 
-  ✓  1 [chromium] › e2e/auth.spec.ts:7:3 › Authentication › AUTH-1 successful login redirects to the Dashboard (2.7s)
+  ✓  1 [chromium] › e2e/auth.spec.ts:7:3 › Authentication › AUTH-1 successful login redirects to the Dashboard (4.3s)
   ✓  2 [chromium] › e2e/auth.spec.ts:16:3 › Authentication › AUTH-2 invalid credentials display an error (1.9s)
-  ✓  3 [chromium] › e2e/auth.spec.ts:26:3 › Authentication › AUTH-3 an unauthenticated user is redirected to Login (1.7s)
-  ✓  4 [chromium] › e2e/auth.spec.ts:34:3 › Authentication › AUTH-4 after logout a protected page redirects to Login (4.4s)
-  ✓  5 [chromium] › e2e/kanban.spec.ts:33:1 › Kanban workflow (14.4s)
+  ✓  3 [chromium] › e2e/auth.spec.ts:26:3 › Authentication › AUTH-3 an unauthenticated user is redirected to Login (1.8s)
+  ✓  4 [chromium] › e2e/auth.spec.ts:34:3 › Authentication › AUTH-4 after logout a protected page redirects to Login (4.6s)
+  ✓  5 [chromium] › e2e/kanban.spec.ts:33:1 › Kanban workflow (13.9s)
 
-  5 passed (25.4s)
+  5 passed (26.8s)
 exit=0
