@@ -1,0 +1,14 @@
+2026-11-28 18:32:00,560 WARNING revotask: Database conflict 40P01 on GET /t40P01
+2026-11-28 18:32:00,560 INFO revotask: GET /t40P01 -> 409
+2026-11-28 18:32:00,561 WARNING revotask: Database conflict 40001 on GET /t40001
+2026-11-28 18:32:00,561 INFO revotask: GET /t40001 -> 409
+2026-11-28 18:32:00,561 INFO revotask: GET /api/x -> 404
+health 200 {'data': {'status': 'ok'}} True
+blueprints ['analytics', 'auth', 'boards', 'cards', 'columns', 'comments', 'notifications', 'users'] 8
+static endpoint: False | rules: ['/api/health']
+db select 1: 1 | tables: 0
+40P01 40P01 409 {'error': 'The resource was modified by another request. Please retry.'}
+40001 40001 409 {'error': 'The resource was modified by another request. Please retry.'}
+allowed: True Origin credentials: None
+preflight: 200 GET, POST, PATCH, DELETE, OPTIONS 600 credentials: None
+unlisted ACAO: None Vary: None

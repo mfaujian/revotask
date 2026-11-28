@@ -1,0 +1,82 @@
+# V-001 before: source excerpt (backend/app/errors.py)
+73:def _rollback():
+74:    try:
+75:        db.session.rollback()
+76:    except Exception:  # pragma: no cover
+77:        logger.exception("Session rollback failed")
+78:
+79:
+80:def register_error_handlers(app) -> None:
+81:    @app.errorhandler(AppError)
+82:    def handle_app_error(exc: AppError):
+83:        return error_response(exc.message, exc.status)
+84:
+85:    @app.errorhandler(ValidationError)
+86:    def handle_marshmallow(exc: ValidationError):
+87:        return error_response(_first_message(exc.messages), 400)
+88:
+89:    @app.errorhandler(DBAPIError)
+90:    def handle_db_error(exc: DBAPIError):
+90:    def handle_db_error(exc: DBAPIError):
+91:        _rollback()
+91:        _rollback()
+92:        if _sqlstate(exc) in DEADLOCK_OR_SERIALIZATION:
+92:        if _sqlstate(exc) in DEADLOCK_OR_SERIALIZATION:
+93:            logger.warning(
+93:            logger.warning(
+94:                "Database conflict %s on %s %s",
+94:                "Database conflict %s on %s %s",
+95:                _sqlstate(exc), request.method, request.path,
+95:                _sqlstate(exc), request.method, request.path,
+96:            )
+96:            )
+97:            return error_response(
+97:            return error_response(
+98:                "The resource was modified by another request. Please retry.", 409
+98:                "The resource was modified by another request. Please retry.", 409
+99:            )
+99:            )
+100:        logger.error(
+100:        logger.error(
+101:            "Database error on %s %s", request.method, request.path, exc_info=exc
+101:            "Database error on %s %s", request.method, request.path, exc_info=exc
+102:        )
+102:        )
+103:        return error_response("Internal server error", 500)
+103:        return error_response("Internal server error", 500)
+104:
+105:    @app.errorhandler(HTTPException)
+106:    def handle_http(exc: HTTPException):
+107:        if exc.code == 404:
+108:            return error_response("Resource not found", 404)
+109:        if exc.code == 405:
+110:            return error_response("Method not allowed", 405)
+111:        code = exc.code or 500
+112:        if code >= 500:
+113:            return error_response("Internal server error", code)
+114:        return error_response(exc.name, code)
+115:
+116:    @app.errorhandler(Exception)
+117:    def handle_unexpected(exc: Exception):
+118:        _rollback()
+119:        logger.error(
+120:            "Unhandled exception on %s %s", request.method, request.path, exc_info=exc
+121:        )
+122:        return error_response("Internal server error", 500)
+123:
+124:
+125:def register_jwt_callbacks() -> None:
+126:    @jwt.unauthorized_loader
+127:    def missing_token(_reason: str):
+128:        return error_response("Missing or invalid token", 401)
+129:
+130:    @jwt.invalid_token_loader
+131:    def invalid_token(_reason: str):
+132:        return error_response("Missing or invalid token", 401)
+133:
+134:    @jwt.expired_token_loader
+135:    def expired_token(_header, _payload):
+136:        return error_response("Token has expired", 401)
+
+# config.py engine options
+74:        "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},

@@ -1,0 +1,13 @@
+engine options: {'pool_pre_ping': True}
+status 500 {'error': 'Internal server error'}
+dummy value in captured revotask log: True
+---- captured log (first lines containing SQL/params) ----
+        cursor, str_statement, effective_parameters, context
+    cursor.execute(statement, parameters)
+        distilled_parameters,
+        dialect, context, statement, parameters
+        e, str_statement, effective_parameters, cursor, context
+        cursor, str_statement, effective_parameters, context
+    cursor.execute(statement, parameters)
+[SQL: SELECT * FROM no_such_table_xyz WHERE h = %(h)s]
+[parameters: {'h': 'DUMMY-HASH-pbkdf2:sha256:SENTINEL123'}]

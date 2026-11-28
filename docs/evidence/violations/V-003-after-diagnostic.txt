@@ -1,0 +1,4 @@
+2026-11-28 18:31:59,983 INFO revotask: GET /static/x -> 404
+health /api/health ['GET', 'HEAD', 'OPTIONS']
+static endpoint present: False | static_folder: None
+GET /static/x -> 404

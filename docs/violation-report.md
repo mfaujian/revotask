@@ -1,29 +1,92 @@
 # AI Violation Report
 
-**Status: PENDING. No violations have been recorded yet.**
-
-No application code has been generated at this stage of RevoTask. The repository contains engineering guidelines and steering documents only. This report therefore has no entries, and none may be invented.
+**Status: PENDING. Five violations recorded: V-001 to V-003 from the T-API-01 review and V-004 and V-005 from the T-API-04 review. Later code-review phases and T-DOC-02 are outstanding.**
+Application code now exists (backend foundation, T-API-01) and has been reviewed once. Each entry below was reproduced against the repository before it was corrected, and the before and after diagnostic output is preserved under `docs/evidence/violations/`. Later reviews (remaining backend tasks, T-API-16, frontend, T-WEB-15) will add entries, and T-DOC-02 will finalize this report.
 
 ## Purpose
 
-This file will record actual violations of the engineering guidelines (`guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`) that are found when AI-generated application code is reviewed.
+This file records actual violations of the engineering guidelines (`guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`) that are found when AI-generated application code is reviewed.
 
 ## Population plan
 
-The report will be filled in during later code-review phases, after Flask or Next.js code exists. The target is at least three documented violations, each with a corrected fix.
-
-Each entry must record only events that really happened:
-
-| Field                         | Content                                                                              |
+The report is filled in during code-review phases. The target is at least three documented violations, each with a corrected fix.
+Each entry records only events that really happened:
+| Field | Content |
 | ----------------------------- | ------------------------------------------------------------------------------------ |
-| ID                            | `V-001`, `V-002`, ...                                                                |
-| Guideline violated            | The guideline ID, for example `BE-006`                                               |
-| Location                      | File and line or function where the violation was found                              |
-| Offending code                | The actual snippet or a precise description                                          |
-| Why it violates the guideline | Reference to the Rule                                                                |
-| Fix                           | The change made                                                                      |
-| Evidence                      | Path to a screenshot, diff or test output in `docs/evidence/` or `docs/screenshots/` |
+| ID | `V-001`, `V-002`, ... |
+| Guideline violated | The guideline ID, for example `BE-006` |
+| Location | File and line or function where the violation was found |
+| Offending code | The actual snippet or a precise description |
+| Why it violates the guideline | Reference to the Rule |
+| Fix | The change made |
+| Evidence | Path to a screenshot, diff or test output in `docs/evidence/` or `docs/screenshots/` |
 
 ## Entries
 
-_None yet._
+### V-001
+
+- **Guideline violated:** BE-032 (Logging): never log passwords, hashes, JWTs, `Authorization` headers or auth request bodies.
+- **Location:** `backend/app/errors.py`, `handle_db_error` (logs with `exc_info=exc`), together with `SQLALCHEMY_ENGINE_OPTIONS` in `backend/app/config.py`.
+- **Offending code:** `logger.error("Database error on %s %s", request.method, request.path, exc_info=exc)` while the engine options were only `{"pool_pre_ping": True}`. SQLAlchemy appends `[parameters: {...}]` to the exception text, so the traceback written to the log contained bound values.
+- **Why it violates the guideline:** A failing statement that binds a password hash (for example a user insert or lookup) would write the hash to the server log.
+- **Reproduction (before):** A dummy parameter `DUMMY-HASH-pbkdf2:sha256:SENTINEL123` was bound in a failing statement. The captured `revotask` log contained `[parameters: {'h': 'DUMMY-HASH-pbkdf2:sha256:SENTINEL123'}]`, and the check "dummy value in captured log" printed `True`. No real credential was used.
+- **Fix:** Added `"hide_parameters": True` to `SQLALCHEMY_ENGINE_OPTIONS` in `config.py`. The rollback-failure log in `_rollback()` now records only the exception class name, with no traceback. The method and path context and the generic 500 response are unchanged.
+- **After:** The log shows `[SQL parameters hidden due to hide_parameters=True]`, the check prints `False`, and the response is still `500 {"error": "Internal server error"}`.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-001-before-source.txt`, `docs/evidence/violations/V-001-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-001-after-diagnostic.txt`
+
+### V-002
+
+- **Guideline violated:** BE-032 (Logging): request failures and unexpected exceptions must be logged.
+- **Location:** `backend/app/__init__.py`, `_register_request_logging` (the `log_failures` hook).
+- **Offending code:** The hook calls `logger.info(...)` on the `revotask` logger, but the application never configured that logger. Its effective level was inherited from the root logger (WARNING) and it had no handler.
+- **Why it violates the guideline:** The required request-failure log (method, path, status) was filtered out under the local runtime, so the guideline's logging requirement was not met.
+- **Reproduction (before):** The root logger had effective level WARNING and the `revotask` logger had effective level WARNING with no handlers. `INFO enabled` was `False` for both. A controlled `GET /api/nope` returned 404 and produced no output on stderr.
+- **Fix:** Added `_configure_logging()` in `backend/app/__init__.py`, called from `create_app`. The first version returned early when `logger.handlers` was non-empty, so a pre-existing handler with the logger level at NOTSET still left INFO filtered out (the review follow-up reproduced this: effective level WARNING, 0 records emitted). The final version always sets the `revotask` logger to INFO, and adds a stderr handler only when `logger.hasHandlers()` is false. That check includes ancestor loggers, so repeated `create_app()` calls and a host-configured root logger do not produce duplicate records. Existing handlers are never removed or replaced. The log contains only method, path and status, with no query string, headers or body.
+- **After:** One controlled `GET /api/nope` (404) emitted exactly one `INFO revotask: GET /api/nope -> 404` record in each isolated scenario:
+  - default root WARNING with no `revotask` handler;
+  - a pre-existing `revotask` StreamHandler with level NOTSET;
+  - `create_app()` called three times;
+  - a configured root handler;
+  - a configured root handler with `create_app()` called twice.
+
+  A request with `?token=DUMMYQUERYTOKEN` and `Authorization: Bearer DUMMYJWT` logged only `GET /api/nope -> 404`, and neither dummy value appeared in the output.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-002-V-003-before-source.txt`, `docs/evidence/violations/V-002-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-002-after-diagnostic.txt`, `docs/evidence/violations/V-002-after-scenarios.txt` (includes the previous implementation's failing result), `docs/evidence/violations/post-correction-verification.txt`
+
+### V-003
+
+- **Guideline violated:** BE-013 (the route inventory is complete and no other endpoints exist). Design 7.3 lists 26 routes, and the project steering allows no other endpoints.
+- **Location:** `backend/app/__init__.py`, `create_app`, the `Flask(__name__)` constructor.
+- **Offending code:** `app = Flask(__name__)`. Flask's default `static_folder` registers the endpoint `static` with the rule `/static/<path:filename>`.
+- **Why it violates the guideline:** The API exposed an endpoint that is not in the closed route inventory.
+- **Reproduction (before):** `app.url_map` listed `static /static/<path:filename> ['GET', 'HEAD', 'OPTIONS']` besides `/api/health`. `static endpoint present: True`.
+- **Fix:** `app = Flask(__name__, static_folder=None)`.
+- **After:** `app.url_map` contains only `/api/health`. `static endpoint present: False`, `GET /static/x` returns 404, and the health route and all eight blueprints still work.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-002-V-003-before-source.txt`, `docs/evidence/violations/V-003-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-003-after-diagnostic.txt`, `docs/evidence/violations/post-correction-verification.txt`
+### V-004
+- **Guideline violated:** BE-020 (Login must not reveal which credential was wrong): hash verification must not behave obviously differently for an unknown email and a wrong password.
+- **Location:** `backend/app/blueprints/auth/service.py`, dummy-hash initialization and the unknown-user path of `login_user`.
+- **Offending code:** `_dummy_hash` started as `None` and `_get_dummy_hash()` called `generate_password_hash(...)` on the first unknown-email request.
+- **Why it violates the guideline:** On a fresh worker, the first unknown-email attempt performed hash generation plus verification, while a wrong-password attempt performed only verification. This creates an observable timing difference.
+- **Reproduction (before):** On a fresh module state, an unknown-email login (401) made `generate_password_hash` 1 time and `check_password_hash` 1 time. "Dummy hash ready before first request" was `False`. The diagnostic counted calls and did not use wall-clock timing.
+- **Fix:** The dummy hash is now a module-level constant, `_DUMMY_PASSWORD_HASH = generate_password_hash(secrets.token_urlsafe(32))`. It is built at import, when `create_app` imports the blueprint, before any request is served. The secret is random and is never stored or logged. `_get_dummy_hash()` was removed.
+- **After:** The dummy hash is ready before the first request. An unknown-email login (401, same body as a wrong password) made `generate_password_hash` 0 times and `check_password_hash` 1 time.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-004-V-005-before-source.txt`, `docs/evidence/violations/V-004-V-005-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-004-V-005-after-diagnostic.txt`
+### V-005
+- **Guideline violated:** BE-030 (Transaction boundaries): roll back on any exception before re-raising.
+- **Location:** `backend/app/blueprints/auth/service.py`, `register_user()`.
+- **Offending code:** The `try`/`except` covered only `db.session.commit()`. The duplicate-email SELECT, the `ConflictError`, password hashing and `db.session.add()` ran outside it.
+- **Why it violates the guideline:** A duplicate-email pre-check raised `ConflictError` while the session still held the transaction begun by the SELECT. The central `AppError` handler does not roll back.
+- **Reproduction (before):** Calling `register_user` with an existing email raised `ConflictError: Email already registered`, and `db.session().in_transaction()` was `True` afterwards.
+- **Fix:** The whole operation (normalize, duplicate query, conflict, hash, add, one commit) is inside one `try`. An `IntegrityError` is rolled back first, then only SQLSTATE `23505` on `uq_users_email` is mapped to the 409 conflict, and other integrity errors are re-raised unchanged. Any other exception, including `ConflictError`, is rolled back and re-raised. There is still exactly one commit.
+- **After:** The same call raises the same `ConflictError`, and `in_transaction()` is `False`.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-004-V-005-before-source.txt`, `docs/evidence/violations/V-004-V-005-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-004-V-005-after-diagnostic.txt`

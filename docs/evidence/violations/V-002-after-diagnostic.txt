@@ -1,0 +1,7 @@
+2026-11-28 18:31:59,400 INFO revotask: GET /api/nope -> 404
+2026-11-28 18:31:59,401 INFO revotask: GET /api/nope -> 404
+'root' level WARNING effective WARNING INFO enabled: False handlers: []
+'revotask' level INFO effective INFO INFO enabled: True handlers: [<StreamHandler <stderr> (NOTSET)>]
+lastResort handler level: WARNING
+404 status 404
+stderr output during 404 (default runtime): ''

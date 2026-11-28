@@ -1,0 +1,14 @@
+# V-002 source (backend/app/__init__.py)
+35:def _register_request_logging(app: Flask) -> None:
+36:    @app.after_request
+37:    def log_failures(response):
+38:        # Method, path and status only: never headers, query or body.
+39:        if response.status_code >= 400:
+40:            logger.info(
+41:                "%s %s -> %s", request.method, request.path, response.status_code
+42:            )
+43:        return response
+(no logging configuration found in backend/app)
+
+# V-003 source
+47:    app = Flask(__name__)

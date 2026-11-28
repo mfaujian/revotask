@@ -1,0 +1,4 @@
+static /static/<path:filename> ['GET', 'HEAD', 'OPTIONS']
+health /api/health ['GET', 'HEAD', 'OPTIONS']
+static endpoint present: True | static_folder: /Users/mfaujian/Developer/Personal-Project/revotask/backend/app/static
+GET /static/x -> 404

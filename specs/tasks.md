@@ -5,7 +5,7 @@
 | Document | `specs/tasks.md` |
 | Project | RevoTask |
 | Phase | Phase 4, implementation task planning |
-| Status | Proposed for human review. T-DOC-01 (Guideline Evaluation), T-ENV-01 (backend toolchain, driver and local databases), T-ENV-02 (frontend scaffold and toolchain confirmations) and T-ENV-03 (Railway Python 3.14 build support confirmation) are **COMPLETE**. T-DOC-01 evidence is in `docs/evidence/guideline-evaluation/` (see `results.md`). The remaining 43 tasks are **Planned** and have not started. No RevoTask application implementation, application migration, implementation test result or production application deployment evidence exists, and none is claimed here. The completed guideline-evaluation evidence is separate from implementation evidence and production application deployment evidence; both remain pending. Defining a task in this file is not evidence that it was done. |
+| Status | Proposed for human review. T-DOC-01 (Guideline Evaluation), T-ENV-01 (backend toolchain, driver and local databases), T-ENV-02 (frontend scaffold and toolchain confirmations), T-ENV-03 (Railway Python 3.14 build support confirmation), T-API-01 (backend application foundation), T-API-02 (domain models and initial migration), T-API-03 (backend test harness, foundation tests and constraint tests) and T-API-04 (authentication, R01 and R02) are **COMPLETE**. T-DOC-01 evidence is in `docs/evidence/guideline-evaluation/` (see `results.md`). The remaining 39 tasks are **Planned** and have not started. Backend foundation and authentication implementation evidence exists: the application foundation (T-API-01, in `backend/app/` and `backend/app/blueprints/`), the six domain models and the initial migration (T-API-02, in `backend/app/models/` and `backend/migrations/versions/0001_initial_schema.py`) and the test harness (T-API-03, in `backend/tests/`, with 138 passing tests as reported by Kiro; no committed test-result report exists) and the authentication endpoints R01 and R02 (T-API-04, in `backend/app/blueprints/auth/` and `backend/tests/auth/`, with 201 passing tests in the full backend suite as reported by Kiro; no committed test-result report exists). R01 and R02 are implemented. The remaining business endpoints R03 to R25 are not yet implemented, and no production application deployment evidence exists or is claimed here. The completed guideline-evaluation evidence is separate from implementation evidence and production application deployment evidence. Feature-level implementation evidence and production application deployment evidence remain pending. Defining a task in this file is not evidence that it was done. |
 | Authority order | 1. `specs/requirements.md`. 2. `guidelines/*.md`. 3. `.kiro/steering/*.md` (bodies identical to the guidelines). 4. `specs/design.md`. This plan implements those documents. It changes none of them. |
 | Baseline | The approved design is the architecture baseline, including OA-1 to OA-6. The plan keeps its inventories unchanged: eight business blueprints, six models, 26 routes (R01 to R26), six pages (P1 to P6), three shared components, three hooks, the `apiClient` wrapper. |
 | Sources read | `specs/requirements.md` (130 requirements, 493 acceptance criteria), `specs/design.md`, `guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`, `.kiro/steering/project.md`, `.kiro/steering/backend.md`, `.kiro/steering/frontend.md`, `.kiro/steering/database.md`, `specs/CHANGELOG.md` (searched for planning guidance, not edited), and the repository state described in Section 2. The original assignment text is not in the repository (open point U-7). |
@@ -38,7 +38,7 @@ This file turns the approved requirements and design into tasks that an engineer
 
 | Field | Meaning |
 | --- | --- |
-| Status | Evidence-based. A task is **Planned** until a real artifact proves a new state, and only then is it updated. In this version T-DOC-01 is **COMPLETE** (evidence: `docs/evidence/guideline-evaluation/results.md`), T-ENV-01 is **COMPLETE** (evidence: C-2 in the Confirmation log), T-ENV-02 is **COMPLETE** (evidence: C-1, C-3 and C-4 in the Confirmation log), T-ENV-03 is **COMPLETE** (evidence: C-5 in the Confirmation log) and every other task is **Planned**. |
+| Status | Evidence-based. A task is **Planned** until a real artifact proves a new state, and only then is it updated. In this version T-DOC-01 is **COMPLETE** (evidence: `docs/evidence/guideline-evaluation/results.md`), T-ENV-01 is **COMPLETE** (evidence: C-2 in the Confirmation log), T-ENV-02 is **COMPLETE** (evidence: C-1, C-3 and C-4 in the Confirmation log), T-ENV-03 is **COMPLETE** (evidence: C-5 in the Confirmation log), T-API-01 (Backend application foundation) is **COMPLETE** (evidence: `backend/app/`, `backend/app/blueprints/`, `backend/.env.example` and the violation evidence in `docs/evidence/violations/`), T-API-02 (Domain models and initial migration) is **COMPLETE** (evidence: `backend/app/models/` and `backend/migrations/versions/0001_initial_schema.py`), T-API-03 (Backend test harness, foundation tests and constraint tests) is **COMPLETE** (evidence: the test suite in `backend/tests/`, 138 passing tests as reported by Kiro; no committed test-result report), T-API-04 (Authentication, R01 and R02) is **COMPLETE** (evidence: `backend/app/blueprints/auth/routes.py`, `backend/app/blueprints/auth/schema.py`, `backend/app/blueprints/auth/service.py`, the tests in `backend/tests/auth/`, 201 passing tests in the full backend suite as reported by Kiro with no committed test-result report, and the violation evidence `docs/evidence/violations/V-004-V-005-before-source.txt`, `docs/evidence/violations/V-004-V-005-before-diagnostic.txt` and `docs/evidence/violations/V-004-V-005-after-diagnostic.txt`) and every other task is **Planned**. |
 | Type | Investigation, implementation, tests, deployment, evidence, documentation or audit. |
 | Purpose, Scope, Out of scope | Why the task exists, what it includes, what it explicitly excludes. |
 | Routes and pages | The Flask routes (R-IDs) and Next.js pages (P-IDs) the task implements or exercises, or the statement **Not route-specific**. This satisfies AC-NFR-TD-017.1. In backend tasks the routes are implemented by the task. In frontend tasks they are consumed. |
@@ -418,7 +418,7 @@ These were found while planning. None changes an approved decision. They use the
 
 ## 8. Task catalogue
 
-All tasks except T-DOC-01, T-ENV-01, T-ENV-02 and T-ENV-03 are **Planned**; T-DOC-01, T-ENV-01, T-ENV-02 and T-ENV-03 are **COMPLETE**. Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
+All tasks except T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-API-03 and T-API-04 are **Planned** (39 tasks); T-DOC-01, T-ENV-01, T-ENV-02, T-ENV-03, T-API-01, T-API-02, T-API-03 and T-API-04 are **COMPLETE** (8 tasks). Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
 
 ### 8.1 Workstream ENV: environment and confirmations
 
@@ -470,7 +470,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02 and T-ENV-03 are **Planned**; T-DO
 ### 8.2 Workstream API: backend
 
 ### T-API-01: Backend application foundation
-- **Status:** Planned
+- **Status:** COMPLETE
 - **Type:** Implementation
 - **Purpose:** Provide the application factory, configuration, error handling, CORS, JWT error callbacks and health route that every backend task builds on.
 - **Scope:**
@@ -496,7 +496,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02 and T-ENV-03 are **Planned**; T-DO
 - **Done when:** `create_app` starts against the dev database. `GET /api/health` returns `{ "data": { "status": "ok" } }` without a JWT. Startup fails for each invalid configuration listed above. All eight blueprints are registered. `app/` contains no module beyond those the design lists. Behaviour is proved by T-API-03.
 
 ### T-API-02: Domain models and initial migration
-- **Status:** Planned
+- **Status:** COMPLETE
 - **Type:** Implementation
 - **Purpose:** Create the six approved models and the schema they imply, exactly as designed, so no later task changes the schema.
 - **Scope:**
@@ -518,7 +518,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02 and T-ENV-03 are **Planned**; T-DO
 - **Done when:** `flask db upgrade`, `flask db downgrade` and `flask db upgrade` all succeed on the development database. The migration creates exactly the six tables with the listed constraints and indexes and no other domain table. Constraint behaviour is proved by T-API-03.
 
 ### T-API-03: Backend test harness, foundation tests and constraint tests
-- **Status:** Planned
+- **Status:** COMPLETE
 - **Type:** Test infrastructure and tests
 - **Purpose:** Give every later backend task the same safe fixtures, and prove the foundation (T-API-01) and the schema (T-API-02).
 - **Scope:**
@@ -539,7 +539,7 @@ All tasks except T-DOC-01, T-ENV-01, T-ENV-02 and T-ENV-03 are **Planned**; T-DO
 - **Done when:** `pytest` runs against the test database and passes. The harness aborts when pointed at a non-test database (proved by a test of the guard itself). Every behaviour listed under Scope has a passing test. It satisfies the verification of T-API-01 and T-API-02.
 
 ### T-API-04: Authentication (R01, R02)
-- **Status:** Planned
+- **Status:** COMPLETE
 - **Type:** Implementation and tests
 - **Purpose:** Let a visitor register and log in, and issue the JWT that all protected routes use.
 - **Scope:** `auth/schema.py` (`RegisterSchema`, `LoginSchema`, its own user response schema with the hash as `load_only`; `unknown = RAISE`; email trimmed and lower-cased; password 8 to 128 characters; name 1 to 100). `auth/service.py`: `register_user` (Werkzeug `generate_password_hash`, 409 `Email already registered` for a duplicate in any letter case, no row on failure) and `login_user` (`check_password_hash`, identical 401 `Invalid email or password` for unknown email and wrong password, `create_access_token(identity=str(user.id))`, no other claim). `auth/routes.py` for R01 (201) and R02 (200 with `{ access_token, user }`). Neither route is `@jwt_required()`. No refresh route, no logout route. No password or hash in any response or error, and no auth body in logs. pytest in `backend/tests/auth/`.

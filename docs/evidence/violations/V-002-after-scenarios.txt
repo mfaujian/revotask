@@ -1,0 +1,14 @@
+# V-002 follow-up (final correction): scenario diagnostics
+
+## Before (previous _configure_logging: early return when logger.handlers non-empty)
+PREVIOUS implementation, pre-existing handler, level NOTSET: level = NOTSET effective = WARNING records emitted = 0
+
+## After (level always set; handler added only if logger.hasHandlers() is False)
+1 default root WARNING, no revotask handler: records=1 level=INFO own_handlers=1 root_handlers=0
+2 pre-existing revotask StreamHandler, level NOTSET: records=1 level=INFO own_handlers=1 root_handlers=0
+3 create_app() called 3 times: records=1 level=INFO own_handlers=1 root_handlers=0
+4 configured root handler: records=1 level=INFO own_handlers=0 root_handlers=1
+4b root handler + create_app() twice: records=1 level=INFO own_handlers=0 root_handlers=1
+all exactly once: True
+2026-11-28 18:31:28,230 INFO revotask: GET /api/nope -> 404
+query token in output: False | Authorization value in output: False
