@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Project instructions live in the root CLAUDE.md: stop `next dev` writing agent files.
+  agentRules: false,
   turbopack: {
     rules: {
       "*.css": {
