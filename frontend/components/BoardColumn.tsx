@@ -7,6 +7,7 @@ import EmptyState from "./EmptyState";
 import BaseBadge from "./shared/BaseBadge";
 import BaseButton from "./shared/BaseButton";
 import type { CreateCardInput } from "../hooks/useBoardActions";
+import type { UseDragAndDropResult } from "../hooks/useDragAndDrop";
 import { WIP_LIMIT } from "../lib/constants";
 import type { Card, ColumnWithCards } from "../types/api";
 
@@ -20,13 +21,16 @@ export interface BoardColumnProps {
   column: ColumnWithCards;
   onCreateCard: (columnId: string, input: CreateCardInput) => Promise<boolean>;
   onOpenCard: (card: Card) => void;
+  /** From useDragAndDrop. */
+  dragAndDrop?: Pick<UseDragAndDropResult, "dragOverColumnId" | "getCardDragProps" | "getColumnDropProps">;
 }
 
-export default function BoardColumn({ column, onCreateCard, onOpenCard }: BoardColumnProps) {
+export default function BoardColumn({ column, onCreateCard, onOpenCard, dragAndDrop }: BoardColumnProps) {
   const [adding, setAdding] = useState(false);
   const cards = [...column.cards].sort((a, b) => a.order - b.order);
   const overWip = cards.length > WIP_LIMIT;
   const headingId = `column-${column.id}-heading`;
+  const isDropTarget = dragAndDrop?.dragOverColumnId === column.id;
 
   const addButton = (
     <BaseButton onClick={() => setAdding(true)}>Add card</BaseButton>
@@ -36,7 +40,12 @@ export default function BoardColumn({ column, onCreateCard, onOpenCard }: BoardC
     <section
       aria-labelledby={headingId}
       data-wip-exceeded={overWip || undefined}
-      className="flex min-w-72 max-w-72 flex-none flex-col gap-3 rounded-lg border border-slate-300 bg-slate-50 p-3"
+      data-drop-target={isDropTarget || undefined}
+      {...dragAndDrop?.getColumnDropProps(column.id)}
+      className={[
+        "flex min-w-72 max-w-72 flex-none flex-col gap-3 rounded-lg border p-3",
+        isDropTarget ? "border-blue-700 bg-blue-50 ring-2 ring-blue-700" : "border-slate-300 bg-slate-50",
+      ].join(" ")}
     >
       <header
         className={[
@@ -62,7 +71,7 @@ export default function BoardColumn({ column, onCreateCard, onOpenCard }: BoardC
           <ul className="flex flex-col gap-2">
             {cards.map((card) => (
               <li key={card.id}>
-                <CardItem card={card} onOpen={onOpenCard} />
+                <CardItem card={card} onOpen={onOpenCard} dragProps={dragAndDrop?.getCardDragProps(card)} />
               </li>
             ))}
           </ul>

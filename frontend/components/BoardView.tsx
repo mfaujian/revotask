@@ -7,6 +7,7 @@ import BoardHeader from "./BoardHeader";
 import EmptyState from "./EmptyState";
 import BaseButton from "./shared/BaseButton";
 import { useBoardActions } from "../hooks/useBoardActions";
+import { useDragAndDrop } from "../hooks/useDragAndDrop";
 import type { CreateCardInput } from "../hooks/useBoardActions";
 import type { BoardDetail, Card } from "../types/api";
 
@@ -26,6 +27,7 @@ export default function BoardView({ initialBoard }: BoardViewProps) {
   // T-WEB-09 renders the card detail modal for this id.
   const [, setOpenCardId] = useState<string | null>(null);
   const { createColumn, createCard } = useBoardActions(board.id, setBoard);
+  const dragAndDrop = useDragAndDrop({ board, setBoard });
 
   const columns = useMemo(
     () => [...board.columns].sort((a, b) => a.order - b.order),
@@ -60,6 +62,7 @@ export default function BoardView({ initialBoard }: BoardViewProps) {
               column={column}
               onCreateCard={handleCreateCard}
               onOpenCard={handleOpenCard}
+              dragAndDrop={dragAndDrop}
             />
           ))}
           <div className="flex-none">{addColumnButton}</div>
