@@ -136,6 +136,16 @@ describe("analytics panel", () => {
     member_activity: [{ user_id: "admin", name: "Ada", assigned_cards: 1, comments: 3 }],
   };
 
+  it("says '1 comment' for a single comment", async () => {
+    mockApi.get.mockResolvedValue({
+      ...analytics,
+      member_activity: [{ user_id: "admin", name: "Ada", assigned_cards: 1, comments: 1 }],
+    });
+    render(<BoardView initialBoard={board()} />);
+    await click("Analytics");
+    expect(screen.getByRole("region", { name: "Analytics" })).toHaveTextContent(/Ada: 1 assigned, 1 comment$/);
+  });
+
   it("AC-FR-BRD-006.3: a member has no panel and R23 is never requested", () => {
     render(<BoardView initialBoard={board("member")} />);
     expect(screen.queryByRole("button", { name: "Analytics" })).not.toBeInTheDocument();

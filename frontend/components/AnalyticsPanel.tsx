@@ -52,7 +52,7 @@ function AnalyticsContent({ load }: { load: BoardActions["loadAnalytics"] }) {
         <ul className="text-sm text-slate-900">
           {data.member_activity.map((row) => (
             <li key={row.user_id}>
-              {row.name}: {row.assigned_cards} assigned, {row.comments} comments
+              {row.name}: {row.assigned_cards} assigned, {row.comments} {row.comments === 1 ? "comment" : "comments"}
             </li>
           ))}
         </ul>
