@@ -1,7 +1,7 @@
 # AI Violation Report
 
-**Status: PENDING. Twelve violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, V-006 and V-007 from the Wave 1 frontend review, V-008 from the review before T-API-10, V-009 from the T-API-16 inspection, V-010 and V-011 from the T-WEB-14 accessibility pass, and V-012 from the T-INT-01 integration check. Later code-review phases and T-DOC-02 are outstanding.**
-Application code now exists and is reviewed as tasks are completed. Each entry below was reproduced against the repository before it was corrected, and the before and after diagnostic output is preserved under `docs/evidence/violations/`. Later reviews (remaining backend and frontend tasks, T-API-16, T-WEB-15) will add entries, and T-DOC-02 will finalize this report.
+**Status: REVIEWED. Twelve genuine violations are recorded, each fixed and with before and after evidence.** They come from the T-API-01 review (V-001 to V-003), the T-API-04 review (V-004, V-005), the Wave 1 frontend review (V-006, V-007), the review before T-API-10 (V-008), the T-API-16 inspection (V-009), the T-WEB-14 accessibility pass (V-010, V-011) and the T-INT-01 integration check (V-012).
+The application code was AI-generated and reviewed as the tasks were completed, including the backend audit (T-API-16) and the frontend audit (T-WEB-15). Each entry was reproduced before it was corrected, and the diagnostic output is preserved under `docs/evidence/violations/`. A violation found later, during deployment or deployed verification, will be added here.
 
 ## Purpose
 
