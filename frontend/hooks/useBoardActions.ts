@@ -5,7 +5,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { useApiClient } from "./useApiClient";
 import { useErrorHandler } from "./useErrorHandler";
 import { isApiError } from "../lib/errors";
-import type { BoardDetail, Card, Column, Comment, DeleteResult, Priority } from "../types/api";
+import type { BoardDetail, BoardMember, Card, Column, Comment, DeleteResult, Priority } from "../types/api";
 
 /**
  * Board mutations that wait for the server (design §8.6, FE-007, FE-039).
@@ -40,6 +40,11 @@ export interface BoardActions {
   deleteCard: (cardId: string) => Promise<boolean>;
   /** Replace the board with the server's current state (R05). */
   reloadBoard: () => Promise<ReloadResult>;
+  /**
+   * Clear every active assignment of a member, one R13 per card in sequence. Stops at the
+   * first failure. The caller reloads the board either way.
+   */
+  removeMember: (member: BoardMember, cardIds: string[]) => Promise<boolean>;
   listComments: (cardId: string, signal: AbortSignal) => Promise<Comment[] | null>;
   createComment: (cardId: string, content: string) => Promise<Comment | null>;
   updateComment: (commentId: string, content: string) => Promise<Comment | null>;
@@ -140,6 +145,16 @@ export function useBoardActions(
     }
   }, [api, boardId, handleError, setBoard]);
 
+  const removeMember = useCallback(
+    async (member: BoardMember, cardIds: string[]): Promise<boolean> => {
+      for (const cardId of cardIds) {
+        if ((await updateCard(cardId, { assignee_id: null })) === null) return false;
+      }
+      return true;
+    },
+    [updateCard],
+  );
+
   const listComments = useCallback(
     async (cardId: string, signal: AbortSignal): Promise<Comment[] | null> => {
       try {
@@ -183,10 +198,21 @@ export function useBoardActions(
       updateCard,
       deleteCard,
       reloadBoard,
+      removeMember,
       listComments,
       createComment,
       updateComment,
     }),
-    [createColumn, createCard, updateCard, deleteCard, reloadBoard, listComments, createComment, updateComment],
+    [
+      createColumn,
+      createCard,
+      updateCard,
+      deleteCard,
+      reloadBoard,
+      removeMember,
+      listComments,
+      createComment,
+      updateComment,
+    ],
   );
 }

@@ -11,6 +11,7 @@ import { showError } from "@/lib/toast";
 import type { BoardDetail, Card, Comment } from "@/types/api";
 
 const mockApi = { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() };
+jest.mock("next/navigation", () => ({ useRouter: () => ({ replace: jest.fn(), refresh: jest.fn(), push: jest.fn() }) }));
 jest.mock("@/hooks/useApiClient", () => ({ useApiClient: () => mockApi }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ user: { id: "me" }, logout: jest.fn() }) }));
 jest.mock("@/lib/toast", () => ({ showError: jest.fn() }));
@@ -185,6 +186,7 @@ describe("CardDetailModal", () => {
   it("deletes only after ConfirmDialog, then closes and removes the card", async () => {
     mockApi.delete.mockResolvedValue({ id: CARD, deleted: true });
     const { user, dialog } = await open();
+    mockApi.get.mockResolvedValue({ ...board, columns: board.columns.map((column) => ({ ...column, cards: [] })) });
 
     await user.click(within(dialog).getByRole("button", { name: "Delete card" }));
     const confirm = screen.getByRole("dialog", { name: "Delete this card?" });

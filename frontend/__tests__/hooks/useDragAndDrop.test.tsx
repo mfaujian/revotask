@@ -12,6 +12,7 @@ import { showError } from "@/lib/toast";
 import type { BoardDetail, Card, ColumnWithCards } from "@/types/api";
 
 const mockApi = { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() };
+jest.mock("next/navigation", () => ({ useRouter: () => ({ replace: jest.fn(), refresh: jest.fn(), push: jest.fn() }) }));
 jest.mock("@/hooks/useApiClient", () => ({ useApiClient: () => mockApi }));
 jest.mock("@/context/AuthContext", () => ({ useAuth: () => ({ logout: jest.fn() }) }));
 jest.mock("@/lib/toast", () => ({ showError: jest.fn() }));

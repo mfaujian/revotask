@@ -1,18 +1,22 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import AddCardForm from "./AddCardForm";
 import AddColumnForm from "./AddColumnForm";
 import BoardColumn from "./BoardColumn";
 import CardDetailModal from "./CardDetailModal";
 import BoardHeader from "./BoardHeader";
 import BoardSearch from "./BoardSearch";
 import EmptyState from "./EmptyState";
+import MembersPanel from "./MembersPanel";
 import BaseButton from "./shared/BaseButton";
 import { useBoardActions } from "../hooks/useBoardActions";
 import { useCardSearch } from "../hooks/useCardSearch";
 import { useDragAndDrop } from "../hooks/useDragAndDrop";
+import { showSuccess } from "../lib/toast";
 import type { CreateCardInput } from "../hooks/useBoardActions";
-import type { BoardDetail, Card } from "../types/api";
+import type { BoardDetail, BoardMember, Card } from "../types/api";
 
 /**
  * Client board state holder. Receives the board from the Server Component page as props
@@ -25,9 +29,12 @@ export interface BoardViewProps {
 }
 
 export default function BoardView({ initialBoard }: BoardViewProps) {
+  const router = useRouter();
   const [board, setBoard] = useState<BoardDetail>(initialBoard);
   const [addingColumn, setAddingColumn] = useState(false);
   const [openCardId, setOpenCardId] = useState<string | null>(null);
+  // The column whose add-card form was opened from "Add member".
+  const [addCardColumnId, setAddCardColumnId] = useState<string | null>(null);
   const actions = useBoardActions(board.id, setBoard);
   const { createColumn, createCard } = actions;
   const search = useCardSearch(board.id);
@@ -38,6 +45,31 @@ export default function BoardView({ initialBoard }: BoardViewProps) {
     () => [...board.columns].sort((a, b) => a.order - b.order),
     [board.columns],
   );
+
+  /** Members and their card counts come from R05. A viewer who lost access leaves the board. */
+  async function refreshMembership(): Promise<void> {
+    if ((await actions.reloadBoard()) === "no-access") {
+      showSuccess("You no longer have access to that board.");
+      router.replace("/");
+      router.refresh();
+    }
+  }
+
+  async function handleAddMember(cardId: string, email: string): Promise<boolean> {
+    const saved = await actions.updateCard(cardId, { assignee_email: email });
+    if (saved) await refreshMembership();
+    return saved !== null;
+  }
+
+  async function handleRemoveMember(member: BoardMember): Promise<void> {
+    const cardIds = board.columns
+      .flatMap((column) => column.cards)
+      .filter((card) => card.assignee_id === member.id)
+      .map((card) => card.id);
+    await actions.removeMember(member, cardIds);
+    // Also after a failure: the reload shows which assignments were already cleared.
+    await refreshMembership();
+  }
 
   async function handleCreateColumn(name: string): Promise<boolean> {
     return (await createColumn(name)) !== null;
@@ -59,6 +91,12 @@ export default function BoardView({ initialBoard }: BoardViewProps) {
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-4 p-4">
       <BoardHeader board={board} />
+      <MembersPanel
+        board={board}
+        onAddMember={handleAddMember}
+        onRemoveMember={handleRemoveMember}
+        onAddCard={columns[0] ? () => setAddCardColumnId(columns[0].id) : undefined}
+      />
       <BoardSearch query={search.query} onChange={search.setQuery} />
       <div aria-live="polite" className="flex flex-col gap-1">
         {search.isActive ? (
@@ -97,7 +135,16 @@ export default function BoardView({ initialBoard }: BoardViewProps) {
           moving={dragAndDrop.inFlightCardIds.has(openCard.id)}
           onMove={(columnId) => void dragAndDrop.moveCard(openCard.id, columnId)}
           onDeleted={() => setOpenCardId(null)}
+          onMembershipChange={refreshMembership}
           onClose={() => setOpenCardId(null)}
+        />
+      ) : null}
+
+      {addCardColumnId ? (
+        <AddCardForm
+          columnName={columns.find((column) => column.id === addCardColumnId)?.name ?? ""}
+          onClose={() => setAddCardColumnId(null)}
+          onSubmit={(input) => handleCreateCard(addCardColumnId, input)}
         />
       ) : null}
 
