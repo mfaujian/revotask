@@ -104,6 +104,14 @@ def _build_message(
     return message
 
 
+def event_recipients(
+    assignee_id: uuid.UUID | None, administrator_id: uuid.UUID, actor_id: uuid.UUID
+) -> list[uuid.UUID]:
+    """The OA-5 recipient set of a card event: the card's assignee and the board
+    administrator, minus the acting user, each once, in a stable order."""
+    return sorted({assignee_id, administrator_id} - {actor_id, None})
+
+
 def create_notification(
     *,
     recipient_id: uuid.UUID,

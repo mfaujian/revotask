@@ -30,7 +30,7 @@ def active_cards_select() -> Select:
     return select(Card).where(active_card_clause())
 
 
-def _get_active_card(card_id: uuid.UUID, *, lock: bool = False) -> Card:
+def get_active_card(card_id: uuid.UUID, *, lock: bool = False) -> Card:
     """Read (and optionally lock) an active card. Soft-deleted means 404."""
     statement = (
         active_cards_select()
@@ -89,11 +89,13 @@ def _notify(
     from app.blueprints.notifications import service as notifications_service
     from app.blueprints.users import service as users_service
 
-    recipients = {card.assignee_id, board.owner_id} - {actor_id, None}
+    recipients = notifications_service.event_recipients(
+        card.assignee_id, board.owner_id, actor_id
+    )
     if not recipients:
         return
     actor = users_service.get_user_by_id(actor_id)
-    for recipient_id in sorted(recipients):
+    for recipient_id in recipients:
         notifications_service.create_notification(
             recipient_id=recipient_id,
             card_id=card.id,
@@ -235,7 +237,7 @@ def update_card(user_id: uuid.UUID, card_id: uuid.UUID, data: dict) -> Card:
 
     assignment_requested = any(field in data for field in _ASSIGNEE_FIELDS)
     try:
-        card = _get_active_card(card_id)
+        card = get_active_card(card_id)
         column_id = card.column_id
         board_id = columns_service.get_column(column_id).board_id
         board = boards_service.assert_board_access(user_id, board_id)
@@ -249,7 +251,7 @@ def update_card(user_id: uuid.UUID, card_id: uuid.UUID, data: dict) -> Card:
             board = boards_service.assert_board_access(user_id, board_id)
             if not columns_service.lock_columns(board_id, [column_id]):
                 raise NotFoundError("Column not found")
-        card = _get_active_card(card_id, lock=True)
+        card = get_active_card(card_id, lock=True)
         if card.column_id != column_id:
             raise ConflictError("Resource changed, please retry")
 
@@ -330,7 +332,7 @@ def move_card(
     from app.blueprints.columns import service as columns_service
 
     try:
-        card = _get_active_card(card_id)
+        card = get_active_card(card_id)
         source_column_id = card.column_id
         board_id = columns_service.get_column(source_column_id).board_id
         boards_service.assert_board_access(user_id, board_id)
@@ -393,10 +395,10 @@ def delete_card(user_id: uuid.UUID, card_id: uuid.UUID) -> dict:
     from app.blueprints.columns import service as columns_service
 
     try:
-        card = _get_active_card(card_id)
+        card = get_active_card(card_id)
         board_id = columns_service.get_column(card.column_id).board_id
         board = boards_service.assert_board_access(user_id, board_id)
-        card = _get_active_card(card_id, lock=True)
+        card = get_active_card(card_id, lock=True)
         if not boards_service.is_administrator(board, user_id) and card.assignee_id not in (
             None,
             user_id,

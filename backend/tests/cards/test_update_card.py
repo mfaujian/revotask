@@ -191,7 +191,7 @@ def test_concurrent_reassignment_after_the_first_read_is_a_409(client, scene, st
     otherwise, nothing is written."""
     from app.blueprints.cards import service
 
-    real = service._get_active_card
+    real = service.get_active_card
 
     def reassign_before_lock(card_id, *, lock=False):
         card = real(card_id, lock=lock)
@@ -199,7 +199,7 @@ def test_concurrent_reassignment_after_the_first_read_is_a_409(client, scene, st
             card.assignee_id = scene.ben.id  # what the other request would have left
         return card
 
-    monkeypatch.setattr(service, "_get_active_card", reassign_before_lock)
+    monkeypatch.setattr(service, "get_active_card", reassign_before_lock)
 
     response = client.patch(
         _url(scene.cats.id), json={"title": "X", "assignee_id": str(scene.cat.id)}, headers=scene.as_admin
