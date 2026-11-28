@@ -1,4 +1,5 @@
-"""Request and response schemas for cards R12, R13 and R14 (design 7.2 to 7.4)."""
+"""Request and response schemas for cards R12 to R15 (design 7.2 to 7.4)."""
+import math
 import uuid
 from datetime import timezone
 
@@ -92,6 +93,32 @@ class CardUpdateSchema(_CardWriteSchema):
     def require_one_field(self, data, original_data, **kwargs):
         if not original_data:
             raise ValidationError("At least one field is required")
+
+
+class _PositiveFiniteNumber(fields.Field):
+    """A JSON number only: no string or boolean, and finite and above zero (DB-015)."""
+
+    def _deserialize(self, value, attr, data, **kwargs):
+        error = ValidationError("Must be a finite number greater than 0.")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise error
+        try:
+            number = float(value)
+        except OverflowError:
+            raise error from None
+        if not math.isfinite(number) or number <= 0:
+            raise error
+        return number
+
+
+class CardPositionSchema(Schema):
+    """R15: the target column and the proposed order that selects the slot (OQ-6)."""
+
+    class Meta:
+        unknown = RAISE
+
+    column_id = fields.UUID(required=True)
+    order = _PositiveFiniteNumber(required=True)
 
 
 class CardDeleteSchema(Schema):

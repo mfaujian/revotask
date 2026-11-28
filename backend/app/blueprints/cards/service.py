@@ -1,7 +1,7 @@
-"""Card business logic: the active-card helpers (5.8) and R12 to R14 (design 4.3 to 4.6)."""
+"""Card business logic: the active-card helpers (5.8) and R12 to R15 (design 4.3 to 4.6)."""
 import uuid
 
-from sqlalchemy import ColumnElement, Select, func, select
+from sqlalchemy import ColumnElement, Select, func, or_, select
 
 from app.clock import utc_now
 from app.errors import ConflictError, ForbiddenError, NotFoundError, ValidationFailure
@@ -10,6 +10,8 @@ from app.models import Board, Card, NotificationType, User
 
 # Card order sequence only. Never shared with the column sequence (OA-4, DB-013).
 CARD_ORDER_SPACING = 1024.0
+# A neighbour gap, or a value, below this forces a re-index (DB-016).
+CARD_ORDER_MIN_GAP = 1e-6
 
 _EDITABLE_FIELDS = ("title", "description", "priority", "due_date")
 _ASSIGNEE_FIELDS = ("assignee_id", "assignee_email")
@@ -72,13 +74,21 @@ def _authorize_assignment(
         raise ForbiddenError(_ASSIGN_FORBIDDEN)
 
 
-def _notify_assignment(board: Board, card: Card, actor_id: uuid.UUID, assignee: User) -> None:
-    """OA-5: the new assignee and the board administrator, minus the actor, once each.
-    Adds to the caller's transaction."""
+def _notify(
+    type_: NotificationType,
+    board: Board,
+    card: Card,
+    actor_id: uuid.UUID,
+    *,
+    assignee_name: str | None = None,
+) -> None:
+    """OA-5: the card's assignee and the board administrator, minus the actor, once
+    each. ``assignee_name`` is used by ``card_assigned`` only. Adds to the caller's
+    transaction."""
     from app.blueprints.notifications import service as notifications_service
     from app.blueprints.users import service as users_service
 
-    recipients = {assignee.id, board.owner_id} - {actor_id}
+    recipients = {card.assignee_id, board.owner_id} - {actor_id, None}
     if not recipients:
         return
     actor = users_service.get_user_by_id(actor_id)
@@ -86,11 +96,11 @@ def _notify_assignment(board: Board, card: Card, actor_id: uuid.UUID, assignee: 
         notifications_service.create_notification(
             recipient_id=recipient_id,
             card_id=card.id,
-            type=NotificationType.CARD_ASSIGNED,
+            type=type_,
             actor_name=actor.name,
             card_title=card.title,
-            recipient_is_assignee=recipient_id == assignee.id,
-            assignee_name=assignee.name,
+            recipient_is_assignee=recipient_id == card.assignee_id,
+            assignee_name=assignee_name,
         )
 
 
@@ -135,7 +145,10 @@ def create_card(user_id: uuid.UUID, column_id: uuid.UUID, data: dict) -> Card:
         db.session.add(card)
         db.session.flush()  # the notification needs the card id
         if assignee is not None:
-            _notify_assignment(board, card, user_id, assignee)
+            _notify(
+                NotificationType.CARD_ASSIGNED, board, card, user_id,
+                assignee_name=assignee.name,
+            )
         db.session.commit()
     except Exception:
         db.session.rollback()
@@ -189,7 +202,112 @@ def update_card(user_id: uuid.UUID, card_id: uuid.UUID, data: dict) -> Card:
         if changes_assignee:
             card.assignee_id = new_assignee_id
             if assignee is not None:
-                _notify_assignment(board, card, user_id, assignee)
+                _notify(
+                    NotificationType.CARD_ASSIGNED, board, card, user_id,
+                    assignee_name=assignee.name,
+                )
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+    return card
+
+
+# --------------------------------------------------------------------------
+# R15 move
+# --------------------------------------------------------------------------
+
+def _place(card: Card, siblings: list[Card], proposed: float) -> None:
+    """Give ``card`` its stored order among ``siblings`` (§4.5 steps 5 to 7).
+
+    ``siblings`` are the target column's other active cards in order. The proposed
+    value only selects the slot. On a collision every card of the column, the moved
+    one included, is re-indexed to evenly spaced values.
+    """
+    slot = sum(1 for sibling in siblings if sibling.order < proposed)
+    lower = siblings[slot - 1].order if slot > 0 else None
+    upper = siblings[slot].order if slot < len(siblings) else None
+
+    if lower is None and upper is None:
+        value = CARD_ORDER_SPACING
+    elif lower is None:
+        value = upper / 2
+    elif upper is None:
+        value = lower + CARD_ORDER_SPACING
+    else:
+        value = (lower + upper) / 2
+
+    collision = (
+        (lower is not None and value <= lower)
+        or (upper is not None and value >= upper)
+        or (lower is not None and upper is not None and upper - lower < CARD_ORDER_MIN_GAP)
+        or value < CARD_ORDER_MIN_GAP
+        or any(sibling.order == proposed for sibling in siblings)
+    )
+    if not collision:
+        card.order = value
+        return
+    for position, item in enumerate([*siblings[:slot], card, *siblings[slot:]], start=1):
+        item.order = CARD_ORDER_SPACING * position
+
+
+def move_card(
+    user_id: uuid.UUID, card_id: uuid.UUID, target_column_id: uuid.UUID, proposed: float
+) -> Card:
+    """Move a card within or between columns of its board (R15). One transaction.
+
+    Locks Board, then the source and target Columns by UUID, then the moved card
+    with the target column's active cards as one id-sorted set, and revalidates.
+    There is no WIP check of any kind (BE-015).
+    """
+    from app.blueprints.boards import service as boards_service
+    from app.blueprints.columns import service as columns_service
+
+    try:
+        card = _get_active_card(card_id)
+        source_column_id = card.column_id
+        board_id = columns_service.get_column(source_column_id).board_id
+        boards_service.assert_board_access(user_id, board_id)
+        if columns_service.get_column(target_column_id).board_id != board_id:
+            raise ValidationFailure("The target column belongs to another board")
+
+        boards_service.lock_board(board_id)
+        board = boards_service.assert_board_access(user_id, board_id)
+        wanted = {source_column_id, target_column_id}
+        columns = {
+            column.id: column
+            for column in columns_service.lock_columns(board_id, list(wanted))
+        }
+        if set(columns) != wanted:
+            raise NotFoundError("Column not found")
+
+        locked = db.session.scalars(
+            active_cards_select()
+            .where(or_(Card.id == card_id, Card.column_id == target_column_id))
+            .order_by(Card.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        ).all()
+        card = next((item for item in locked if item.id == card_id), None)
+        if card is None:
+            raise NotFoundError("Card not found")
+        if card.column_id != source_column_id:
+            raise ConflictError("Resource changed, please retry")
+
+        siblings = sorted(
+            (item for item in locked if item.id != card_id),
+            key=lambda item: (item.order, item.id),
+        )
+        was_done = columns_service.is_done_name(columns[source_column_id].name)
+        now_done = columns_service.is_done_name(columns[target_column_id].name)
+
+        _place(card, siblings, proposed)
+        card.column_id = target_column_id
+        if not now_done:
+            card.completed_at = None
+        elif not was_done:
+            card.completed_at = utc_now()
+            _notify(NotificationType.CARD_COMPLETED, board, card, user_id)
         db.session.commit()
     except Exception:
         db.session.rollback()

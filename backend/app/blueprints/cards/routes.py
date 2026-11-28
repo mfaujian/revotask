@@ -1,4 +1,4 @@
-"""R12 to R14: card create, update and soft delete. Routes only parse, call and serialize."""
+"""R12 to R15: card create, update, soft delete and move. Routes only parse, call and serialize."""
 import uuid
 
 from flask import request
@@ -11,6 +11,7 @@ from .schema import (
     CardCreateSchema,
     CardDeleteResultSchema,
     CardDeleteSchema,
+    CardPositionSchema,
     CardSchema,
     CardUpdateSchema,
     parse_card_id,
@@ -36,6 +37,17 @@ def update_card(card_id: str):
     parsed_id = parse_card_id(card_id)
     data = CardUpdateSchema().load(json_body())
     card = service.update_card(uuid.UUID(get_jwt_identity()), parsed_id, data)
+    return ok(_card_schema.dump(card))
+
+
+@bp.patch("/cards/<card_id>/position")
+@jwt_required()
+def move_card(card_id: str):
+    parsed_id = parse_card_id(card_id)
+    data = CardPositionSchema().load(json_body())
+    card = service.move_card(
+        uuid.UUID(get_jwt_identity()), parsed_id, data["column_id"], data["order"]
+    )
     return ok(_card_schema.dump(card))
 
 
