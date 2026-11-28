@@ -1,0 +1,18 @@
+# T-DEP-02: Vercel deployment of the frontend. Captured 2026-11-29T03:45:30+0700.
+# Vercel project revotask (Hobby), deployed with `vercel deploy --prod` from a clean `git archive` export of frontend/ at commit cc6b0fe.
+# Production URL: https://revotask-three.vercel.app
+
+## Production environment variable names
+NEXT_PUBLIC_API_BASE_URL (public value: the Railway API URL including /api)
+API_BASE_URL (same value, server only)
+
+## Deployment result
+  Production      https://revotask-888hd9u5q-mfaujian.vercel.app
+▲ Aliased         https://revotask-three.vercel.app
+    "readyState": "READY",
+    "target": "production",
+
+## HTTPS checks
+GET https://revotask-three.vercel.app/login -> HTTP 200, HTTP/2
+GET https://revotask-three.vercel.app/ without a cookie -> 307, location https://revotask-three.vercel.app/login
+The login form is in the HTML, and one served JavaScript chunk contains the API URL, so NEXT_PUBLIC_API_BASE_URL was used by the build.

@@ -4,6 +4,9 @@
 | --- | --- | --- |
 | API | Railway, service `revotask-api` | https://revotask-api-production.up.railway.app/api |
 | Database | Railway, service `Postgres` (PostgreSQL 18) | private network only for the API |
+| Frontend | Vercel, project `revotask` | https://revotask-three.vercel.app |
+
+Production `CORS_ORIGINS` is exactly `https://revotask-three.vercel.app`.
 
 ## API on Railway
 
@@ -39,4 +42,18 @@ git archive HEAD backend | tar -x -C <empty-directory>
 cd <empty-directory>/backend
 railway link --project RevoTask --environment production
 railway up --service revotask-api
+```
+
+## Frontend on Vercel
+
+Production variables, both set to the API URL including `/api`: `NEXT_PUBLIC_API_BASE_URL`
+(public, built into the browser bundle) and `API_BASE_URL` (server only). Deploy the same way,
+from a clean export, so that no local file is uploaded:
+
+```bash
+git archive HEAD frontend | tar -x -C <empty-directory>
+cd <empty-directory>/frontend
+npx vercel link --project revotask
+rm -f .env.local          # written by `vercel link`; not needed for a deploy
+npx vercel deploy --prod
 ```

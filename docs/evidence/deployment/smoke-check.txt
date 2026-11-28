@@ -1,0 +1,20 @@
+# T-DEP-03: smoke check of the deployed frontend and API. Captured 2026-11-29T03:46:56+0700.
+# CORS_ORIGINS on Railway holds only https://revotask-three.vercel.app. Playwright bundled Chromium. Synthetic data only.
+
+app: https://revotask-three.vercel.app | api: https://revotask-api-production.up.railway.app/api
+synthetic test account: smoke-1795898794006-6476c1@example.test | board: [TEST] Deployment smoke 6476c1
+PASS R01 registers the synthetic user (201)
+PASS CORS preflight and GET from https://revotask-three.vercel.app: matching header
+PASS CORS preflight and GET from https://unlisted-origin.example.test: no Access-Control-Allow-Origin
+PASS CORS preflight and GET from http://localhost:3000: no Access-Control-Allow-Origin
+PASS login on the deployed app (R02, cross-origin) reaches the dashboard
+PASS the session cookie is HttpOnly, Secure and SameSite=Lax
+PASS create a test board from the browser (R03)
+PASS create an assigned test card from the browser (R12)
+PASS Server Component / (R04) reaches the API with the cookie token
+PASS Server Component /boards/[id] (R05) reaches the API with the cookie token
+PASS Server Component /my-tasks (R16) reaches the API with the cookie token
+PASS a reload re-seeds the session (R24): the header shows the user
+PASS logout returns to /login
+browser console errors: 0 []
+RESULT: all checks passed
