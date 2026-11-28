@@ -5,7 +5,7 @@
 | Document | `specs/tasks.md` |
 | Project | RevoTask |
 | Phase | Phase 4, implementation task planning |
-| Status | Proposed for human review. T-DOC-01 (Guideline Evaluation) and T-ENV-01 (backend toolchain, driver and local databases) are **COMPLETE**. T-DOC-01 evidence is in `docs/evidence/guideline-evaluation/` (see `results.md`). The remaining 45 tasks are **Planned** and have not started. No application implementation, migration, implementation test result or deployment evidence exists, and none is claimed here. The completed guideline-evaluation evidence is separate from implementation and deployment evidence, which remains pending. Defining a task in this file is not evidence that it was done. |
+| Status | Proposed for human review. T-DOC-01 (Guideline Evaluation), T-ENV-01 (backend toolchain, driver and local databases) and T-ENV-02 (frontend scaffold and toolchain confirmations) are **COMPLETE**. T-DOC-01 evidence is in `docs/evidence/guideline-evaluation/` (see `results.md`). The remaining 44 tasks are **Planned** and have not started. No application implementation, migration, implementation test result or deployment evidence exists, and none is claimed here. The completed guideline-evaluation evidence is separate from implementation and deployment evidence, which remains pending. Defining a task in this file is not evidence that it was done. |
 | Authority order | 1. `specs/requirements.md`. 2. `guidelines/*.md`. 3. `.kiro/steering/*.md` (bodies identical to the guidelines). 4. `specs/design.md`. This plan implements those documents. It changes none of them. |
 | Baseline | The approved design is the architecture baseline, including OA-1 to OA-6. The plan keeps its inventories unchanged: eight business blueprints, six models, 26 routes (R01 to R26), six pages (P1 to P6), three shared components, three hooks, the `apiClient` wrapper. |
 | Sources read | `specs/requirements.md` (130 requirements, 493 acceptance criteria), `specs/design.md`, `guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`, `.kiro/steering/project.md`, `.kiro/steering/backend.md`, `.kiro/steering/frontend.md`, `.kiro/steering/database.md`, `specs/CHANGELOG.md` (searched for planning guidance, not edited), and the repository state described in Section 2. The original assignment text is not in the repository (open point U-7). |
@@ -38,7 +38,7 @@ This file turns the approved requirements and design into tasks that an engineer
 
 | Field | Meaning |
 | --- | --- |
-| Status | Evidence-based. A task is **Planned** until a real artifact proves a new state, and only then is it updated. In this version T-DOC-01 is **COMPLETE** (evidence: `docs/evidence/guideline-evaluation/results.md`), T-ENV-01 is **COMPLETE** (evidence: C-2 in the Confirmation log) and every other task is **Planned**. |
+| Status | Evidence-based. A task is **Planned** until a real artifact proves a new state, and only then is it updated. In this version T-DOC-01 is **COMPLETE** (evidence: `docs/evidence/guideline-evaluation/results.md`), T-ENV-01 is **COMPLETE** (evidence: C-2 in the Confirmation log), T-ENV-02 is **COMPLETE** (evidence: C-1, C-3 and C-4 in the Confirmation log) and every other task is **Planned**. |
 | Type | Investigation, implementation, tests, deployment, evidence, documentation or audit. |
 | Purpose, Scope, Out of scope | Why the task exists, what it includes, what it explicitly excludes. |
 | Routes and pages | The Flask routes (R-IDs) and Next.js pages (P-IDs) the task implements or exercises, or the statement **Not route-specific**. This satisfies AC-NFR-TD-017.1. In backend tasks the routes are implemented by the task. In frontend tasks they are consumed. |
@@ -379,10 +379,10 @@ The design lists five confirmations that cannot be settled in a document (§14.3
 
 | ID | Confirmation | Resolved by | Gates | Status | Observed result |
 | --- | --- | --- | --- | --- | --- |
-| C-1 | The installed Next.js major version, which decides `proxy.ts` (Next.js 16) or `middleware.ts` (earlier). The design pre-approves both names. | T-ENV-02 | T-WEB-03 | PENDING | not yet observed |
+| C-1 | The installed Next.js major version, which decides `proxy.ts` (Next.js 16) or `middleware.ts` (earlier). The design pre-approves both names. | T-ENV-02 | T-WEB-03 | RESOLVED | Observed in T-ENV-02 with Node.js v24.16.0 and npm 11.13.0: Next.js 16.4.6 (React 19.3.0, React DOM 19.3.0), so the guard file is `proxy.ts`. |
 | C-2 | A PostgreSQL driver with a Python 3.14 build (psycopg 3 is the design's recommendation). | T-ENV-01 | T-API-01, T-API-02, T-API-03, T-ENV-03 | RESOLVED | Observed in T-ENV-01 on macOS arm64 with Python 3.14.5 in `backend/.venv`: psycopg 3.3.9 with psycopg-binary 3.3.9, installed from a binary wheel (`--only-binary=:all:`). Connections through the `postgresql+psycopg` driver to `revotask_dev` and `revotask_test` on local PostgreSQL 18.4 both succeeded, using URLs held only in the git-ignored `backend/.env`. |
-| C-3 | The Jest and React Testing Library setup (`next/jest`, jsdom, `@testing-library/react`, `user-event`, `jest-dom`). Vitest is named in §12.6 as an alternative. | T-ENV-02 | Every frontend task that writes tests, T-WEB-01 onward | PENDING | not yet observed |
-| C-4 | The `server-only` package. | T-ENV-02 | T-WEB-03 | PENDING | not yet observed |
+| C-3 | The Jest and React Testing Library setup (`next/jest`, jsdom, `@testing-library/react`, `user-event`, `jest-dom`). Vitest is named in §12.6 as an alternative. | T-ENV-02 | Every frontend task that writes tests, T-WEB-01 onward | RESOLVED | Observed in T-ENV-02: Jest 30.5.2 through `next/jest` with jest-environment-jsdom 30.5.2, @testing-library/react 16.3.3 (peer @testing-library/dom 10.4.2), @testing-library/user-event 14.6.13 and @testing-library/jest-dom 8.0.0. A throwaway smoke test (render, `getByRole`, `toBeInTheDocument`, `userEvent.click`) passed through `npm test` (1 test passed) and was then removed. `npm test` uses `jest --passWithNoTests`. Vitest was not needed. |
+| C-4 | The `server-only` package. | T-ENV-02 | T-WEB-03 | RESOLVED | Observed in T-ENV-02 with server-only 0.0.1 on Next.js 16.4.6. A probe module importing `server-only`, used by a Server Component page, built successfully. A probe `"use client"` component importing `server-only` failed the build with `'server-only' cannot be imported from a Client Component module`. Both probes were removed and a clean `npm run build` then passed. |
 | C-5 | Railway's builder support for Python 3.14 and its version-pinning mechanism. | T-ENV-03 | T-DEP-01 | PENDING | not yet observed |
 | C-6 | Whether Playwright `dragTo` drives native HTML5 drag-and-drop in Chromium, or the event-dispatch fallback of §11.4 is needed. | T-VER-01 (re-confirmed in T-VER-04) | T-VER-03 | PENDING | not yet observed |
 | C-7 | Evidence, measurements and results are PENDING until produced. The guideline evaluation is complete. The remaining items (pytest, React Testing Library, Playwright, Postman, screenshots, contrast, Violation Report) are pending. | The evidence-producing tasks (Section 11) | none | PARTIAL | COMPLETE: T-DOC-01 guideline evaluation (six runs, see `docs/evidence/guideline-evaluation/results.md`). PENDING and not yet produced: pytest, React Testing Library, Playwright, Postman, screenshot, contrast and Violation Report evidence. |
@@ -418,7 +418,7 @@ These were found while planning. None changes an approved decision. They use the
 
 ## 8. Task catalogue
 
-All tasks except T-DOC-01 and T-ENV-01 are **Planned**; T-DOC-01 and T-ENV-01 are **COMPLETE**. Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
+All tasks except T-DOC-01, T-ENV-01 and T-ENV-02 are **Planned**; T-DOC-01, T-ENV-01 and T-ENV-02 are **COMPLETE**. Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
 
 ### 8.1 Workstream ENV: environment and confirmations
 
@@ -438,7 +438,7 @@ All tasks except T-DOC-01 and T-ENV-01 are **Planned**; T-DOC-01 and T-ENV-01 ar
 - **Done when:** The Confirmation log records the driver package, its version and whether it installs from a wheel or a source build on Python 3.14. `python --version` in the environment reports 3.14. Both databases accept a connection from a URL held only in an untracked `.env`. If no driver installs on Python 3.14, stop and ask the human, because Python 3.14 is an approved stack constraint.
 
 ### T-ENV-02: Frontend scaffold and toolchain confirmations
-- **Status:** Planned
+- **Status:** COMPLETE
 - **Type:** Investigation and scaffold
 - **Purpose:** Settle confirmations C-1 (Next.js major version and guard filename), C-3 (Jest and React Testing Library setup) and C-4 (`server-only`) before dependent frontend work starts, and create the frontend project in the shape the design fixes.
 - **Scope:** Create the Next.js App Router project directly in `frontend/` with `app/` at `frontend/app/` (not under `src/`), TypeScript `strict`, Tailwind CSS, no `pages/` directory. Record the installed Next.js major version and therefore the guard filename (`proxy.ts` from Next.js 16, `middleware.ts` before). Install `react-hot-toast`, `server-only` and `@playwright/test`. Configure Jest through `next/jest` with `jest-environment-jsdom`, `@testing-library/react`, `@testing-library/user-event` and `@testing-library/jest-dom`, and prove it with one throwaway smoke test. Confirm that importing `server-only` from a server module builds and that importing it from a Client Component fails. Add the `npm` scripts `dev`, `build`, `start` and `test`. Create `frontend/.env.example` with placeholder `NEXT_PUBLIC_API_BASE_URL` and `API_BASE_URL`. Install no drag-and-drop library, HTTP client, state library or JWT decoding library (§12.6).
