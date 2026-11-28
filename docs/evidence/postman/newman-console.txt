@@ -1,0 +1,313 @@
+# T-VER-02: Newman console output of the real run against the deployed API. 2026-11-29T03:49:52+0700
+# newman run revotask.postman_collection.json -e revotask.postman_environment.json --env-var baseUrl=https://revotask-api-production.up.railway.app/api
+npm warn deprecated har-validator@5.1.5: this library is no longer supported
+npm warn deprecated uuid@8.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@3.4.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated @faker-js/faker@5.5.3: Please update to a newer version.
+(node:41477) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+RevoTask API verification
+
+❏ health (application)
+↳ R26 health check
+  GET https://revotask-api-production.up.railway.app/api/health [200 OK, 276B, 380ms]
+  ✓  status is 200
+  ✓  envelope has only data
+  ✓  service reports ok
+
+❏ auth
+↳ R01 register owner
+  POST https://revotask-api-production.up.railway.app/api/auth/register [201 Created, 457B, 286ms]
+  ✓  status is 201
+  ✓  envelope has only data
+  ✓  no password or hash returned
+
+↳ R01 register member
+  POST https://revotask-api-production.up.railway.app/api/auth/register [201 Created, 459B, 290ms]
+  ✓  status is 201
+  ✓  envelope has only data
+
+↳ R01 duplicate email is 409
+  POST https://revotask-api-production.up.railway.app/api/auth/register [409 Conflict, 294B, 214ms]
+  ✓  status is 409
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R02 login owner
+  POST https://revotask-api-production.up.railway.app/api/auth/login [200 OK, 905B, 278ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R02 login member
+  POST https://revotask-api-production.up.railway.app/api/auth/login [200 OK, 907B, 279ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R02 wrong password is 401
+  POST https://revotask-api-production.up.railway.app/api/auth/login [401 Unauthorized, 299B, 287ms]
+  ✓  status is 401
+  ✓  envelope has only error
+  ✓  error is a string
+
+❏ users
+↳ R24 my profile
+  GET https://revotask-api-production.up.railway.app/api/users/me [200 OK, 452B, 467ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R25 update my name
+  PATCH https://revotask-api-production.up.railway.app/api/users/me [200 OK, 452B, 235ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+❏ boards
+↳ R03 create board
+  POST https://revotask-api-production.up.railway.app/api/boards [201 Created, 1.51kB, 293ms]
+  ✓  status is 201
+  ✓  envelope has only data
+  ✓  three default columns
+
+↳ R04 list my boards
+  GET https://revotask-api-production.up.railway.app/api/boards [200 OK, 589B, 214ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R05 board detail
+  GET https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b [200 OK, 1.5kB, 285ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R05 non-participant is 403
+  GET https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b [403 Forbidden, 307B, 230ms]
+  ✓  status is 403
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R06 rename board
+  PATCH https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b [200 OK, 595B, 368ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+❏ columns
+↳ R08 create column
+  POST https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/columns [201 Created, 489B, 266ms]
+  ✓  status is 201
+  ✓  envelope has only data
+
+↳ R09 rename column
+  PATCH https://revotask-api-production.up.railway.app/api/columns/761082d7-53ec-4d61-af08-06c5fa77c225 [200 OK, 487B, 273ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R11 reorder columns
+  PATCH https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/columns/reorder [200 OK, 1.22kB, 257ms]
+  ✓  status is 200
+  ✓  envelope has only data
+  ✓  positive increasing order
+
+↳ R11 duplicate id is 400
+  PATCH https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/columns/reorder [400 Bad Request, 323B, 202ms]
+  ✓  status is 400
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R11 incomplete list is 409
+  PATCH https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/columns/reorder [409 Conflict, 315B, 229ms]
+  ✓  status is 409
+  ✓  envelope has only error
+  ✓  error is a string
+
+❏ cards
+↳ R12 create card
+  POST https://revotask-api-production.up.railway.app/api/columns/0cf223ea-1b7b-4174-a9e1-bb918fdb13d7/cards [201 Created, 670B, 259ms]
+  ✓  status is 201
+  ✓  envelope has only data
+
+↳ R13 assign member by email
+  PATCH https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805 [200 OK, 699B, 366ms]
+  ✓  status is 200
+  ✓  envelope has only data
+  ✓  assignee is the member
+
+↳ R13 unknown assignee is 400
+  PATCH https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805 [400 Bad Request, 291B, 317ms]
+  ✓  status is 400
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R15 move into Done
+  PATCH https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/position [200 OK, 729B, 309ms]
+  ✓  status is 200
+  ✓  envelope has only data
+  ✓  completion time is set
+
+↳ R15 negative order is 400
+  PATCH https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/position [400 Bad Request, 319B, 225ms]
+  ✓  status is 400
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R15 non-UUID card id is 400
+  PATCH https://revotask-api-production.up.railway.app/api/cards/not-a-uuid/position [400 Bad Request, 288B, 236ms]
+  ✓  status is 400
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R16 my assigned cards
+  GET https://revotask-api-production.up.railway.app/api/cards?assignee=me [200 OK, 873B, 224ms]
+  ✓  status is 200
+  ✓  envelope has only data
+  ✓  contains the card with board names
+
+↳ R16 search board cards
+  GET https://revotask-api-production.up.railway.app/api/cards?board_id=b05d1495-fd18-4c9d-8165-d106ce47f75b&search=main [200 OK, 873B, 230ms]
+  ✓  status is 200
+  ✓  envelope has only data
+  ✓  finds the card
+
+↳ R07 board with an active card is 409
+  DELETE https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b [409 Conflict, 329B, 227ms]
+  ✓  status is 409
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R10 column with an active card is 409
+  DELETE https://revotask-api-production.up.railway.app/api/columns/40c1f11d-30c4-45d8-b764-21f11ba728e5 [409 Conflict, 330B, 260ms]
+  ✓  status is 409
+  ✓  envelope has only error
+  ✓  error is a string
+
+❏ comments
+↳ R17 create comment is 201
+  POST https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments [201 Created, 643B, 262ms]
+  ✓  status is 201
+  ✓  envelope has only data
+
+↳ R17 missing content is 400
+  POST https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments [400 Bad Request, 314B, 201ms]
+  ✓  status is 400
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R17 without a token is 401
+  POST https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments [401 Unauthorized, 298B, 548ms]
+  ✓  status is 401
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R18 list comments
+  GET https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments [200 OK, 640B, 248ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R19 non-author edit is 403
+  PATCH https://revotask-api-production.up.railway.app/api/comments/88fc8be4-3339-4df3-ba42-caf6f5a53388 [403 Forbidden, 308B, 238ms]
+  ✓  status is 403
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R20 non-author delete is 403
+  DELETE https://revotask-api-production.up.railway.app/api/comments/88fc8be4-3339-4df3-ba42-caf6f5a53388 [403 Forbidden, 310B, 240ms]
+  ✓  status is 403
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R19 author edits
+  PATCH https://revotask-api-production.up.railway.app/api/comments/88fc8be4-3339-4df3-ba42-caf6f5a53388 [200 OK, 647B, 239ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R17 create a disposable comment
+  POST https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments [201 Created, 638B, 761ms]
+  ✓  status is 201
+  ✓  envelope has only data
+
+↳ R20 author deletes the disposable comment
+  DELETE https://revotask-api-production.up.railway.app/api/comments/5ef14c10-128f-46d0-9123-e75e3b5c8291 [200 OK, 321B, 254ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+❏ notifications
+↳ R21 member notifications
+  GET https://revotask-api-production.up.railway.app/api/notifications?page=1&per_page=10 [200 OK, 1.63kB, 263ms]
+  ✓  status is 200
+  ✓  envelope has only data
+  ✓  has an unread count
+
+↳ R22 owner cannot read the member's notification (403)
+  PATCH https://revotask-api-production.up.railway.app/api/notifications/6b1a2040-7378-4aae-8c20-f8443858b2f0/read [403 Forbidden, 314B, 231ms]
+  ✓  status is 403
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R22 mark read
+  PATCH https://revotask-api-production.up.railway.app/api/notifications/6b1a2040-7378-4aae-8c20-f8443858b2f0/read [200 OK, 623B, 249ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+❏ analytics
+↳ R23 board analytics
+  GET https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/analytics [200 OK, 1.14kB, 232ms]
+  ✓  status is 200
+  ✓  envelope has only data
+  ✓  one card completed this week
+
+↳ R23 member is 403
+  GET https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/analytics [403 Forbidden, 311B, 325ms]
+  ✓  status is 403
+  ✓  envelope has only error
+  ✓  error is a string
+
+❏ delete routes (disposable data only)
+↳ R12 create a disposable card
+  POST https://revotask-api-production.up.railway.app/api/columns/761082d7-53ec-4d61-af08-06c5fa77c225/cards [201 Created, 655B, 268ms]
+  ✓  status is 201
+  ✓  envelope has only data
+
+↳ R14 soft-delete the disposable card
+  DELETE https://revotask-api-production.up.railway.app/api/cards/7addc361-1b88-4e53-b64d-1dbfa1ce6d62 [200 OK, 321B, 236ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R14 deleted card is now 404
+  PATCH https://revotask-api-production.up.railway.app/api/cards/7addc361-1b88-4e53-b64d-1dbfa1ce6d62 [404 Not Found, 285B, 223ms]
+  ✓  status is 404
+  ✓  envelope has only error
+  ✓  error is a string
+
+↳ R10 delete the emptied disposable column
+  DELETE https://revotask-api-production.up.railway.app/api/columns/761082d7-53ec-4d61-af08-06c5fa77c225 [200 OK, 321B, 271ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+↳ R03 create a disposable board
+  POST https://revotask-api-production.up.railway.app/api/boards [201 Created, 1.5kB, 252ms]
+  ✓  status is 201
+  ✓  envelope has only data
+
+↳ R07 delete the disposable board
+  DELETE https://revotask-api-production.up.railway.app/api/boards/61fe9b20-9941-4d4c-9fb2-10ebac788b9c [200 OK, 321B, 236ms]
+  ✓  status is 200
+  ✓  envelope has only data
+
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 49 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 49 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                 49 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                125 │                  0 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 14.5s                                         │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 15.13kB (approx)                             │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 280ms [min: 201ms, max: 761ms, s.d.: 93ms] │
+└───────────────────────────────────────────────────────────────────┘

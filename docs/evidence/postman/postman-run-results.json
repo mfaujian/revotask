@@ -1,0 +1,1945 @@
+{
+  "runner": "Newman (Postman's command-line collection runner), run locally",
+  "collection": "RevoTask API verification",
+  "started_epoch_ms": 1795898964284,
+  "redaction": "Headers, cookies and environment values omitted. Passwords and tokens replaced.",
+  "stats": {
+    "requests": {
+      "total": 49,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 49,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 125,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "folder": "health (application)",
+      "name": "R26 health check",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/health",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 380,
+        "body": {
+          "data": {
+            "status": "ok"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "service reports ok",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "auth",
+      "name": "R01 register owner",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/auth/register",
+        "body": {
+          "name": "Postman Test Owner (synthetic)",
+          "email": "postman-owner-1795898964290-7g5ue@example.test",
+          "password": "<redacted>"
+        }
+      },
+      "response": {
+        "status": 201,
+        "time_ms": 286,
+        "body": {
+          "data": {
+            "created_at": "2026-11-28T20:49:24.865619+00:00",
+            "email": "postman-owner-1795898964290-7g5ue@example.test",
+            "id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "name": "Postman Test Owner (synthetic)"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 201",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "no password or hash returned",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "auth",
+      "name": "R01 register member",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/auth/register",
+        "body": {
+          "name": "Postman Test Member (synthetic)",
+          "email": "postman-member-1795898964290-7g5ue@example.test",
+          "password": "<redacted>"
+        }
+      },
+      "response": {
+        "status": 201,
+        "time_ms": 290,
+        "body": {
+          "data": {
+            "created_at": "2026-11-28T20:49:25.176001+00:00",
+            "email": "postman-member-1795898964290-7g5ue@example.test",
+            "id": "32377c50-c096-4469-bc93-e45796f16eaa",
+            "name": "Postman Test Member (synthetic)"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 201",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "auth",
+      "name": "R01 duplicate email is 409",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/auth/register",
+        "body": {
+          "name": "Postman Test Owner (synthetic)",
+          "email": "postman-owner-1795898964290-7g5ue@example.test",
+          "password": "<redacted>"
+        }
+      },
+      "response": {
+        "status": 409,
+        "time_ms": 214,
+        "body": {
+          "error": "Email already registered"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 409",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "auth",
+      "name": "R02 login owner",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/auth/login",
+        "body": {
+          "email": "postman-owner-1795898964290-7g5ue@example.test",
+          "password": "<redacted>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 278,
+        "body": {
+          "data": {
+            "access_token": "<redacted>",
+            "user": {
+              "created_at": "2026-11-28T20:49:24.865619+00:00",
+              "email": "postman-owner-1795898964290-7g5ue@example.test",
+              "id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+              "name": "Postman Test Owner (synthetic)"
+            }
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "auth",
+      "name": "R02 login member",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/auth/login",
+        "body": {
+          "email": "postman-member-1795898964290-7g5ue@example.test",
+          "password": "<redacted>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 279,
+        "body": {
+          "data": {
+            "access_token": "<redacted>",
+            "user": {
+              "created_at": "2026-11-28T20:49:25.176001+00:00",
+              "email": "postman-member-1795898964290-7g5ue@example.test",
+              "id": "32377c50-c096-4469-bc93-e45796f16eaa",
+              "name": "Postman Test Member (synthetic)"
+            }
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "auth",
+      "name": "R02 wrong password is 401",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/auth/login",
+        "body": {
+          "email": "postman-owner-1795898964290-7g5ue@example.test",
+          "password": "<redacted>"
+        }
+      },
+      "response": {
+        "status": 401,
+        "time_ms": 287,
+        "body": {
+          "error": "Invalid email or password"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 401",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "users",
+      "name": "R24 my profile",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/users/me",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 467,
+        "body": {
+          "data": {
+            "created_at": "2026-11-28T20:49:24.865619+00:00",
+            "email": "postman-owner-1795898964290-7g5ue@example.test",
+            "id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "name": "Postman Test Owner (synthetic)"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "users",
+      "name": "R25 update my name",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/users/me",
+        "body": {
+          "name": "Postman Test Owner (synthetic)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 235,
+        "body": {
+          "data": {
+            "created_at": "2026-11-28T20:49:24.865619+00:00",
+            "email": "postman-owner-1795898964290-7g5ue@example.test",
+            "id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "name": "Postman Test Owner (synthetic)"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "boards",
+      "name": "R03 create board",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/boards",
+        "body": {
+          "name": "[TEST] Postman verification 1795898964290-7g5ue"
+        }
+      },
+      "response": {
+        "status": 201,
+        "time_ms": 293,
+        "body": {
+          "data": {
+            "columns": [
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "cards": [],
+                "created_at": "2026-11-28T20:49:27.305701+00:00",
+                "id": "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+                "name": "Ideas",
+                "order": 1024.0,
+                "updated_at": "2026-11-28T20:49:27.305703+00:00"
+              },
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "cards": [],
+                "created_at": "2026-11-28T20:49:27.305706+00:00",
+                "id": "2114b20e-120a-4af1-96b3-49093cbc8e6c",
+                "name": "Today's Focus",
+                "order": 2048.0,
+                "updated_at": "2026-11-28T20:49:27.305706+00:00"
+              },
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "cards": [],
+                "created_at": "2026-11-28T20:49:27.305708+00:00",
+                "id": "40c1f11d-30c4-45d8-b764-21f11ba728e5",
+                "name": "Done",
+                "order": 3072.0,
+                "updated_at": "2026-11-28T20:49:27.305709+00:00"
+              }
+            ],
+            "created_at": "2026-11-28T20:49:27.299240+00:00",
+            "id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+            "members": [
+              {
+                "assigned_cards": 0,
+                "email": "postman-owner-1795898964290-7g5ue@example.test",
+                "id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+                "name": "Postman Test Owner (synthetic)",
+                "role": "administrator"
+              }
+            ],
+            "name": "[TEST] Postman verification 1795898964290-7g5ue",
+            "owner_id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "role": "administrator",
+            "updated_at": "2026-11-28T20:49:27.299242+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 201",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "three default columns",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "boards",
+      "name": "R04 list my boards",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/boards",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 214,
+        "body": {
+          "data": [
+            {
+              "created_at": "2026-11-28T20:49:27.299240+00:00",
+              "id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+              "name": "[TEST] Postman verification 1795898964290-7g5ue",
+              "owner_id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+              "role": "administrator",
+              "updated_at": "2026-11-28T20:49:27.299242+00:00"
+            }
+          ]
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "boards",
+      "name": "R05 board detail",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 285,
+        "body": {
+          "data": {
+            "columns": [
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "cards": [],
+                "created_at": "2026-11-28T20:49:27.305701+00:00",
+                "id": "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+                "name": "Ideas",
+                "order": 1024.0,
+                "updated_at": "2026-11-28T20:49:27.305703+00:00"
+              },
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "cards": [],
+                "created_at": "2026-11-28T20:49:27.305706+00:00",
+                "id": "2114b20e-120a-4af1-96b3-49093cbc8e6c",
+                "name": "Today's Focus",
+                "order": 2048.0,
+                "updated_at": "2026-11-28T20:49:27.305706+00:00"
+              },
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "cards": [],
+                "created_at": "2026-11-28T20:49:27.305708+00:00",
+                "id": "40c1f11d-30c4-45d8-b764-21f11ba728e5",
+                "name": "Done",
+                "order": 3072.0,
+                "updated_at": "2026-11-28T20:49:27.305709+00:00"
+              }
+            ],
+            "created_at": "2026-11-28T20:49:27.299240+00:00",
+            "id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+            "members": [
+              {
+                "assigned_cards": 0,
+                "email": "postman-owner-1795898964290-7g5ue@example.test",
+                "id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+                "name": "Postman Test Owner (synthetic)",
+                "role": "administrator"
+              }
+            ],
+            "name": "[TEST] Postman verification 1795898964290-7g5ue",
+            "owner_id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "role": "administrator",
+            "updated_at": "2026-11-28T20:49:27.299242+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "boards",
+      "name": "R05 non-participant is 403",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b",
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "time_ms": 230,
+        "body": {
+          "error": "You do not have access to this board"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 403",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "boards",
+      "name": "R06 rename board",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b",
+        "body": {
+          "name": "[TEST] Postman verification 1795898964290-7g5ue renamed"
+        }
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 368,
+        "body": {
+          "data": {
+            "created_at": "2026-11-28T20:49:27.299240+00:00",
+            "id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+            "name": "[TEST] Postman verification 1795898964290-7g5ue renamed",
+            "owner_id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "role": "administrator",
+            "updated_at": "2026-11-28T20:49:28.386140+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "columns",
+      "name": "R08 create column",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/columns",
+        "body": {
+          "name": "Review"
+        }
+      },
+      "response": {
+        "status": 201,
+        "time_ms": 266,
+        "body": {
+          "data": {
+            "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+            "created_at": "2026-11-28T20:49:28.769014+00:00",
+            "id": "761082d7-53ec-4d61-af08-06c5fa77c225",
+            "name": "Review",
+            "order": 4096.0,
+            "updated_at": "2026-11-28T20:49:28.769018+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 201",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "columns",
+      "name": "R09 rename column",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/columns/761082d7-53ec-4d61-af08-06c5fa77c225",
+        "body": {
+          "name": "QA review"
+        }
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 273,
+        "body": {
+          "data": {
+            "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+            "created_at": "2026-11-28T20:49:28.769014+00:00",
+            "id": "761082d7-53ec-4d61-af08-06c5fa77c225",
+            "name": "QA review",
+            "order": 4096.0,
+            "updated_at": "2026-11-28T20:49:29.067939+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "columns",
+      "name": "R11 reorder columns",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/columns/reorder",
+        "body": {
+          "column_ids": [
+            "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+            "2114b20e-120a-4af1-96b3-49093cbc8e6c",
+            "761082d7-53ec-4d61-af08-06c5fa77c225",
+            "40c1f11d-30c4-45d8-b764-21f11ba728e5"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 257,
+        "body": {
+          "data": [
+            {
+              "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+              "created_at": "2026-11-28T20:49:27.305701+00:00",
+              "id": "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+              "name": "Ideas",
+              "order": 1024.0,
+              "updated_at": "2026-11-28T20:49:27.305703+00:00"
+            },
+            {
+              "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+              "created_at": "2026-11-28T20:49:27.305706+00:00",
+              "id": "2114b20e-120a-4af1-96b3-49093cbc8e6c",
+              "name": "Today's Focus",
+              "order": 2048.0,
+              "updated_at": "2026-11-28T20:49:27.305706+00:00"
+            },
+            {
+              "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+              "created_at": "2026-11-28T20:49:28.769014+00:00",
+              "id": "761082d7-53ec-4d61-af08-06c5fa77c225",
+              "name": "QA review",
+              "order": 3072.0,
+              "updated_at": "2026-11-28T20:49:29.349054+00:00"
+            },
+            {
+              "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+              "created_at": "2026-11-28T20:49:27.305708+00:00",
+              "id": "40c1f11d-30c4-45d8-b764-21f11ba728e5",
+              "name": "Done",
+              "order": 4096.0,
+              "updated_at": "2026-11-28T20:49:29.349051+00:00"
+            }
+          ]
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "positive increasing order",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "columns",
+      "name": "R11 duplicate id is 400",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/columns/reorder",
+        "body": {
+          "column_ids": [
+            "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+            "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+            "2114b20e-120a-4af1-96b3-49093cbc8e6c",
+            "40c1f11d-30c4-45d8-b764-21f11ba728e5"
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "time_ms": 202,
+        "body": {
+          "error": "column_ids: column_ids must not contain duplicates"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 400",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "columns",
+      "name": "R11 incomplete list is 409",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/columns/reorder",
+        "body": {
+          "column_ids": [
+            "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+            "40c1f11d-30c4-45d8-b764-21f11ba728e5"
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "time_ms": 229,
+        "body": {
+          "error": "Column list is out of date. Reload the board."
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 409",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R12 create card",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/columns/0cf223ea-1b7b-4174-a9e1-bb918fdb13d7/cards",
+        "body": {
+          "title": "[TEST] Main card",
+          "priority": "high",
+          "due_date": "2027-01-10T17:00:00Z"
+        }
+      },
+      "response": {
+        "status": 201,
+        "time_ms": 259,
+        "body": {
+          "data": {
+            "assignee_id": null,
+            "column_id": "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+            "completed_at": null,
+            "created_at": "2026-11-28T20:49:30.086208+00:00",
+            "description": null,
+            "due_date": "2027-01-10T17:00:00+00:00",
+            "id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+            "order": 1024.0,
+            "priority": "high",
+            "title": "[TEST] Main card",
+            "updated_at": "2026-11-28T20:49:30.086212+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 201",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R13 assign member by email",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+        "body": {
+          "assignee_email": "postman-member-1795898964290-7g5ue@example.test"
+        }
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 366,
+        "body": {
+          "data": {
+            "assignee_id": "32377c50-c096-4469-bc93-e45796f16eaa",
+            "column_id": "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+            "completed_at": null,
+            "created_at": "2026-11-28T20:49:30.086208+00:00",
+            "description": null,
+            "due_date": "2027-01-10T17:00:00+00:00",
+            "id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+            "order": 1024.0,
+            "priority": "high",
+            "title": "[TEST] Main card",
+            "updated_at": "2026-11-28T20:49:30.377063+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "assignee is the member",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R13 unknown assignee is 400",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+        "body": {
+          "assignee_email": "nobody-1795898964290-7g5ue@example.test"
+        }
+      },
+      "response": {
+        "status": 400,
+        "time_ms": 317,
+        "body": {
+          "error": "Assignee not found"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 400",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R15 move into Done",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/position",
+        "body": {
+          "column_id": "40c1f11d-30c4-45d8-b764-21f11ba728e5",
+          "order": 1024
+        }
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 309,
+        "body": {
+          "data": {
+            "assignee_id": "32377c50-c096-4469-bc93-e45796f16eaa",
+            "column_id": "40c1f11d-30c4-45d8-b764-21f11ba728e5",
+            "completed_at": "2026-11-28T20:49:31.077605+00:00",
+            "created_at": "2026-11-28T20:49:30.086208+00:00",
+            "description": null,
+            "due_date": "2027-01-10T17:00:00+00:00",
+            "id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+            "order": 1024.0,
+            "priority": "high",
+            "title": "[TEST] Main card",
+            "updated_at": "2026-11-28T20:49:31.078376+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "completion time is set",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R15 negative order is 400",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/position",
+        "body": {
+          "column_id": "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+          "order": -5
+        }
+      },
+      "response": {
+        "status": 400,
+        "time_ms": 225,
+        "body": {
+          "error": "order: Must be a finite number greater than 0."
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 400",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R15 non-UUID card id is 400",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/not-a-uuid/position",
+        "body": {
+          "column_id": "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+          "order": 5
+        }
+      },
+      "response": {
+        "status": 400,
+        "time_ms": 236,
+        "body": {
+          "error": "Invalid card id"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 400",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R16 my assigned cards",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/cards?assignee=me",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 224,
+        "body": {
+          "data": [
+            {
+              "assignee_id": "32377c50-c096-4469-bc93-e45796f16eaa",
+              "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+              "board_name": "[TEST] Postman verification 1795898964290-7g5ue renamed",
+              "column_id": "40c1f11d-30c4-45d8-b764-21f11ba728e5",
+              "column_name": "Done",
+              "completed_at": "2026-11-28T20:49:31.077605+00:00",
+              "created_at": "2026-11-28T20:49:30.086208+00:00",
+              "description": null,
+              "due_date": "2027-01-10T17:00:00+00:00",
+              "id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+              "order": 1024.0,
+              "priority": "high",
+              "title": "[TEST] Main card",
+              "updated_at": "2026-11-28T20:49:31.078376+00:00"
+            }
+          ]
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "contains the card with board names",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R16 search board cards",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/cards?board_id=b05d1495-fd18-4c9d-8165-d106ce47f75b&search=main",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 230,
+        "body": {
+          "data": [
+            {
+              "assignee_id": "32377c50-c096-4469-bc93-e45796f16eaa",
+              "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+              "board_name": "[TEST] Postman verification 1795898964290-7g5ue renamed",
+              "column_id": "40c1f11d-30c4-45d8-b764-21f11ba728e5",
+              "column_name": "Done",
+              "completed_at": "2026-11-28T20:49:31.077605+00:00",
+              "created_at": "2026-11-28T20:49:30.086208+00:00",
+              "description": null,
+              "due_date": "2027-01-10T17:00:00+00:00",
+              "id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+              "order": 1024.0,
+              "priority": "high",
+              "title": "[TEST] Main card",
+              "updated_at": "2026-11-28T20:49:31.078376+00:00"
+            }
+          ]
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "finds the card",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R07 board with an active card is 409",
+      "request": {
+        "method": "DELETE",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b",
+        "body": null
+      },
+      "response": {
+        "status": 409,
+        "time_ms": 227,
+        "body": {
+          "error": "Board contains 1 active card(s). Move or delete them first."
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 409",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "cards",
+      "name": "R10 column with an active card is 409",
+      "request": {
+        "method": "DELETE",
+        "url": "https://revotask-api-production.up.railway.app/api/columns/40c1f11d-30c4-45d8-b764-21f11ba728e5",
+        "body": null
+      },
+      "response": {
+        "status": 409,
+        "time_ms": 260,
+        "body": {
+          "error": "Column contains 1 active card(s). Move or delete them first."
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 409",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "comments",
+      "name": "R17 create comment is 201",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments",
+        "body": {
+          "content": "Verified with Postman"
+        }
+      },
+      "response": {
+        "status": 201,
+        "time_ms": 262,
+        "body": {
+          "data": {
+            "author_id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "author_name": "Postman Test Owner (synthetic)",
+            "card_id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+            "content": "Verified with Postman",
+            "created_at": "2026-11-28T20:49:32.899941+00:00",
+            "id": "88fc8be4-3339-4df3-ba42-caf6f5a53388",
+            "updated_at": "2026-11-28T20:49:32.899945+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 201",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "comments",
+      "name": "R17 missing content is 400",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments",
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "time_ms": 201,
+        "body": {
+          "error": "content: Missing data for required field."
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 400",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "comments",
+      "name": "R17 without a token is 401",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments",
+        "body": {
+          "content": "x"
+        }
+      },
+      "response": {
+        "status": 401,
+        "time_ms": 548,
+        "body": {
+          "error": "Missing or invalid token"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 401",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "comments",
+      "name": "R18 list comments",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 248,
+        "body": {
+          "data": [
+            {
+              "author_id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+              "author_name": "Postman Test Owner (synthetic)",
+              "card_id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+              "content": "Verified with Postman",
+              "created_at": "2026-11-28T20:49:32.899941+00:00",
+              "id": "88fc8be4-3339-4df3-ba42-caf6f5a53388",
+              "updated_at": "2026-11-28T20:49:32.899945+00:00"
+            }
+          ]
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "comments",
+      "name": "R19 non-author edit is 403",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/comments/88fc8be4-3339-4df3-ba42-caf6f5a53388",
+        "body": {
+          "content": "not mine"
+        }
+      },
+      "response": {
+        "status": 403,
+        "time_ms": 238,
+        "body": {
+          "error": "Only the author can edit this comment"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 403",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "comments",
+      "name": "R20 non-author delete is 403",
+      "request": {
+        "method": "DELETE",
+        "url": "https://revotask-api-production.up.railway.app/api/comments/88fc8be4-3339-4df3-ba42-caf6f5a53388",
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "time_ms": 240,
+        "body": {
+          "error": "Only the author can delete this comment"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 403",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "comments",
+      "name": "R19 author edits",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/comments/88fc8be4-3339-4df3-ba42-caf6f5a53388",
+        "body": {
+          "content": "Verified with Postman (edited)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 239,
+        "body": {
+          "data": {
+            "author_id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "author_name": "Postman Test Owner (synthetic)",
+            "card_id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+            "content": "Verified with Postman (edited)",
+            "created_at": "2026-11-28T20:49:32.899941+00:00",
+            "id": "88fc8be4-3339-4df3-ba42-caf6f5a53388",
+            "updated_at": "2026-11-28T20:49:34.709763+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "comments",
+      "name": "R17 create a disposable comment",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/e9d77f2a-6281-4b59-a5a3-e125eb1e1805/comments",
+        "body": {
+          "content": "[TEST] to delete"
+        }
+      },
+      "response": {
+        "status": 201,
+        "time_ms": 761,
+        "body": {
+          "data": {
+            "author_id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "author_name": "Postman Test Owner (synthetic)",
+            "card_id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+            "content": "[TEST] to delete",
+            "created_at": "2026-11-28T20:49:34.994438+00:00",
+            "id": "5ef14c10-128f-46d0-9123-e75e3b5c8291",
+            "updated_at": "2026-11-28T20:49:34.994441+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 201",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "comments",
+      "name": "R20 author deletes the disposable comment",
+      "request": {
+        "method": "DELETE",
+        "url": "https://revotask-api-production.up.railway.app/api/comments/5ef14c10-128f-46d0-9123-e75e3b5c8291",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 254,
+        "body": {
+          "data": {
+            "deleted": true,
+            "id": "5ef14c10-128f-46d0-9123-e75e3b5c8291"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "notifications",
+      "name": "R21 member notifications",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/notifications?page=1&per_page=10",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 263,
+        "body": {
+          "data": {
+            "has_next": false,
+            "items": [
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "card_id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+                "created_at": "2026-11-28T20:49:34.997277+00:00",
+                "id": "6b1a2040-7378-4aae-8c20-f8443858b2f0",
+                "is_read": false,
+                "message": "Postman Test Owner (synthetic) commented on \"[TEST] Main card\"",
+                "type": "comment_added"
+              },
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "card_id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+                "created_at": "2026-11-28T20:49:32.902698+00:00",
+                "id": "13dc5bfc-d4e3-4c88-8e9f-3a874e0b7ada",
+                "is_read": false,
+                "message": "Postman Test Owner (synthetic) commented on \"[TEST] Main card\"",
+                "type": "comment_added"
+              },
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "card_id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+                "created_at": "2026-11-28T20:49:31.085131+00:00",
+                "id": "2bc9f47a-fecd-472a-a610-93643c8af17c",
+                "is_read": false,
+                "message": "Postman Test Owner (synthetic) moved \"[TEST] Main card\" to Done",
+                "type": "card_completed"
+              },
+              {
+                "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+                "card_id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+                "created_at": "2026-11-28T20:49:30.382879+00:00",
+                "id": "0890b68b-1c22-4048-a551-32c1e4781dc2",
+                "is_read": false,
+                "message": "Postman Test Owner (synthetic) assigned you to \"[TEST] Main card\"",
+                "type": "card_assigned"
+              }
+            ],
+            "page": 1,
+            "per_page": 10,
+            "unread_count": 4
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "has an unread count",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "notifications",
+      "name": "R22 owner cannot read the member's notification (403)",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/notifications/6b1a2040-7378-4aae-8c20-f8443858b2f0/read",
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "time_ms": 231,
+        "body": {
+          "error": "You do not have access to this notification"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 403",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "notifications",
+      "name": "R22 mark read",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/notifications/6b1a2040-7378-4aae-8c20-f8443858b2f0/read",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 249,
+        "body": {
+          "data": {
+            "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+            "card_id": "e9d77f2a-6281-4b59-a5a3-e125eb1e1805",
+            "created_at": "2026-11-28T20:49:34.997277+00:00",
+            "id": "6b1a2040-7378-4aae-8c20-f8443858b2f0",
+            "is_read": true,
+            "message": "Postman Test Owner (synthetic) commented on \"[TEST] Main card\"",
+            "type": "comment_added"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "analytics",
+      "name": "R23 board analytics",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/analytics",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 232,
+        "body": {
+          "data": {
+            "board_id": "b05d1495-fd18-4c9d-8165-d106ce47f75b",
+            "cards_per_column": [
+              {
+                "card_count": 0,
+                "column_id": "0cf223ea-1b7b-4174-a9e1-bb918fdb13d7",
+                "column_name": "Ideas"
+              },
+              {
+                "card_count": 0,
+                "column_id": "2114b20e-120a-4af1-96b3-49093cbc8e6c",
+                "column_name": "Today's Focus"
+              },
+              {
+                "card_count": 0,
+                "column_id": "761082d7-53ec-4d61-af08-06c5fa77c225",
+                "column_name": "QA review"
+              },
+              {
+                "card_count": 1,
+                "column_id": "40c1f11d-30c4-45d8-b764-21f11ba728e5",
+                "column_name": "Done"
+              }
+            ],
+            "completed_this_week": {
+              "count": 1,
+              "week_end": "2026-11-30T00:00:00+00:00",
+              "week_start": "2026-11-23T00:00:00+00:00"
+            },
+            "member_activity": [
+              {
+                "assigned_cards": 1,
+                "comments": 0,
+                "name": "Postman Test Member (synthetic)",
+                "user_id": "32377c50-c096-4469-bc93-e45796f16eaa"
+              },
+              {
+                "assigned_cards": 0,
+                "comments": 1,
+                "name": "Postman Test Owner (synthetic)",
+                "user_id": "0c78537b-75c1-444b-a0b3-3dd32153b859"
+              }
+            ]
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        },
+        {
+          "name": "one card completed this week",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "analytics",
+      "name": "R23 member is 403",
+      "request": {
+        "method": "GET",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/b05d1495-fd18-4c9d-8165-d106ce47f75b/analytics",
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "time_ms": 325,
+        "body": {
+          "error": "Only the board administrator can do this"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 403",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "delete routes (disposable data only)",
+      "name": "R12 create a disposable card",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/columns/761082d7-53ec-4d61-af08-06c5fa77c225/cards",
+        "body": {
+          "title": "[TEST] disposable card"
+        }
+      },
+      "response": {
+        "status": 201,
+        "time_ms": 268,
+        "body": {
+          "data": {
+            "assignee_id": null,
+            "column_id": "761082d7-53ec-4d61-af08-06c5fa77c225",
+            "completed_at": null,
+            "created_at": "2026-11-28T20:49:37.424239+00:00",
+            "description": null,
+            "due_date": null,
+            "id": "7addc361-1b88-4e53-b64d-1dbfa1ce6d62",
+            "order": 1024.0,
+            "priority": "medium",
+            "title": "[TEST] disposable card",
+            "updated_at": "2026-11-28T20:49:37.424242+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 201",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "delete routes (disposable data only)",
+      "name": "R14 soft-delete the disposable card",
+      "request": {
+        "method": "DELETE",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/7addc361-1b88-4e53-b64d-1dbfa1ce6d62",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 236,
+        "body": {
+          "data": {
+            "deleted": true,
+            "id": "7addc361-1b88-4e53-b64d-1dbfa1ce6d62"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "delete routes (disposable data only)",
+      "name": "R14 deleted card is now 404",
+      "request": {
+        "method": "PATCH",
+        "url": "https://revotask-api-production.up.railway.app/api/cards/7addc361-1b88-4e53-b64d-1dbfa1ce6d62",
+        "body": {
+          "title": "x"
+        }
+      },
+      "response": {
+        "status": 404,
+        "time_ms": 223,
+        "body": {
+          "error": "Card not found"
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 404",
+          "passed": true
+        },
+        {
+          "name": "envelope has only error",
+          "passed": true
+        },
+        {
+          "name": "error is a string",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "delete routes (disposable data only)",
+      "name": "R10 delete the emptied disposable column",
+      "request": {
+        "method": "DELETE",
+        "url": "https://revotask-api-production.up.railway.app/api/columns/761082d7-53ec-4d61-af08-06c5fa77c225",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 271,
+        "body": {
+          "data": {
+            "deleted": true,
+            "id": "761082d7-53ec-4d61-af08-06c5fa77c225"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "delete routes (disposable data only)",
+      "name": "R03 create a disposable board",
+      "request": {
+        "method": "POST",
+        "url": "https://revotask-api-production.up.railway.app/api/boards",
+        "body": {
+          "name": "[TEST] disposable board 1795898964290-7g5ue"
+        }
+      },
+      "response": {
+        "status": 201,
+        "time_ms": 252,
+        "body": {
+          "data": {
+            "columns": [
+              {
+                "board_id": "61fe9b20-9941-4d4c-9fb2-10ebac788b9c",
+                "cards": [],
+                "created_at": "2026-11-28T20:49:38.468062+00:00",
+                "id": "bca793b9-2fcb-4995-bf8b-0732fe34aea3",
+                "name": "Ideas",
+                "order": 1024.0,
+                "updated_at": "2026-11-28T20:49:38.468064+00:00"
+              },
+              {
+                "board_id": "61fe9b20-9941-4d4c-9fb2-10ebac788b9c",
+                "cards": [],
+                "created_at": "2026-11-28T20:49:38.468069+00:00",
+                "id": "0bc78d99-9bb3-400f-8edc-79ce5525981f",
+                "name": "Today's Focus",
+                "order": 2048.0,
+                "updated_at": "2026-11-28T20:49:38.468069+00:00"
+              },
+              {
+                "board_id": "61fe9b20-9941-4d4c-9fb2-10ebac788b9c",
+                "cards": [],
+                "created_at": "2026-11-28T20:49:38.468072+00:00",
+                "id": "a4ca4f2e-0061-450f-88a4-3ff55c8b37f4",
+                "name": "Done",
+                "order": 3072.0,
+                "updated_at": "2026-11-28T20:49:38.468072+00:00"
+              }
+            ],
+            "created_at": "2026-11-28T20:49:38.462870+00:00",
+            "id": "61fe9b20-9941-4d4c-9fb2-10ebac788b9c",
+            "members": [
+              {
+                "assigned_cards": 0,
+                "email": "postman-owner-1795898964290-7g5ue@example.test",
+                "id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+                "name": "Postman Test Owner (synthetic)",
+                "role": "administrator"
+              }
+            ],
+            "name": "[TEST] disposable board 1795898964290-7g5ue",
+            "owner_id": "0c78537b-75c1-444b-a0b3-3dd32153b859",
+            "role": "administrator",
+            "updated_at": "2026-11-28T20:49:38.462872+00:00"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 201",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "folder": "delete routes (disposable data only)",
+      "name": "R07 delete the disposable board",
+      "request": {
+        "method": "DELETE",
+        "url": "https://revotask-api-production.up.railway.app/api/boards/61fe9b20-9941-4d4c-9fb2-10ebac788b9c",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "time_ms": 236,
+        "body": {
+          "data": {
+            "deleted": true,
+            "id": "61fe9b20-9941-4d4c-9fb2-10ebac788b9c"
+          }
+        }
+      },
+      "tests": [
+        {
+          "name": "status is 200",
+          "passed": true
+        },
+        {
+          "name": "envelope has only data",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
