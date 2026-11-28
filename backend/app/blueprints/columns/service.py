@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from app.clock import utc_now
 from app.errors import ConflictError, NotFoundError, ValidationFailure
 from app.extensions import db
-from app.models import Board, Card
+from app.models import Card
 from app.models import Column as BoardColumn
 
 # Column order sequence only. Never shared with the card sequence (OA-4, DB-027).
@@ -32,25 +32,24 @@ def build_default_columns(board: Board) -> list[BoardColumn]:
 
 
 # --------------------------------------------------------------------------
-# Locking and access helpers (OA-4: Board, then Columns by UUID, then Cards by UUID)
+# Locking helpers (OA-4: Board, then Columns by UUID, then Cards by UUID).
+# The Board lock is boards.service.lock_board.
 # --------------------------------------------------------------------------
 
-def _lock_board(board_id: uuid.UUID) -> None:
-    """Lock the Board row (hierarchy level 1). 404 if it vanished."""
-    locked = db.session.execute(
-        select(Board.id).where(Board.id == board_id).with_for_update()
-    ).first()
-    if locked is None:
-        raise NotFoundError("Board not found")
+def lock_columns(
+    board_id: uuid.UUID, column_ids: list[uuid.UUID] | None = None
+) -> list[BoardColumn]:
+    """Lock and re-read columns of the board, sorted by UUID (level 2).
 
-
-def _lock_columns(board_id: uuid.UUID) -> list[BoardColumn]:
-    """Lock and re-read every column of the board, sorted by UUID (level 2)."""
+    All of the board's columns, or only those in ``column_ids``. A column that
+    vanished or belongs to another board is absent from the result.
+    """
+    statement = select(BoardColumn).where(BoardColumn.board_id == board_id)
+    if column_ids is not None:
+        statement = statement.where(BoardColumn.id.in_(column_ids))
     return list(
         db.session.scalars(
-            select(BoardColumn)
-            .where(BoardColumn.board_id == board_id)
-            .order_by(BoardColumn.id)
+            statement.order_by(BoardColumn.id)
             .with_for_update()
             .execution_options(populate_existing=True)
         ).all()
@@ -82,7 +81,7 @@ def create_column(user_id: uuid.UUID, board_id: uuid.UUID, data: dict) -> BoardC
 
     try:
         boards_service.assert_board_access(user_id, board_id)
-        _lock_board(board_id)
+        boards_service.lock_board(board_id)
         # Revalidate under the lock: access may have been withdrawn meanwhile.
         boards_service.assert_board_access(user_id, board_id)
         highest = db.session.execute(
@@ -102,7 +101,8 @@ def create_column(user_id: uuid.UUID, board_id: uuid.UUID, data: dict) -> BoardC
 # R09 rename
 # --------------------------------------------------------------------------
 
-def _read_column(column_id: uuid.UUID) -> BoardColumn:
+def get_column(column_id: uuid.UUID) -> BoardColumn:
+    """Read one column without a lock. 404 if unknown. Never commits."""
     column = db.session.scalars(
         select(BoardColumn)
         .where(BoardColumn.id == column_id)
@@ -125,13 +125,13 @@ def update_column(user_id: uuid.UUID, column_id: uuid.UUID, data: dict) -> Board
 
     new_name = data["name"]
     try:
-        column = _read_column(column_id)
+        column = get_column(column_id)
         board_id = column.board_id
         boards_service.assert_board_access(user_id, board_id)
         done_changes = is_done_name(column.name) != is_done_name(new_name)
 
         if done_changes:
-            _lock_board(board_id)
+            boards_service.lock_board(board_id)
         locked = db.session.scalars(
             select(BoardColumn)
             .where(BoardColumn.id == column_id)
@@ -185,9 +185,9 @@ def reorder_columns(
 
     try:
         boards_service.assert_board_access(user_id, board_id)
-        _lock_board(board_id)
+        boards_service.lock_board(board_id)
         boards_service.assert_board_access(user_id, board_id)
-        columns = {column.id: column for column in _lock_columns(board_id)}
+        columns = {column.id: column for column in lock_columns(board_id)}
 
         if len(set(column_ids)) != len(column_ids):
             raise ValidationFailure("column_ids must not contain duplicates")

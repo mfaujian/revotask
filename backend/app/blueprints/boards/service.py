@@ -65,6 +65,20 @@ def assert_board_access(
     return board
 
 
+def is_administrator(board: Board, user_id: uuid.UUID) -> bool:
+    """The administrator rule for an already loaded board (OA-2): the board creator."""
+    return board.owner_id == user_id
+
+
+def lock_board(board_id: uuid.UUID) -> None:
+    """Lock the Board row, level 1 of the OA-4 hierarchy. 404 if it vanished."""
+    locked = db.session.execute(
+        select(Board.id).where(Board.id == board_id).with_for_update()
+    ).first()
+    if locked is None:
+        raise NotFoundError("Board not found")
+
+
 def accessible_boards(user_id: uuid.UUID) -> Select:
     """A ``select(Board)`` limited to boards the user administers or participates in."""
     return select(Board).where(_participant_clause(user_id))
@@ -75,7 +89,7 @@ MEMBER = "member"
 
 
 def _role(board: Board, user_id: uuid.UUID) -> str:
-    return ADMINISTRATOR if board.owner_id == user_id else MEMBER
+    return ADMINISTRATOR if is_administrator(board, user_id) else MEMBER
 
 
 def _board_view(board: Board, user_id: uuid.UUID) -> dict:

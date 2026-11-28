@@ -1,7 +1,20 @@
-"""Card business logic. This task adds only the shared soft-delete helpers (5.8)."""
-from sqlalchemy import ColumnElement, Select, select
+"""Card business logic: the active-card helpers (5.8) and R12 to R14 (design 4.3 to 4.6)."""
+import uuid
 
-from app.models import Card
+from sqlalchemy import ColumnElement, Select, func, select
+
+from app.clock import utc_now
+from app.errors import ConflictError, ForbiddenError, NotFoundError, ValidationFailure
+from app.extensions import db
+from app.models import Board, Card, NotificationType, User
+
+# Card order sequence only. Never shared with the column sequence (OA-4, DB-013).
+CARD_ORDER_SPACING = 1024.0
+
+_EDITABLE_FIELDS = ("title", "description", "priority", "due_date")
+_ASSIGNEE_FIELDS = ("assignee_id", "assignee_email")
+_ASSIGN_FORBIDDEN = "Only the board administrator can assign other users"
+_DELETE_FORBIDDEN = "Only the board administrator can delete a card assigned to another member"
 
 
 def active_card_clause() -> ColumnElement[bool]:
@@ -12,3 +25,202 @@ def active_card_clause() -> ColumnElement[bool]:
 def active_cards_select() -> Select:
     """``select(Card)`` already filtered to active cards. Start every card read here."""
     return select(Card).where(active_card_clause())
+
+
+def _get_active_card(card_id: uuid.UUID, *, lock: bool = False) -> Card:
+    """Read (and optionally lock) an active card. Soft-deleted means 404."""
+    statement = (
+        active_cards_select()
+        .where(Card.id == card_id)
+        .execution_options(populate_existing=True)
+    )
+    if lock:
+        statement = statement.with_for_update()
+    card = db.session.scalars(statement).one_or_none()
+    if card is None:
+        raise NotFoundError("Card not found")
+    return card
+
+
+def _resolve_assignee(data: dict) -> User | None:
+    """The user named by ``assignee_id`` or ``assignee_email``. Null means unassigned."""
+    from app.blueprints.users import service as users_service
+
+    if data.get("assignee_email") is not None:
+        user = users_service.get_user_by_email(data["assignee_email"])
+    elif data.get("assignee_id") is not None:
+        user = users_service.get_user_by_id(data["assignee_id"])
+    else:
+        return None
+    if user is None:
+        raise ValidationFailure("Assignee not found")
+    return user
+
+
+def _authorize_assignment(
+    board: Board, actor_id: uuid.UUID, current_id: uuid.UUID | None, new_id: uuid.UUID | None
+) -> None:
+    """OA-2: a change of assignee. A member may only take an unassigned card
+    or release their own."""
+    from app.blueprints.boards import service as boards_service
+
+    if boards_service.is_administrator(board, actor_id):
+        return
+    takes_free_card = current_id is None and new_id == actor_id
+    releases_own_card = current_id == actor_id and new_id is None
+    if not (takes_free_card or releases_own_card):
+        raise ForbiddenError(_ASSIGN_FORBIDDEN)
+
+
+def _notify_assignment(board: Board, card: Card, actor_id: uuid.UUID, assignee: User) -> None:
+    """OA-5: the new assignee and the board administrator, minus the actor, once each.
+    Adds to the caller's transaction."""
+    from app.blueprints.notifications import service as notifications_service
+    from app.blueprints.users import service as users_service
+
+    recipients = {assignee.id, board.owner_id} - {actor_id}
+    if not recipients:
+        return
+    actor = users_service.get_user_by_id(actor_id)
+    for recipient_id in sorted(recipients):
+        notifications_service.create_notification(
+            recipient_id=recipient_id,
+            card_id=card.id,
+            type=NotificationType.CARD_ASSIGNED,
+            actor_name=actor.name,
+            card_title=card.title,
+            recipient_is_assignee=recipient_id == assignee.id,
+            assignee_name=assignee.name,
+        )
+
+
+# --------------------------------------------------------------------------
+# R12 create
+# --------------------------------------------------------------------------
+
+def create_card(user_id: uuid.UUID, column_id: uuid.UUID, data: dict) -> Card:
+    """Append a card to a column (R12). One transaction, locks Board then Column."""
+    from app.blueprints.boards import service as boards_service
+    from app.blueprints.columns import service as columns_service
+
+    try:
+        board_id = columns_service.get_column(column_id).board_id
+        boards_service.assert_board_access(user_id, board_id)
+        boards_service.lock_board(board_id)
+        # Revalidate under the locks: access and the column may have changed.
+        board = boards_service.assert_board_access(user_id, board_id)
+        locked = columns_service.lock_columns(board_id, [column_id])
+        if not locked:
+            raise NotFoundError("Column not found")
+
+        assignee = _resolve_assignee(data)
+        if assignee is not None:
+            _authorize_assignment(board, user_id, None, assignee.id)
+
+        highest = db.session.execute(
+            select(func.max(Card.order)).where(
+                Card.column_id == column_id, active_card_clause()
+            )
+        ).scalar_one()
+        card = Card(
+            column_id=column_id,
+            title=data["title"],
+            description=data.get("description"),
+            priority=data["priority"],
+            due_date=data.get("due_date"),
+            assignee_id=None if assignee is None else assignee.id,
+            order=CARD_ORDER_SPACING if highest is None else highest + CARD_ORDER_SPACING,
+            completed_at=utc_now() if columns_service.is_done_name(locked[0].name) else None,
+        )
+        db.session.add(card)
+        db.session.flush()  # the notification needs the card id
+        if assignee is not None:
+            _notify_assignment(board, card, user_id, assignee)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+    return card
+
+
+# --------------------------------------------------------------------------
+# R13 update
+# --------------------------------------------------------------------------
+
+def update_card(user_id: uuid.UUID, card_id: uuid.UUID, data: dict) -> Card:
+    """Edit fields and assignment (R13). The whole request is authorized before any
+    field is written. An assignee change locks Board, Column, Card; any other
+    update locks only the card row."""
+    from app.blueprints.boards import service as boards_service
+    from app.blueprints.columns import service as columns_service
+
+    assignment_requested = any(field in data for field in _ASSIGNEE_FIELDS)
+    try:
+        card = _get_active_card(card_id)
+        column_id = card.column_id
+        board_id = columns_service.get_column(column_id).board_id
+        board = boards_service.assert_board_access(user_id, board_id)
+
+        assignee = _resolve_assignee(data) if assignment_requested else None
+        new_assignee_id = None if assignee is None else assignee.id
+        changes_assignee = assignment_requested and new_assignee_id != card.assignee_id
+
+        if changes_assignee:
+            boards_service.lock_board(board_id)
+            board = boards_service.assert_board_access(user_id, board_id)
+            if not columns_service.lock_columns(board_id, [column_id]):
+                raise NotFoundError("Column not found")
+        card = _get_active_card(card_id, lock=True)
+        if card.column_id != column_id:
+            raise ConflictError("Resource changed, please retry")
+
+        if assignment_requested:
+            still_changes = new_assignee_id != card.assignee_id
+            if still_changes and not changes_assignee:
+                # Another request changed the assignee after the locks were chosen.
+                raise ConflictError("Resource changed, please retry")
+            changes_assignee = still_changes
+        if changes_assignee:
+            _authorize_assignment(board, user_id, card.assignee_id, new_assignee_id)
+
+        for field in _EDITABLE_FIELDS:
+            if field in data:
+                setattr(card, field, data[field])
+        if changes_assignee:
+            card.assignee_id = new_assignee_id
+            if assignee is not None:
+                _notify_assignment(board, card, user_id, assignee)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+    return card
+
+
+# --------------------------------------------------------------------------
+# R14 soft delete
+# --------------------------------------------------------------------------
+
+def delete_card(user_id: uuid.UUID, card_id: uuid.UUID) -> dict:
+    """Soft-delete a card (R14, DB-019). Never issues a SQL DELETE. The
+    administrator may delete any active card, a member only an unassigned card
+    or their own."""
+    from app.blueprints.boards import service as boards_service
+    from app.blueprints.columns import service as columns_service
+
+    try:
+        card = _get_active_card(card_id)
+        board_id = columns_service.get_column(card.column_id).board_id
+        board = boards_service.assert_board_access(user_id, board_id)
+        card = _get_active_card(card_id, lock=True)
+        if not boards_service.is_administrator(board, user_id) and card.assignee_id not in (
+            None,
+            user_id,
+        ):
+            raise ForbiddenError(_DELETE_FORBIDDEN)
+        card.deleted_at = utc_now()
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+    return {"id": card_id, "deleted": True}
