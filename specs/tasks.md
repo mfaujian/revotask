@@ -5,7 +5,7 @@
 | Document | `specs/tasks.md` |
 | Project | RevoTask |
 | Phase | Phase 4, implementation task planning |
-| Status | Proposed for human review. T-DOC-01 (Guideline Evaluation) is **COMPLETE**, and its evidence is in `docs/evidence/guideline-evaluation/` (see `results.md`). The remaining 46 tasks are **Planned** and have not started. No application implementation, migration, implementation test result or deployment evidence exists, and none is claimed here. The completed guideline-evaluation evidence is separate from implementation and deployment evidence, which remains pending. Defining a task in this file is not evidence that it was done. |
+| Status | Proposed for human review. T-DOC-01 (Guideline Evaluation) and T-ENV-01 (backend toolchain, driver and local databases) are **COMPLETE**. T-DOC-01 evidence is in `docs/evidence/guideline-evaluation/` (see `results.md`). The remaining 45 tasks are **Planned** and have not started. No application implementation, migration, implementation test result or deployment evidence exists, and none is claimed here. The completed guideline-evaluation evidence is separate from implementation and deployment evidence, which remains pending. Defining a task in this file is not evidence that it was done. |
 | Authority order | 1. `specs/requirements.md`. 2. `guidelines/*.md`. 3. `.kiro/steering/*.md` (bodies identical to the guidelines). 4. `specs/design.md`. This plan implements those documents. It changes none of them. |
 | Baseline | The approved design is the architecture baseline, including OA-1 to OA-6. The plan keeps its inventories unchanged: eight business blueprints, six models, 26 routes (R01 to R26), six pages (P1 to P6), three shared components, three hooks, the `apiClient` wrapper. |
 | Sources read | `specs/requirements.md` (130 requirements, 493 acceptance criteria), `specs/design.md`, `guidelines/backend.md`, `guidelines/frontend.md`, `guidelines/database.md`, `.kiro/steering/project.md`, `.kiro/steering/backend.md`, `.kiro/steering/frontend.md`, `.kiro/steering/database.md`, `specs/CHANGELOG.md` (searched for planning guidance, not edited), and the repository state described in Section 2. The original assignment text is not in the repository (open point U-7). |
@@ -38,7 +38,7 @@ This file turns the approved requirements and design into tasks that an engineer
 
 | Field | Meaning |
 | --- | --- |
-| Status | Evidence-based. A task is **Planned** until a real artifact proves a new state, and only then is it updated. In this version T-DOC-01 is **COMPLETE** (evidence: `docs/evidence/guideline-evaluation/results.md`) and every other task is **Planned**. |
+| Status | Evidence-based. A task is **Planned** until a real artifact proves a new state, and only then is it updated. In this version T-DOC-01 is **COMPLETE** (evidence: `docs/evidence/guideline-evaluation/results.md`), T-ENV-01 is **COMPLETE** (evidence: C-2 in the Confirmation log) and every other task is **Planned**. |
 | Type | Investigation, implementation, tests, deployment, evidence, documentation or audit. |
 | Purpose, Scope, Out of scope | Why the task exists, what it includes, what it explicitly excludes. |
 | Routes and pages | The Flask routes (R-IDs) and Next.js pages (P-IDs) the task implements or exercises, or the statement **Not route-specific**. This satisfies AC-NFR-TD-017.1. In backend tasks the routes are implemented by the task. In frontend tasks they are consumed. |
@@ -380,7 +380,7 @@ The design lists five confirmations that cannot be settled in a document (§14.3
 | ID | Confirmation | Resolved by | Gates | Status | Observed result |
 | --- | --- | --- | --- | --- | --- |
 | C-1 | The installed Next.js major version, which decides `proxy.ts` (Next.js 16) or `middleware.ts` (earlier). The design pre-approves both names. | T-ENV-02 | T-WEB-03 | PENDING | not yet observed |
-| C-2 | A PostgreSQL driver with a Python 3.14 build (psycopg 3 is the design's recommendation). | T-ENV-01 | T-API-01, T-API-02, T-API-03, T-ENV-03 | PENDING | not yet observed |
+| C-2 | A PostgreSQL driver with a Python 3.14 build (psycopg 3 is the design's recommendation). | T-ENV-01 | T-API-01, T-API-02, T-API-03, T-ENV-03 | RESOLVED | Observed in T-ENV-01 on macOS arm64 with Python 3.14.5 in `backend/.venv`: psycopg 3.3.9 with psycopg-binary 3.3.9, installed from a binary wheel (`--only-binary=:all:`). Connections through the `postgresql+psycopg` driver to `revotask_dev` and `revotask_test` on local PostgreSQL 18.4 both succeeded, using URLs held only in the git-ignored `backend/.env`. |
 | C-3 | The Jest and React Testing Library setup (`next/jest`, jsdom, `@testing-library/react`, `user-event`, `jest-dom`). Vitest is named in §12.6 as an alternative. | T-ENV-02 | Every frontend task that writes tests, T-WEB-01 onward | PENDING | not yet observed |
 | C-4 | The `server-only` package. | T-ENV-02 | T-WEB-03 | PENDING | not yet observed |
 | C-5 | Railway's builder support for Python 3.14 and its version-pinning mechanism. | T-ENV-03 | T-DEP-01 | PENDING | not yet observed |
@@ -418,12 +418,12 @@ These were found while planning. None changes an approved decision. They use the
 
 ## 8. Task catalogue
 
-All tasks except T-DOC-01 are **Planned**; T-DOC-01 is **COMPLETE**. Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
+All tasks except T-DOC-01 and T-ENV-01 are **Planned**; T-DOC-01 and T-ENV-01 are **COMPLETE**. Each task is written so that it can be executed on its own once its dependencies are met. Section 8.1 to 8.7 group the tasks by workstream.
 
 ### 8.1 Workstream ENV: environment and confirmations
 
 ### T-ENV-01: Backend toolchain, PostgreSQL driver and local databases
-- **Status:** Planned
+- **Status:** COMPLETE
 - **Type:** Investigation and environment setup
 - **Purpose:** Settle confirmation C-2 (a PostgreSQL driver with a Python 3.14 build) before any backend dependency is pinned, and give every backend task a development and a test database.
 - **Scope:** Create a Python 3.14 virtual environment under `backend/` (`.venv/` is already git-ignored). Install the stack libraries named in `.kiro/steering/project.md` (Flask, Flask-SQLAlchemy, Flask-Migrate, Flask-JWT-Extended, Marshmallow, Gunicorn, python-dotenv, pytest). Try psycopg 3 first, as the design recommends, and use the driver that actually installs on Python 3.14. Create a local development database and a separate test database whose name ends in `_test`. Produce the pinned dependency list that T-API-01 commits as `backend/requirements.txt`. Record the outcome in the Confirmation log (Section 6).
