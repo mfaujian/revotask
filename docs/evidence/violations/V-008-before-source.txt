@@ -1,0 +1,24 @@
+# V-008 before: source excerpt (backend/app/http.py). No schema or parser screens unstorable text.
+     1	"""Request body parsing and the success envelope."""
+     2
+     3	from flask import Response, jsonify, request
+     4
+     5	from app.errors import ValidationFailure
+     6
+     7
+     8	def json_body() -> dict:
+     9	    """Return the request JSON object or raise ValidationFailure."""
+    10	    if not request.is_json:
+    11	        raise ValidationFailure("Content-Type must be application/json")
+    12	    data = request.get_json(silent=True)
+    13	    if data is None:
+    14	        raise ValidationFailure("Request body must be valid JSON")
+    15	    if not isinstance(data, dict):
+    16	        raise ValidationFailure("Request body must be a JSON object")
+    17	    return data
+    18
+    19
+    20	def ok(data, status: int = 200) -> Response:
+    21	    response = jsonify({"data": data})
+    22	    response.status_code = status
+    23	    return response

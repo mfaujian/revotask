@@ -1,0 +1,19 @@
+# V-008 after: the same regression tests, then the full suite.
+$ .venv/bin/python -m pytest tests/foundation/test_unstorable_text.py -v
+tests/foundation/test_unstorable_text.py::test_register_name_returns_400[nul] PASSED [  7%]
+tests/foundation/test_unstorable_text.py::test_register_name_returns_400[surrogate] PASSED [ 14%]
+tests/foundation/test_unstorable_text.py::test_register_password_returns_400[nul] PASSED [ 21%]
+tests/foundation/test_unstorable_text.py::test_register_password_returns_400[surrogate] PASSED [ 28%]
+tests/foundation/test_unstorable_text.py::test_login_returns_400[nul] PASSED [ 35%]
+tests/foundation/test_unstorable_text.py::test_login_returns_400[surrogate] PASSED [ 42%]
+tests/foundation/test_unstorable_text.py::test_board_name_returns_400[nul] PASSED [ 50%]
+tests/foundation/test_unstorable_text.py::test_board_name_returns_400[surrogate] PASSED [ 57%]
+tests/foundation/test_unstorable_text.py::test_column_name_returns_400[nul] PASSED [ 64%]
+tests/foundation/test_unstorable_text.py::test_column_name_returns_400[surrogate] PASSED [ 71%]
+tests/foundation/test_unstorable_text.py::test_profile_name_returns_400[nul] PASSED [ 78%]
+tests/foundation/test_unstorable_text.py::test_profile_name_returns_400[surrogate] PASSED [ 85%]
+tests/foundation/test_unstorable_text.py::test_bad_text_in_a_nested_value_or_key_returns_400 PASSED [ 92%]
+tests/foundation/test_unstorable_text.py::test_deeply_nested_json_returns_400 PASSED [100%]
+======================== 14 passed, 2 warnings in 0.25s ========================
+$ .venv/bin/python -m pytest -q
+491 passed, 2 warnings in 7.16s

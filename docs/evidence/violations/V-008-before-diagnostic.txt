@@ -1,0 +1,35 @@
+# V-008 before: new regression tests run against the unfixed code (summary lines).
+$ .venv/bin/python -m pytest tests/foundation/test_unstorable_text.py -q
+E       assert 500 == 400
+ERROR    revotask:errors.py:101 Database error on POST /api/auth/register
+E       assert 500 == 400
+ERROR    revotask:errors.py:120 Unhandled exception on POST /api/auth/register
+E       assert 201 == 400
+E       assert 500 == 400
+ERROR    revotask:errors.py:120 Unhandled exception on POST /api/auth/register
+E       assert 500 == 400
+ERROR    revotask:errors.py:101 Database error on POST /api/boards
+E       assert 500 == 400
+ERROR    revotask:errors.py:120 Unhandled exception on POST /api/boards
+E       assert 500 == 400
+ERROR    revotask:errors.py:101 Database error on POST /api/boards/2ebe3ed4-b8f0-44fe-bb95-94d2095575d1/columns
+E       assert 500 == 400
+ERROR    revotask:errors.py:120 Unhandled exception on POST /api/boards/d1b9b762-8a71-4151-a0b0-084e1df0f195/columns
+E       assert 500 == 400
+ERROR    revotask:errors.py:101 Database error on PATCH /api/users/me
+E       assert 500 == 400
+ERROR    revotask:errors.py:120 Unhandled exception on PATCH /api/users/me
+E       assert 500 == 400
+ERROR    revotask:errors.py:120 Unhandled exception on POST /api/boards
+FAILED tests/foundation/test_unstorable_text.py::test_register_name_returns_400[nul]
+FAILED tests/foundation/test_unstorable_text.py::test_register_name_returns_400[surrogate]
+FAILED tests/foundation/test_unstorable_text.py::test_register_password_returns_400[nul]
+FAILED tests/foundation/test_unstorable_text.py::test_register_password_returns_400[surrogate]
+FAILED tests/foundation/test_unstorable_text.py::test_board_name_returns_400[nul]
+FAILED tests/foundation/test_unstorable_text.py::test_board_name_returns_400[surrogate]
+FAILED tests/foundation/test_unstorable_text.py::test_column_name_returns_400[nul]
+FAILED tests/foundation/test_unstorable_text.py::test_column_name_returns_400[surrogate]
+FAILED tests/foundation/test_unstorable_text.py::test_profile_name_returns_400[nul]
+FAILED tests/foundation/test_unstorable_text.py::test_profile_name_returns_400[surrogate]
+FAILED tests/foundation/test_unstorable_text.py::test_deeply_nested_json_returns_400
+11 failed, 3 passed, 2 warnings in 0.44s

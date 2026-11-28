@@ -1,6 +1,6 @@
 # AI Violation Report
 
-**Status: PENDING. Seven violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, and V-006 and V-007 from the Wave 1 frontend review. Later code-review phases and T-DOC-02 are outstanding.**
+**Status: PENDING. Eight violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, V-006 and V-007 from the Wave 1 frontend review, and V-008 from the review before T-API-10. Later code-review phases and T-DOC-02 are outstanding.**
 Application code now exists and is reviewed as tasks are completed. Each entry below was reproduced against the repository before it was corrected, and the before and after diagnostic output is preserved under `docs/evidence/violations/`. Later reviews (remaining backend and frontend tasks, T-API-16, T-WEB-15) will add entries, and T-DOC-02 will finalize this report.
 
 ## Purpose
@@ -112,3 +112,14 @@ Each entry records only events that really happened:
 - **Evidence:**
   - Before: `docs/evidence/violations/V-007-before-source.txt`, `docs/evidence/violations/V-007-before-diagnostic.txt`
   - After: `docs/evidence/violations/V-007-after-diagnostic.txt`
+### V-008
+- **Guideline violated:** BE-026 (Malformed payload handling): a request must never produce a 500 because of bad client input.
+- **Location:** `backend/app/http.py`, `json_body()`, used by every route with a JSON body.
+- **Offending code:** `data = request.get_json(silent=True)` followed only by a null check and an object check. Strings holding NUL or an unpaired surrogate passed schema validation, and very deep nesting raised `RecursionError`.
+- **Why it violates the guideline:** Valid JSON from a client reached PostgreSQL or the text encoder and became a 500.
+- **Reproduction (before):** New tests got 500 for a NUL or a surrogate in the registration, board, column and profile names, for a surrogate in the registration password, and for a 100,000-level nested body. A NUL in the registration password was accepted with 201, and login already answered 400.
+- **Fix:** `json_body()` turns `RecursionError` into a 400 and walks every key and value, iteratively, rejecting NUL and unpaired surrogates with a 400. The rule also applies to passwords. Query-string text is not read by `json_body()`, so the T-API-12 search schema has to apply the same rule.
+- **After:** All the new tests answer 400, and the full backend suite passes.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-008-before-source.txt`, `docs/evidence/violations/V-008-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-008-after-diagnostic.txt`
