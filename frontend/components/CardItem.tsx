@@ -3,6 +3,7 @@
 import DueDate from "./DueDate";
 import BaseBadge from "./shared/BaseBadge";
 import BaseButton from "./shared/BaseButton";
+import { isOverdue } from "../lib/cards";
 import { PRIORITY_BADGE_VARIANTS, PRIORITY_LABELS } from "../lib/constants";
 import type { CardDragProps } from "../hooks/useDragAndDrop";
 import type { Card } from "../types/api";
@@ -19,12 +20,6 @@ export interface CardItemProps {
   onOpen: (card: Card) => void;
   /** From useDragAndDrop. */
   dragProps?: CardDragProps;
-}
-
-function isOverdue(dueDate: string | null): boolean {
-  if (dueDate === null) return false;
-  const due = Date.parse(dueDate);
-  return !Number.isNaN(due) && due < Date.now();
 }
 
 export default function CardItem({ card, onOpen, dragProps }: CardItemProps) {

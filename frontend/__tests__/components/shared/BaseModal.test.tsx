@@ -111,6 +111,41 @@ describe("BaseModal overlay", () => {
   });
 });
 
+describe("stacked overlay dialogs", () => {
+  it("AC-NFR-UX-001.2, .3: only the top dialog handles Escape and holds focus", async () => {
+    const user = userEvent.setup();
+    const closeOuter = jest.fn();
+    function Stacked() {
+      const [inner, setInner] = useState(false);
+      return (
+        <>
+          <BaseModal title="Outer" onClose={closeOuter}>
+            <button type="button" onClick={() => setInner(true)}>Open inner</button>
+          </BaseModal>
+          <BaseModal title="Inner" open={inner} onClose={() => setInner(false)}>
+            <button type="button">Inner action</button>
+          </BaseModal>
+        </>
+      );
+    }
+    render(<Stacked />);
+    await user.click(screen.getByRole("button", { name: "Open inner" }));
+    const inner = screen.getByRole("dialog", { name: "Inner" });
+    for (let i = 0; i < 4; i += 1) {
+      await user.tab();
+      expect(inner).toContainElement(document.activeElement as HTMLElement);
+    }
+
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog", { name: "Inner" })).not.toBeInTheDocument();
+    expect(closeOuter).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Open inner" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(closeOuter).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("BaseModal page presentation", () => {
   it("design §8.5.1 (page presentation) has no dialog semantics, no close control and keeps a heading", () => {
     render(

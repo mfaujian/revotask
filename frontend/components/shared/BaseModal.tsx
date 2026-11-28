@@ -35,6 +35,10 @@ export type BaseModalProps = BaseModalOverlayProps | BaseModalPageProps;
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/** Open overlay dialogs, oldest first. Only the last one reacts to the keyboard, so a
+ *  confirmation opened over another dialog owns Escape and the focus trap. */
+const openDialogs: HTMLElement[] = [];
+
 const PANEL_CLASSES = "w-full max-w-lg rounded-lg border border-slate-300 bg-white p-6 text-slate-900 shadow-lg";
 
 function OverlayModal({ title, children, className, open = true, onClose }: BaseModalOverlayProps) {
@@ -62,7 +66,10 @@ function OverlayModal({ title, children, className, open = true, onClose }: Base
     const first = body?.querySelector<HTMLElement>(FOCUSABLE) ?? focusables()[0] ?? dialog;
     first.focus();
 
+    openDialogs.push(dialog);
+
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (openDialogs[openDialogs.length - 1] !== dialog) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onCloseRef.current();
@@ -93,6 +100,7 @@ function OverlayModal({ title, children, className, open = true, onClose }: Base
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      openDialogs.splice(openDialogs.indexOf(dialog), 1);
       document.body.style.overflow = previousOverflow;
       if (previouslyFocused && previouslyFocused.isConnected) previouslyFocused.focus();
     };
