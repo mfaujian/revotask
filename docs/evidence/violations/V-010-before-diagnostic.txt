@@ -1,0 +1,8 @@
+# V-010 before: WCAG contrast from the installed Tailwind palette
+slate-900 on #0a0a0a = 1.11
+slate-700 on #0a0a0a = 1.91
+slate-900 on white = 17.84
+
+# Chrome with the dark colour scheme, production build against a local stub
+== dark colour scheme, 1280px
+page background: rgb(10, 10, 10) | 'Boards' heading colour: lab(7.78673 1.82345 -15.0537)

@@ -1,6 +1,6 @@
 # AI Violation Report
 
-**Status: PENDING. Nine violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, V-006 and V-007 from the Wave 1 frontend review, V-008 from the review before T-API-10, and V-009 from the T-API-16 inspection. Later code-review phases and T-DOC-02 are outstanding.**
+**Status: PENDING. Eleven violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, V-006 and V-007 from the Wave 1 frontend review, V-008 from the review before T-API-10, V-009 from the T-API-16 inspection, and V-010 and V-011 from the T-WEB-14 accessibility pass. Later code-review phases and T-DOC-02 are outstanding.**
 Application code now exists and is reviewed as tasks are completed. Each entry below was reproduced against the repository before it was corrected, and the before and after diagnostic output is preserved under `docs/evidence/violations/`. Later reviews (remaining backend and frontend tasks, T-API-16, T-WEB-15) will add entries, and T-DOC-02 will finalize this report.
 
 ## Purpose
@@ -134,3 +134,25 @@ Each entry records only events that really happened:
 - **Evidence:**
   - Before: `docs/evidence/violations/V-009-before-source.txt`, `docs/evidence/violations/V-009-before-diagnostic.txt`
   - After: `docs/evidence/violations/V-009-after-diagnostic.txt`
+### V-010
+- **Guideline violated:** FE-041 (Accessible interactions): sufficient colour contrast (also AC-NFR-UX-003.5).
+- **Location:** `frontend/app/globals.css`, the `prefers-color-scheme: dark` block kept from the scaffold.
+- **Offending code:** `@media (prefers-color-scheme: dark) { :root { --background: #0a0a0a; --foreground: #ededed; } }`, while components colour their text `slate-900` or `slate-700` for a light background.
+- **Why it violates the guideline:** With a dark system theme, headings and text drawn on the page background were almost invisible: `slate-900` on `#0a0a0a` is 1.11:1 and `slate-700` is 1.91:1.
+- **Reproduction (before):** Chrome with the dark colour scheme showed the dashboard heading "Boards" barely visible.
+- **Fix:** Removed the dark override and declared `color-scheme: light`. The application has one light theme.
+- **After:** Under the dark colour scheme the page background is white. `slate-900` on white is 17.84:1.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-010-before-source.txt`, `V-010-before-diagnostic.txt`, `V-010-before-screenshot.png`
+  - After: `docs/evidence/violations/V-010-after-diagnostic.txt`, `V-010-after-screenshot.png`
+### V-011
+- **Guideline violated:** FE-040 (Responsive interface): touch targets are at least 44 by 44 px (also AC-NFR-UX-005.2).
+- **Location:** `frontend/components/LoginForm.tsx` (the "Register" link) and `RegisterForm.tsx` (the "Log in" link).
+- **Offending code:** `<Link ... className="font-medium text-blue-700 underline">`
+- **Why it violates the guideline:** The links measured 52 by 16 px and 38 by 16 px.
+- **Reproduction (before):** A Chrome measurement of every control at 375, 768 and 1280 px listed only these two as too small.
+- **Fix:** Both links are inline-flex with a minimum height and width of 44 px and a visible focus ring.
+- **After:** The same measurement lists no control under 44 by 44 px.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-011-before-source.txt`, `V-011-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-011-after-diagnostic.txt`

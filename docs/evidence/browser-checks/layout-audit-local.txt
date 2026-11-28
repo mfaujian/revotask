@@ -1,0 +1,44 @@
+# Local layout audit, fixed production build against a local API stub with sample data.
+# Automated measurement in headless Chrome; screenshots were reviewed by the AI assistant. Not a human manual check.
+
+== 375px, light
+/register: page overflow 0px | controls 5 | under 44px 0 | unlabelled 0
+/login: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0
+/: page overflow 0px | controls 8 | under 44px 0 | unlabelled 0
+/my-tasks: page overflow 0px | controls 8 | under 44px 0 | unlabelled 0
+/profile: page overflow 0px | controls 9 | under 44px 0 | unlabelled 0
+/boards/b1: page overflow 0px | controls 29 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+board with panels open: page overflow 0px | controls 31 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+notification panel open: page overflow 0px | controls 32 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+card detail dialog: page overflow 0px | controls 15 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+Add column dialog: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+New board dialog: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+
+== 768px, light
+/register: page overflow 0px | controls 5 | under 44px 0 | unlabelled 0
+/login: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0
+/: page overflow 0px | controls 8 | under 44px 0 | unlabelled 0
+/my-tasks: page overflow 0px | controls 8 | under 44px 0 | unlabelled 0
+/profile: page overflow 0px | controls 9 | under 44px 0 | unlabelled 0
+/boards/b1: page overflow 0px | controls 29 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+board with panels open: page overflow 0px | controls 31 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+notification panel open: page overflow 0px | controls 32 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+card detail dialog: page overflow 0px | controls 15 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+Add column dialog: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+New board dialog: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0 | board strip scrolls true, column width 288px
+
+== 1280px, light
+/register: page overflow 0px | controls 5 | under 44px 0 | unlabelled 0
+/login: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0
+/: page overflow 0px | controls 8 | under 44px 0 | unlabelled 0
+/my-tasks: page overflow 0px | controls 8 | under 44px 0 | unlabelled 0
+/profile: page overflow 0px | controls 9 | under 44px 0 | unlabelled 0
+/boards/b1: page overflow 0px | controls 29 | under 44px 0 | unlabelled 0 | board strip scrolls false, column width 288px
+board with panels open: page overflow 0px | controls 31 | under 44px 0 | unlabelled 0 | board strip scrolls false, column width 288px
+notification panel open: page overflow 0px | controls 32 | under 44px 0 | unlabelled 0 | board strip scrolls false, column width 288px
+card detail dialog: page overflow 0px | controls 15 | under 44px 0 | unlabelled 0 | board strip scrolls false, column width 288px
+Add column dialog: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0 | board strip scrolls false, column width 288px
+New board dialog: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0 | board strip scrolls false, column width 288px
+
+== dark colour scheme, 1280px
+page background: rgb(255, 255, 255) | 'Boards' heading colour: lab(7.78673 1.82345 -15.0537)

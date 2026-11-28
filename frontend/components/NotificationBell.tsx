@@ -46,6 +46,7 @@ export default function NotificationBell() {
           id={panelId}
           role="region"
           aria-label="Notification list"
+          aria-live="polite"
           className="fixed inset-x-4 z-40 mt-2 max-h-96 overflow-y-auto rounded-md border border-slate-300 bg-white p-2 shadow-lg sm:absolute sm:left-auto sm:right-0 sm:w-80"
         >
           {notifications === null ? (

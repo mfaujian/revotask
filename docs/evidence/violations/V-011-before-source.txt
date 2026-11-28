@@ -1,0 +1,7 @@
+# V-011 before: source excerpts
+frontend/components/RegisterForm.tsx-169-          Already have an account?{" "}
+frontend/components/RegisterForm.tsx:170:          <Link href="/login" className="font-medium text-blue-700 underline">
+frontend/components/RegisterForm.tsx-171-            Log in
+frontend/components/LoginForm.tsx-146-          No account yet?{" "}
+frontend/components/LoginForm.tsx:147:          <Link href="/register" className="font-medium text-blue-700 underline">
+frontend/components/LoginForm.tsx-148-            Register

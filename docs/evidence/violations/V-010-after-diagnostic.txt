@@ -1,0 +1,5 @@
+# V-010 after: Chrome with the dark colour scheme, fixed production build against a local stub
+== dark colour scheme, 1280px
+page background: rgb(255, 255, 255) | 'Boards' heading colour: lab(7.78673 1.82345 -15.0537)
+
+# All computed pairs of the light theme meet their minimum: docs/evidence/contrast-check.md

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
+/* One light theme. Component colours are chosen against a light background (FE-041), so
+   the browser is told not to apply a dark scheme. Contrast: docs/evidence/contrast-check.md. */
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -10,13 +13,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

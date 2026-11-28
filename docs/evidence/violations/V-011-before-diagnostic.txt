@@ -1,0 +1,17 @@
+# V-011 before: Chrome measurement of controls smaller than 44x44 px (production build, local stub)
+== 375px, light
+/register: page overflow 0px | controls 5 | under 44px 1 | unlabelled 0
+    small: a "Log in" 38x16
+/login: page overflow 0px | controls 4 | under 44px 1 | unlabelled 0
+    small: a "Register" 52x16
+== 768px, light
+/register: page overflow 0px | controls 5 | under 44px 1 | unlabelled 0
+    small: a "Log in" 38x16
+/login: page overflow 0px | controls 4 | under 44px 1 | unlabelled 0
+    small: a "Register" 52x16
+== 1280px, light
+/register: page overflow 0px | controls 5 | under 44px 1 | unlabelled 0
+    small: a "Log in" 38x16
+/login: page overflow 0px | controls 4 | under 44px 1 | unlabelled 0
+    small: a "Register" 52x16
+== dark colour scheme, 1280px

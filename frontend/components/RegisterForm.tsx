@@ -167,7 +167,7 @@ export default function RegisterForm() {
         </form>
         <p className="mt-4 text-sm">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-blue-700 underline">
+          <Link href="/login" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-1 font-medium text-blue-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
             Log in
           </Link>
         </p>

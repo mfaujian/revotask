@@ -1,0 +1,11 @@
+# V-011 after: Chrome measurement, fixed build
+== 375px, light
+/register: page overflow 0px | controls 5 | under 44px 0 | unlabelled 0
+/login: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0
+== 768px, light
+/register: page overflow 0px | controls 5 | under 44px 0 | unlabelled 0
+/login: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0
+== 1280px, light
+/register: page overflow 0px | controls 5 | under 44px 0 | unlabelled 0
+/login: page overflow 0px | controls 4 | under 44px 0 | unlabelled 0
+== dark colour scheme, 1280px
