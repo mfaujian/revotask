@@ -1,4 +1,4 @@
-"""Request and response schemas for cards R12 to R15 (design 7.2 to 7.4)."""
+"""Request and response schemas for cards R12 to R16 (design 7.2 to 7.4)."""
 import math
 import uuid
 from datetime import timezone
@@ -19,6 +19,7 @@ from app.models import CardPriority
 TITLE_MIN, TITLE_MAX = 1, 200
 DESCRIPTION_MAX = 5000
 EMAIL_MAX = 254
+SEARCH_MIN, SEARCH_MAX = 1, 100
 
 
 def _parse_uuid(value: str, message: str) -> uuid.UUID:
@@ -128,6 +129,37 @@ class CardDeleteSchema(Schema):
         unknown = RAISE
 
 
+class CardQuerySchema(Schema):
+    """R16 query string, in exactly one of two modes: ``assignee=me`` alone, or
+    ``board_id`` with ``search`` (design 7.3). A user id is never accepted (BE-022).
+
+    Load it with ``request.args.to_dict(flat=False)`` so a repeated parameter is
+    seen and rejected."""
+
+    class Meta:
+        unknown = RAISE
+
+    assignee = fields.String(validate=validate.Equal("me", error="Must be 'me'."))
+    board_id = fields.UUID()
+    search = fields.String(validate=validate.Length(min=SEARCH_MIN, max=SEARCH_MAX))
+
+    @pre_load
+    def single_values(self, data, **kwargs):
+        if any(len(values) != 1 for values in data.values()):
+            raise ValidationError("Each query parameter may be given once")
+        data = {key: values[0] for key, values in data.items()}
+        if "search" in data:
+            if "\x00" in data["search"]:  # query text bypasses json_body() (BE-026)
+                raise ValidationError({"search": ["Contains characters that are not allowed"]})
+            data["search"] = data["search"].strip()
+        return data
+
+    @validates_schema(pass_original=True)
+    def exactly_one_mode(self, data, original_data, **kwargs):
+        if set(original_data) not in ({"assignee"}, {"board_id", "search"}):
+            raise ValidationError("Use assignee=me, or board_id together with search")
+
+
 class _UtcDateTime(fields.DateTime):
     """ISO 8601 with a +00:00 offset whatever the database session time zone."""
 
@@ -151,6 +183,14 @@ class CardSchema(Schema):
     completed_at = _UtcDateTime(dump_only=True, allow_none=True)
     created_at = _UtcDateTime(dump_only=True)
     updated_at = _UtcDateTime(dump_only=True)
+
+
+class CardWithBoardSchema(CardSchema):
+    """The ``CardWithBoard`` response of R16."""
+
+    board_id = fields.UUID(dump_only=True)
+    board_name = fields.String(dump_only=True)
+    column_name = fields.String(dump_only=True)
 
 
 class CardDeleteResultSchema(Schema):

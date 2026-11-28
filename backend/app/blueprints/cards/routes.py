@@ -1,4 +1,4 @@
-"""R12 to R15: card create, update, soft delete and move. Routes only parse, call and serialize."""
+"""R12 to R16: card create, update, soft delete, move and listing. Routes only parse, call and serialize."""
 import uuid
 
 from flask import request
@@ -12,14 +12,29 @@ from .schema import (
     CardDeleteResultSchema,
     CardDeleteSchema,
     CardPositionSchema,
+    CardQuerySchema,
     CardSchema,
     CardUpdateSchema,
+    CardWithBoardSchema,
     parse_card_id,
     parse_column_id,
 )
 
 _card_schema = CardSchema()
 _delete_result_schema = CardDeleteResultSchema()
+_cards_with_board_schema = CardWithBoardSchema(many=True)
+
+
+@bp.get("/cards")
+@jwt_required()
+def list_cards():
+    query = CardQuerySchema().load(request.args.to_dict(flat=False))
+    user_id = uuid.UUID(get_jwt_identity())
+    if "assignee" in query:
+        cards = service.list_assigned_cards(user_id)
+    else:
+        cards = service.search_cards(user_id, query["board_id"], query["search"])
+    return ok(_cards_with_board_schema.dump(cards))
 
 
 @bp.post("/columns/<column_id>/cards")

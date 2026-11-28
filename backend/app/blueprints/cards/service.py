@@ -1,4 +1,4 @@
-"""Card business logic: the active-card helpers (5.8) and R12 to R15 (design 4.3 to 4.6)."""
+"""Card business logic: the active-card helpers (5.8) and R12 to R16 (design 4.3 to 4.6)."""
 import uuid
 
 from sqlalchemy import ColumnElement, Select, func, or_, select
@@ -7,6 +7,7 @@ from app.clock import utc_now
 from app.errors import ConflictError, ForbiddenError, NotFoundError, ValidationFailure
 from app.extensions import db
 from app.models import Board, Card, NotificationType, User
+from app.models import Column as BoardColumn
 
 # Card order sequence only. Never shared with the column sequence (OA-4, DB-013).
 CARD_ORDER_SPACING = 1024.0
@@ -102,6 +103,71 @@ def _notify(
             recipient_is_assignee=recipient_id == card.assignee_id,
             assignee_name=assignee_name,
         )
+
+
+# --------------------------------------------------------------------------
+# R16 assigned listing and search (read-only: neither commits)
+# --------------------------------------------------------------------------
+
+def _active_cards_with_board_select() -> Select:
+    """Active cards with their board id, board name and column name, in one statement."""
+    return (
+        active_cards_select()
+        .add_columns(
+            Board.id.label("board_id"),
+            Board.name.label("board_name"),
+            BoardColumn.name.label("column_name"),
+        )
+        .join(BoardColumn, BoardColumn.id == Card.column_id)
+        .join(Board, Board.id == BoardColumn.board_id)
+    )
+
+
+def _card_with_board(row) -> dict:
+    card, board_id, board_name, column_name = row
+    values = {column.key: getattr(card, column.key) for column in Card.__table__.columns}
+    return {**values, "board_id": board_id, "board_name": board_name, "column_name": column_name}
+
+
+def list_assigned_cards(user_id: uuid.UUID) -> list[dict]:
+    """The caller's active assigned cards (R16, ``assignee=me``) on boards the
+    caller may access, in one statement (design 5.7)."""
+    from app.blueprints.boards import service as boards_service
+
+    accessible_ids = (
+        boards_service.accessible_boards(user_id).with_only_columns(Board.id).correlate(None)
+    )
+    statement = (
+        _active_cards_with_board_select()
+        .where(Card.assignee_id == user_id, Board.id.in_(accessible_ids))
+        .order_by(Board.name, Board.id, BoardColumn.order, Card.order, Card.id)
+    )
+    return [_card_with_board(row) for row in db.session.execute(statement)]
+
+
+def _escape_like(term: str) -> str:
+    """Make ``\\``, ``%`` and ``_`` literal characters of a LIKE pattern."""
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def search_cards(user_id: uuid.UUID, board_id: uuid.UUID, term: str) -> list[dict]:
+    """Case-insensitive search of one board's active cards on title and description
+    (R16). The pattern is a bound parameter, never part of the SQL text (BE-027)."""
+    from app.blueprints.boards import service as boards_service
+    boards_service.assert_board_access(user_id, board_id)
+    pattern = f"%{_escape_like(term)}%"
+    statement = (
+        _active_cards_with_board_select()
+        .where(
+            Board.id == board_id,
+            or_(
+                Card.title.ilike(pattern, escape="\\"),
+                Card.description.ilike(pattern, escape="\\"),
+            ),
+        )
+        .order_by(BoardColumn.order, Card.order, Card.id)
+    )
+    return [_card_with_board(row) for row in db.session.execute(statement)]
 
 
 # --------------------------------------------------------------------------
