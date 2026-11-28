@@ -3,6 +3,7 @@ import uuid
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import joinedload
+from sqlalchemy.orm.strategy_options import Load
 
 from app.errors import ForbiddenError, NotFoundError
 from app.extensions import db
@@ -20,7 +21,7 @@ def _page_offset(page: int, per_page: int) -> int:
     return min((page - 1) * per_page, BIGINT_MAX)
 
 
-def _with_board():
+def _with_board() -> Load:
     """Load the card and its column in the same statement, so ``board_id``
     needs no lazy load (DB-005)."""
     return joinedload(Notification.card).joinedload(Card.column)

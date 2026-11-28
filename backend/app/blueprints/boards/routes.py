@@ -1,4 +1,4 @@
-"""R03 to R07: board create, list, read, rename and delete. Routes only parse, call and serialize."""
+"""R03 to R07: board create, list, read, rename and delete. Routes only parse and call."""
 import uuid
 
 from flask_jwt_extended import get_jwt_identity, jwt_required

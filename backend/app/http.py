@@ -4,6 +4,30 @@ from flask import Response, jsonify, request
 
 from app.errors import ValidationFailure
 
+# The acting user comes only from the verified token (BE-022).
+ACTOR_FIELDS = ("user_id", "owner_id", "author_id")
+# Two criteria say a supplied user id is *ignored* on one route, against the general
+# 400 of AC-NFR-SEC-003.1. The specific criterion is followed there. The value is
+# never read either way.
+_QUERY_AND_BODY_IGNORED = {"users.get_me"}  # AC-FR-USR-001.2 (R24)
+_BODY_IGNORED = {"cards.list_cards"}      # AC-FR-CRD-006.5 (R16; its query is validated)
+
+
+def reject_actor_fields() -> None:
+    """400 for an actor field in the query string or in a JSON object body, on every
+    route, including routes that read no query or body (AC-NFR-SEC-003.1)."""
+    if request.endpoint in _QUERY_AND_BODY_IGNORED:
+        return
+    body = None
+    if request.is_json and request.endpoint not in _BODY_IGNORED:
+        try:
+            body = request.get_json(silent=True)
+        except RecursionError:
+            raise ValidationFailure("Request body is nested too deeply") from None
+    for field in ACTOR_FIELDS:
+        if field in request.args or (isinstance(body, dict) and field in body):
+            raise ValidationFailure(f"{field}: Unknown field.")
+
 
 def json_body() -> dict:
     """Return the request JSON object or raise ValidationFailure."""

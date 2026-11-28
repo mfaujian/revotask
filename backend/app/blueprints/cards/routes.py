@@ -1,4 +1,4 @@
-"""R12 to R16: card create, update, soft delete, move and listing. Routes only parse, call and serialize."""
+"""R12 to R16: card create, update, soft delete, move and listing. Routes only parse and call."""
 import uuid
 
 from flask import request

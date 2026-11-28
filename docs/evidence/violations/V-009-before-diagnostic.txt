@@ -1,0 +1,28 @@
+# V-009 before: inspection tests against the unfixed code.
+$ .venv/bin/python -m pytest -vv tests/foundation/test_architecture.py -k be_035
+tests/foundation/test_architecture.py::test_service_signatures_have_type_hints_be_035 FAILED [ 50%]
+tests/foundation/test_architecture.py::test_source_lines_are_within_99_characters_without_trailing_space_be_035 FAILED [100%]
+E       AssertionError: assert ['cards._card_with_board', 'notifications._with_board'] == []
+E
+E         Left contains 2 more items, first extra item: 'cards._card_with_board'
+E
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     'cards._card_with_board',
+E         +     'notifications._with_board',
+E         + ]
+E       AssertionError: assert ['blueprints/cards/routes.py:1', 'blueprints/users/schema.py:4', 'blueprints/boards/routes.py:1'] == []
+E
+E         Left contains 3 more items, first extra item: 'blueprints/cards/routes.py:1'
+E
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     'blueprints/cards/routes.py:1',
+E         +     'blueprints/users/schema.py:4',
+E         +     'blueprints/boards/routes.py:1',
+E         + ]
+FAILED tests/foundation/test_architecture.py::test_service_signatures_have_type_hints_be_035 - AssertionError: assert ['cards._card_with_board', 'notifications._with_board'] == []
+FAILED tests/foundation/test_architecture.py::test_source_lines_are_within_99_characters_without_trailing_space_be_035 - AssertionError: assert ['blueprints/cards/routes.py:1', 'blueprints/users/schema.py:4', 'blueprints/boards/routes.py:1'] == []
+================= 2 failed, 25 deselected, 2 warnings in 0.16s =================

@@ -1,7 +1,7 @@
 """Card business logic: the active-card helpers (5.8) and R12 to R16 (design 4.3 to 4.6)."""
 import uuid
 
-from sqlalchemy import ColumnElement, Select, delete, func, or_, select
+from sqlalchemy import ColumnElement, Row, Select, delete, func, or_, select
 
 from app.clock import utc_now
 from app.errors import ConflictError, ForbiddenError, NotFoundError, ValidationFailure
@@ -159,7 +159,7 @@ def _active_cards_with_board_select() -> Select:
     )
 
 
-def _card_with_board(row) -> dict:
+def _card_with_board(row: Row) -> dict:
     card, board_id, board_name, column_name = row
     values = {column.key: getattr(card, column.key) for column in Card.__table__.columns}
     return {**values, "board_id": board_id, "board_name": board_name, "column_name": column_name}

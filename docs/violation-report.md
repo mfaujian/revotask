@@ -1,6 +1,6 @@
 # AI Violation Report
 
-**Status: PENDING. Eight violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, V-006 and V-007 from the Wave 1 frontend review, and V-008 from the review before T-API-10. Later code-review phases and T-DOC-02 are outstanding.**
+**Status: PENDING. Nine violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, V-006 and V-007 from the Wave 1 frontend review, V-008 from the review before T-API-10, and V-009 from the T-API-16 inspection. Later code-review phases and T-DOC-02 are outstanding.**
 Application code now exists and is reviewed as tasks are completed. Each entry below was reproduced against the repository before it was corrected, and the before and after diagnostic output is preserved under `docs/evidence/violations/`. Later reviews (remaining backend and frontend tasks, T-API-16, T-WEB-15) will add entries, and T-DOC-02 will finalize this report.
 
 ## Purpose
@@ -123,3 +123,14 @@ Each entry records only events that really happened:
 - **Evidence:**
   - Before: `docs/evidence/violations/V-008-before-source.txt`, `docs/evidence/violations/V-008-before-diagnostic.txt`
   - After: `docs/evidence/violations/V-008-after-diagnostic.txt`
+### V-009
+- **Guideline violated:** BE-035 (Python code style): follow PEP 8 and add type hints to service function signatures.
+- **Location:** `backend/app/blueprints/notifications/service.py` (`_with_board`), `backend/app/blueprints/cards/service.py` (`_card_with_board`), and one line each in `boards/routes.py`, `cards/routes.py` and `users/schema.py`.
+- **Offending code:** `def _with_board():` had no return type, `def _card_with_board(row) -> dict:` had no parameter type, and three lines were 100 to 108 characters long.
+- **Why it violates the guideline:** The signatures lacked hints, and the lines exceeded 99 characters, the longest limit PEP 8 lets a team adopt. No linter is in the approved stack, so the project had no earlier check.
+- **Reproduction (before):** The two new inspection tests in `backend/tests/foundation/test_architecture.py` failed and listed the items.
+- **Fix:** Added the `Load` and `Row` type hints and shortened or wrapped the three lines. Behaviour is unchanged.
+- **After:** Both inspection tests and the full backend suite pass.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-009-before-source.txt`, `docs/evidence/violations/V-009-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-009-after-diagnostic.txt`

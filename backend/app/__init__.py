@@ -7,7 +7,7 @@ from flask import Flask, request
 from app.config import load_config
 from app.errors import register_error_handlers, register_jwt_callbacks
 from app.extensions import db, jwt, migrate
-from app.http import ok
+from app.http import ok, reject_actor_fields
 
 logger = logging.getLogger("revotask")
 
@@ -79,6 +79,7 @@ def create_app(config_name: str | None = None) -> Flask:
     register_error_handlers(app)
     _register_request_logging(app)
     _register_cors(app)
+    app.before_request(reject_actor_fields)
 
     # 7. Blueprints.
     from app.blueprints.analytics import bp as analytics_bp

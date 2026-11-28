@@ -1,0 +1,8 @@
+# V-009 before: source excerpts
+## service signatures without complete type hints
+backend/app/blueprints/notifications/service.py:23:def _with_board():
+backend/app/blueprints/cards/service.py:162:def _card_with_board(row) -> dict:
+## lines longer than 99 characters (file:line:length)
+backend/app/blueprints/boards/routes.py:1:101: """R03 to R07: board create, list, read, rename and delete. Routes only parse, call and serialize."""
+backend/app/blueprints/cards/routes.py:1:108: """R12 to R16: card create, update, soft delete, move and listing. Routes only parse, call and serialize."""
+backend/app/blueprints/users/schema.py:4:100: from marshmallow import RAISE, Schema, ValidationError, fields, pre_load, validate, validates_schema

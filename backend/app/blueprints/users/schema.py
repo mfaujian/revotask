@@ -1,7 +1,15 @@
 """Request and response schemas for the profile routes R24 and R25."""
 from datetime import timezone
 
-from marshmallow import RAISE, Schema, ValidationError, fields, pre_load, validate, validates_schema
+from marshmallow import (
+    RAISE,
+    Schema,
+    ValidationError,
+    fields,
+    pre_load,
+    validate,
+    validates_schema,
+)
 
 EMAIL_MAX = 254
 NAME_MIN, NAME_MAX = 1, 100
