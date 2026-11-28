@@ -1,0 +1,6 @@
+# T-WEB-12: Chrome check of the production build against a local API stub (sample data, real 30 s timers).
+bell label 'Notifications, 27 unread': true | badge text: Notifications 9+ | polls after load: 1
+panel at 375 px: x=16 width=343 inside viewport: true
+selected: optimistic count 26 | path: /boards/b1 | R22 sent: true
+failing polls over 66 s: requests: 2 | error toast appearances: 1 | max at once: 1 | toast still on screen now: 0 | last count kept: true
+after logout, polls in 32 s: 0 | bell present: 0

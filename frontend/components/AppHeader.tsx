@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import BaseButton from "./shared/BaseButton";
 import CreateBoardForm from "./CreateBoardForm";
+import NotificationBell from "./NotificationBell";
 
 /**
  * Header for every page (design §8.2). Renders nothing for a visitor.
- * "New board" is filled by T-WEB-05. The NotificationBell slot is filled by T-WEB-12.
+ * "New board" is T-WEB-05. NotificationBell (T-WEB-12) is mounted only for a signed-in user.
  */
 
 const LINK_CLASSES =
@@ -35,7 +36,7 @@ export default function AppHeader() {
       </nav>
       <div className="ml-auto flex flex-wrap items-center gap-2">
         <CreateBoardForm triggerLabel="New board" triggerVariant="secondary" />
-        {/* Slot: NotificationBell (T-WEB-12). */}
+        <NotificationBell />
         <span className="text-sm text-slate-900">{user.name}</span>
         <BaseButton
           variant="secondary"
