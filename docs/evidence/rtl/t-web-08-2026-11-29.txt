@@ -1,0 +1,66 @@
+# T-WEB-08: frontend gate. Date: 2026-11-29T03:05:48+0700. No API URL variables set.
+
+$ npx --no-install next typegen
+Generating route types...
+✓ Types generated successfully
+exit=0
+
+$ npx --no-install tsc --noEmit
+exit=0
+
+$ npm run lint
+
+> frontend@0.1.0 lint
+> eslint
+
+exit=0
+
+$ npm test
+
+> frontend@0.1.0 test
+> jest --passWithNoTests
+
+
+Test Suites: 37 passed, 37 total
+Tests:       284 passed, 284 total
+Snapshots:   0 total
+Time:        1.498 s, estimated 2 s
+Ran all test suites.
+exit=0
+
+$ npm run build
+
+> frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 12ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 328ms
+  Running TypeScript ...
+  Finished TypeScript in 744ms ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/8) ...
+  Generating static pages using 9 workers (2/8)
+  Generating static pages using 9 workers (4/8)
+  Generating static pages using 9 workers (6/8)
+✓ Generating static pages using 9 workers (8/8) in 63ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /boards/[id]
+├ ƒ /login
+├ ƒ /my-tasks
+├ ƒ /profile
+└ ƒ /register
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand
+
+exit=0
+gate_failed=0

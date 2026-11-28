@@ -21,14 +21,23 @@ export interface BoardColumnProps {
   column: ColumnWithCards;
   onCreateCard: (columnId: string, input: CreateCardInput) => Promise<boolean>;
   onOpenCard: (card: Card) => void;
+  /** While searching: only these cards are shown. Counts and the WIP warning use all cards. */
+  visibleCardIds?: ReadonlySet<string>;
   /** From useDragAndDrop. */
   dragAndDrop?: Pick<UseDragAndDropResult, "dragOverColumnId" | "getCardDragProps" | "getColumnDropProps">;
 }
 
-export default function BoardColumn({ column, onCreateCard, onOpenCard, dragAndDrop }: BoardColumnProps) {
+export default function BoardColumn({
+  column,
+  onCreateCard,
+  onOpenCard,
+  visibleCardIds,
+  dragAndDrop,
+}: BoardColumnProps) {
   const [adding, setAdding] = useState(false);
   const cards = [...column.cards].sort((a, b) => a.order - b.order);
   const overWip = cards.length > WIP_LIMIT;
+  const shown = visibleCardIds ? cards.filter((card) => visibleCardIds.has(card.id)) : cards;
   const headingId = `column-${column.id}-heading`;
   const isDropTarget = dragAndDrop?.dragOverColumnId === column.id;
 
@@ -69,12 +78,13 @@ export default function BoardColumn({ column, onCreateCard, onOpenCard, dragAndD
       ) : (
         <>
           <ul className="flex flex-col gap-2">
-            {cards.map((card) => (
+            {shown.map((card) => (
               <li key={card.id}>
                 <CardItem card={card} onOpen={onOpenCard} dragProps={dragAndDrop?.getCardDragProps(card)} />
               </li>
             ))}
           </ul>
+          {shown.length === 0 ? <p className="text-sm text-slate-700">No matching cards</p> : null}
           <div>{addButton}</div>
         </>
       )}
