@@ -1,6 +1,6 @@
 # AI Violation Report
 
-**Status: PENDING. Eleven violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, V-006 and V-007 from the Wave 1 frontend review, V-008 from the review before T-API-10, V-009 from the T-API-16 inspection, and V-010 and V-011 from the T-WEB-14 accessibility pass. Later code-review phases and T-DOC-02 are outstanding.**
+**Status: PENDING. Twelve violations recorded: V-001 to V-003 from the T-API-01 review, V-004 and V-005 from the T-API-04 review, V-006 and V-007 from the Wave 1 frontend review, V-008 from the review before T-API-10, V-009 from the T-API-16 inspection, V-010 and V-011 from the T-WEB-14 accessibility pass, and V-012 from the T-INT-01 integration check. Later code-review phases and T-DOC-02 are outstanding.**
 Application code now exists and is reviewed as tasks are completed. Each entry below was reproduced against the repository before it was corrected, and the before and after diagnostic output is preserved under `docs/evidence/violations/`. Later reviews (remaining backend and frontend tasks, T-API-16, T-WEB-15) will add entries, and T-DOC-02 will finalize this report.
 
 ## Purpose
@@ -156,3 +156,14 @@ Each entry records only events that really happened:
 - **Evidence:**
   - Before: `docs/evidence/violations/V-011-before-source.txt`, `V-011-before-diagnostic.txt`
   - After: `docs/evidence/violations/V-011-after-diagnostic.txt`
+### V-012
+- **Guideline violated:** FE-012 (Route protection): never show private UI to a logged-out user (also AC-FR-FE-001.2).
+- **Location:** `frontend/app/profile/page.tsx`.
+- **Offending code:** `export default function ProfilePage() { return <ProfileForm />; }`, with no session check. The route guard only reads the token's expiry.
+- **Why it violates the guideline:** With a cookie whose expiry is in the future but which Flask rejects, `/profile` stayed open and showed an empty profile form whose "Save changes" did nothing. The other protected pages fetch data and so redirected.
+- **Reproduction (before):** The local full-stack walkthrough failed its `/profile` rejected-token step: the browser stayed on `/profile`.
+- **Fix:** The page calls the cached `getCurrentUser()`, which the root layout already uses, and redirects to `/login?reason=expired` when it returns null. No extra request is made.
+- **After:** The same step passes: the browser ends on the login page with the expired notice and the cookie is deleted.
+- **Evidence:**
+  - Before: `docs/evidence/violations/V-012-before-source.txt`, `V-012-before-diagnostic.txt`
+  - After: `docs/evidence/violations/V-012-after-diagnostic.txt`

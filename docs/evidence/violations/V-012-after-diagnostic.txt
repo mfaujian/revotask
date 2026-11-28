@@ -1,0 +1,6 @@
+# V-012 after: same walkthrough, fixed production build
+PASS rejected token (server 401) on / ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /my-tasks ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /boards/00000000-0000-4000-8000-000000000001 ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /profile ends on the login page with the expired notice and no cookie
+24/24 steps passed

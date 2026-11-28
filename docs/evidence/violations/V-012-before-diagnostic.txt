@@ -1,0 +1,6 @@
+# V-012 before: Chrome walkthrough, real Flask API (test database) and production Next.js.
+# Cookie: unexpired but signed with the wrong key, so Flask answers 401.
+PASS rejected token (server 401) on / ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /my-tasks ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /boards/00000000-0000-4000-8000-000000000001 ends on the login page with the expired notice and no cookie
+FAIL rejected token (server 401) on /profile ends on the login page with the expired notice and no cookie :: expect(page).toHaveURL(expected) failed |  | Expected pattern: /\/login/ | Received string:  "http://localhost:3100/profile"

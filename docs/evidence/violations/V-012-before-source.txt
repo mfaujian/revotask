@@ -1,0 +1,8 @@
+# V-012 before: source excerpt (frontend/app/profile/page.tsx). The page makes no session check.
+     1	import ProfileForm from "../../components/ProfileForm";
+     2
+     3	export const metadata = { title: "Profile | RevoTask" };
+     4
+     5	export default function ProfilePage() {
+     6	  return <ProfileForm />;
+     7	}

@@ -1,0 +1,212 @@
+# T-INT-01 and T-VER-01: local full-stack walkthrough, 2026-11-29.
+# Real Flask development server (testing configuration, disposable database revotask_test), real Next.js app.
+# The walkthrough script is temporary and not committed.
+
+## First run, production build, Google Chrome (before the V-012 fix)
+PASS guard: without a cookie /, /boards/<id>, /my-tasks and /profile end on /login
+PASS guard: an expired cookie goes to /login and is deleted
+PASS rejected token (server 401) on / ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /my-tasks ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /boards/00000000-0000-4000-8000-000000000001 ends on the login page with the expired notice and no cookie
+FAIL rejected token (server 401) on /profile ends on the login page with the expired notice and no cookie :: expect(page).toHaveURL(expected) failed |  | Expected pattern: /\/login/ | Received string:  "http://localhost:3100/profile"
+PASS register through the UI (R01), then a duplicate email shows the 409 message
+PASS wrong password shows the backend message and stays on /login
+PASS login (R02) sets an HttpOnly cookie and shows the empty dashboard
+PASS create a board (R03) and see the three default columns from the server render (R05)
+PASS create a column (R08) and cards (R12) with a due date shown in local time
+PASS C-6: locator.dragTo moves a card (R15) and it stays after a reload
+PASS drag onto the top half of a card inserts before it, within one column
+PASS search (R16) shows matches only and restores the board
+PASS card detail: edit (R13), comments (R17 to R19) and keyboard move
+PASS reorder columns (R11) persists
+PASS 409 messages: a column and a board with cards cannot be deleted
+PASS add a member by email (R13): the member sees the board and gets a notification (R21, R22)
+PASS My Tasks (R16 assignee=me) with Next Up for the member
+PASS profile update (R25) persists and a taken email shows the 409 at the field
+PASS Done column: completion shows in analytics (R23) from the server
+PASS remove member (sequential R13): access is revoked
+PASS delete cards (R14), then the column (R10) and the board (R07)
+PASS logout clears the session; protected pages redirect again
+
+routes called from the browser:
+  DELETE /boards/:id
+  DELETE /cards/:id
+  DELETE /columns/:id
+  GET /boards/:id
+  GET /boards/:id/analytics
+  GET /cards/:id/comments
+  GET /cards?board_id=:id&search=
+  GET /notifications?page=1&per_page=10
+  PATCH /boards/:id/columns/reorder
+  PATCH /cards/:id
+  PATCH /cards/:id/position
+  PATCH /comments/:id
+  PATCH /notifications/:id/read
+  PATCH /users/me
+  POST /auth/login
+  POST /auth/register
+  POST /boards
+  POST /boards/:id/columns
+  POST /cards/:id/comments
+  POST /columns/:id/cards
+uncaught page errors: 0 []
+native dialogs raised: 0
+
+23/24 steps passed
+
+## Production build (npm run build, npm start), Google Chrome, fixed
+PASS guard: without a cookie /, /boards/<id>, /my-tasks and /profile end on /login
+PASS guard: an expired cookie goes to /login and is deleted
+PASS rejected token (server 401) on / ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /my-tasks ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /boards/00000000-0000-4000-8000-000000000001 ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /profile ends on the login page with the expired notice and no cookie
+PASS register through the UI (R01), then a duplicate email shows the 409 message
+PASS wrong password shows the backend message and stays on /login
+PASS login (R02) sets an HttpOnly cookie and shows the empty dashboard
+PASS create a board (R03) and see the three default columns from the server render (R05)
+PASS create a column (R08) and cards (R12) with a due date shown in local time
+PASS C-6: locator.dragTo moves a card (R15) and it stays after a reload
+PASS drag onto the top half of a card inserts before it, within one column
+PASS search (R16) shows matches only and restores the board
+PASS card detail: edit (R13), comments (R17 to R19) and keyboard move
+PASS reorder columns (R11) persists
+PASS 409 messages: a column and a board with cards cannot be deleted
+PASS add a member by email (R13): the member sees the board and gets a notification (R21, R22)
+PASS My Tasks (R16 assignee=me) with Next Up for the member
+PASS profile update (R25) persists and a taken email shows the 409 at the field
+PASS Done column: completion shows in analytics (R23) from the server
+PASS remove member (sequential R13): access is revoked
+PASS delete cards (R14), then the column (R10) and the board (R07)
+PASS logout clears the session; protected pages redirect again
+
+routes called from the browser:
+  DELETE /boards/:id
+  DELETE /cards/:id
+  DELETE /columns/:id
+  GET /boards/:id
+  GET /boards/:id/analytics
+  GET /cards/:id/comments
+  GET /cards?board_id=:id&search=
+  GET /notifications?page=1&per_page=10
+  PATCH /boards/:id/columns/reorder
+  PATCH /cards/:id
+  PATCH /cards/:id/position
+  PATCH /comments/:id
+  PATCH /notifications/:id/read
+  PATCH /users/me
+  POST /auth/login
+  POST /auth/register
+  POST /boards
+  POST /boards/:id/columns
+  POST /cards/:id/comments
+  POST /columns/:id/cards
+uncaught page errors: 0 []
+native dialogs raised: 0
+
+24/24 steps passed
+
+## Development server (npm run dev), Google Chrome
+PASS guard: without a cookie /, /boards/<id>, /my-tasks and /profile end on /login
+PASS guard: an expired cookie goes to /login and is deleted
+PASS rejected token (server 401) on / ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /my-tasks ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /boards/00000000-0000-4000-8000-000000000001 ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /profile ends on the login page with the expired notice and no cookie
+PASS register through the UI (R01), then a duplicate email shows the 409 message
+PASS wrong password shows the backend message and stays on /login
+PASS login (R02) sets an HttpOnly cookie and shows the empty dashboard
+PASS create a board (R03) and see the three default columns from the server render (R05)
+PASS create a column (R08) and cards (R12) with a due date shown in local time
+PASS C-6: locator.dragTo moves a card (R15) and it stays after a reload
+PASS drag onto the top half of a card inserts before it, within one column
+PASS search (R16) shows matches only and restores the board
+PASS card detail: edit (R13), comments (R17 to R19) and keyboard move
+PASS reorder columns (R11) persists
+PASS 409 messages: a column and a board with cards cannot be deleted
+PASS add a member by email (R13): the member sees the board and gets a notification (R21, R22)
+PASS My Tasks (R16 assignee=me) with Next Up for the member
+PASS profile update (R25) persists and a taken email shows the 409 at the field
+PASS Done column: completion shows in analytics (R23) from the server
+PASS remove member (sequential R13): access is revoked
+PASS delete cards (R14), then the column (R10) and the board (R07)
+PASS logout clears the session; protected pages redirect again
+
+routes called from the browser:
+  DELETE /boards/:id
+  DELETE /cards/:id
+  DELETE /columns/:id
+  GET /boards/:id
+  GET /boards/:id/analytics
+  GET /cards/:id/comments
+  GET /cards?board_id=:id&search=
+  GET /notifications?page=1&per_page=10
+  PATCH /boards/:id/columns/reorder
+  PATCH /cards/:id
+  PATCH /cards/:id/position
+  PATCH /comments/:id
+  PATCH /notifications/:id/read
+  PATCH /users/me
+  POST /auth/login
+  POST /auth/register
+  POST /boards
+  POST /boards/:id/columns
+  POST /cards/:id/comments
+  POST /columns/:id/cards
+uncaught page errors: 0 []
+native dialogs raised: 0
+
+24/24 steps passed
+
+## Production build, Playwright bundled Chromium (C-6 spike)
+browser: Playwright bundled Chromium 159.0.8154.6
+PASS guard: without a cookie /, /boards/<id>, /my-tasks and /profile end on /login
+PASS guard: an expired cookie goes to /login and is deleted
+PASS rejected token (server 401) on / ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /my-tasks ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /boards/00000000-0000-4000-8000-000000000001 ends on the login page with the expired notice and no cookie
+PASS rejected token (server 401) on /profile ends on the login page with the expired notice and no cookie
+PASS register through the UI (R01), then a duplicate email shows the 409 message
+PASS wrong password shows the backend message and stays on /login
+PASS login (R02) sets an HttpOnly cookie and shows the empty dashboard
+PASS create a board (R03) and see the three default columns from the server render (R05)
+PASS create a column (R08) and cards (R12) with a due date shown in local time
+PASS C-6: locator.dragTo moves a card (R15) and it stays after a reload
+PASS drag onto the top half of a card inserts before it, within one column
+PASS search (R16) shows matches only and restores the board
+PASS card detail: edit (R13), comments (R17 to R19) and keyboard move
+PASS reorder columns (R11) persists
+PASS 409 messages: a column and a board with cards cannot be deleted
+PASS add a member by email (R13): the member sees the board and gets a notification (R21, R22)
+PASS My Tasks (R16 assignee=me) with Next Up for the member
+PASS profile update (R25) persists and a taken email shows the 409 at the field
+PASS Done column: completion shows in analytics (R23) from the server
+PASS remove member (sequential R13): access is revoked
+PASS delete cards (R14), then the column (R10) and the board (R07)
+PASS logout clears the session; protected pages redirect again
+
+routes called from the browser:
+  DELETE /boards/:id
+  DELETE /cards/:id
+  DELETE /columns/:id
+  GET /boards/:id
+  GET /boards/:id/analytics
+  GET /cards/:id/comments
+  GET /cards?board_id=:id&search=
+  GET /notifications?page=1&per_page=10
+  PATCH /boards/:id/columns/reorder
+  PATCH /cards/:id
+  PATCH /cards/:id/position
+  PATCH /comments/:id
+  PATCH /notifications/:id/read
+  PATCH /users/me
+  POST /auth/login
+  POST /auth/register
+  POST /boards
+  POST /boards/:id/columns
+  POST /cards/:id/comments
+  POST /columns/:id/cards
+uncaught page errors: 0 []
+native dialogs raised: 0
+
+24/24 steps passed
