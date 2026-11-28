@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import AddCardForm from "./AddCardForm";
 import AddColumnForm from "./AddColumnForm";
+import AnalyticsPanel from "./AnalyticsPanel";
+import ConfirmDialog from "./ConfirmDialog";
 import BoardColumn from "./BoardColumn";
 import CardDetailModal from "./CardDetailModal";
 import BoardHeader from "./BoardHeader";
@@ -16,7 +18,25 @@ import { useCardSearch } from "../hooks/useCardSearch";
 import { useDragAndDrop } from "../hooks/useDragAndDrop";
 import { showSuccess } from "../lib/toast";
 import type { CreateCardInput } from "../hooks/useBoardActions";
-import type { BoardDetail, BoardMember, Card } from "../types/api";
+import type { BoardDetail, BoardMember, Card, ColumnWithCards } from "../types/api";
+
+/** What the delete confirmation is about. */
+type Deletion = { kind: "board" } | { kind: "column"; column: ColumnWithCards };
+
+/** The confirmation text of design §4.7, or the server's 409 text while cards remain. */
+function deletionMessage(deletion: Deletion, board: BoardDetail): { text: string; blocked: boolean } {
+  const columns = deletion.kind === "board" ? board.columns : [deletion.column];
+  const active = columns.reduce((total, column) => total + column.cards.length, 0);
+  const subject = deletion.kind === "board" ? "Board" : "Column";
+  if (active > 0) {
+    return { text: `${subject} contains ${active} active card(s). Move or delete them first.`, blocked: true };
+  }
+  const text =
+    deletion.kind === "board"
+      ? `Delete board "${board.name}"? Its columns will be permanently deleted. This cannot be undone.`
+      : `Delete column "${deletion.column.name}"? This cannot be undone.`;
+  return { text, blocked: false };
+}
 
 /**
  * Client board state holder. Receives the board from the Server Component page as props
@@ -71,6 +91,35 @@ export default function BoardView({ initialBoard }: BoardViewProps) {
     await refreshMembership();
   }
 
+  const [deletion, setDeletion] = useState<Deletion | null>(null);
+  const [busy, setBusy] = useState(false);
+  const isAdministrator = board.role === "administrator";
+
+  async function moveColumn(index: number, step: -1 | 1): Promise<void> {
+    const ids = columns.map((column) => column.id);
+    [ids[index], ids[index + step]] = [ids[index + step], ids[index]];
+    setBusy(true);
+    await actions.reorderColumns(ids);
+    setBusy(false);
+  }
+
+  async function confirmDeletion(): Promise<void> {
+    if (!deletion) return;
+    setBusy(true);
+    const deleted =
+      deletion.kind === "board" ? await actions.deleteBoard() : await actions.deleteColumn(deletion.column.id);
+    setBusy(false);
+    setDeletion(null);
+    if (!deleted) return;
+    showSuccess(deletion.kind === "board" ? "Board deleted." : "Column deleted.");
+    if (deletion.kind === "board") {
+      router.replace("/");
+      router.refresh();
+    }
+  }
+
+  const confirmation = deletion ? deletionMessage(deletion, board) : null;
+
   async function handleCreateColumn(name: string): Promise<boolean> {
     return (await createColumn(name)) !== null;
   }
@@ -90,7 +139,8 @@ export default function BoardView({ initialBoard }: BoardViewProps) {
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-4 p-4">
-      <BoardHeader board={board} />
+      <BoardHeader board={board} onDelete={() => setDeletion({ kind: "board" })} />
+      {isAdministrator ? <AnalyticsPanel load={actions.loadAnalytics} /> : null}
       <MembersPanel
         board={board}
         onAddMember={handleAddMember}
@@ -113,19 +163,35 @@ export default function BoardView({ initialBoard }: BoardViewProps) {
         <EmptyState title="No columns yet" action={addColumnButton} />
       ) : (
         <div className="flex items-start gap-4 overflow-x-auto pb-4">
-          {columns.map((column) => (
+          {columns.map((column, index) => (
             <BoardColumn
               key={column.id}
               column={column}
               onCreateCard={handleCreateCard}
               onOpenCard={handleOpenCard}
               visibleCardIds={search.result?.cardIds}
+              controls={{
+                onMoveLeft: !busy && index > 0 ? () => void moveColumn(index, -1) : undefined,
+                onMoveRight: !busy && index < columns.length - 1 ? () => void moveColumn(index, 1) : undefined,
+                onDelete: isAdministrator ? () => setDeletion({ kind: "column", column }) : undefined,
+              }}
               dragAndDrop={dragAndDrop}
             />
           ))}
           <div className="flex-none">{addColumnButton}</div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={deletion !== null}
+        title={deletion?.kind === "board" ? "Delete this board?" : "Delete this column?"}
+        message={confirmation?.text ?? ""}
+        confirmLabel={deletion?.kind === "board" ? "Delete board" : "Delete column"}
+        confirmDisabled={confirmation?.blocked}
+        loading={busy}
+        onConfirm={() => void confirmDeletion()}
+        onCancel={() => setDeletion(null)}
+      />
 
       {openCard ? (
         <CardDetailModal

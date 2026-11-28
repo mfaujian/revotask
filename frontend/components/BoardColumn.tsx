@@ -23,6 +23,13 @@ export interface BoardColumnProps {
   onOpenCard: (card: Card) => void;
   /** While searching: only these cards are shown. Counts and the WIP warning use all cards. */
   visibleCardIds?: ReadonlySet<string>;
+  /** "Move left", "Move right" and, for the administrator, "Delete column". */
+  controls?: {
+    /** Absent at that end of the board, or while a reorder is saving. */
+    onMoveLeft?: () => void;
+    onMoveRight?: () => void;
+    onDelete?: () => void;
+  };
   /** From useDragAndDrop. */
   dragAndDrop?: Pick<UseDragAndDropResult, "dragOverColumnId" | "getCardDragProps" | "getColumnDropProps">;
 }
@@ -32,6 +39,7 @@ export default function BoardColumn({
   onCreateCard,
   onOpenCard,
   visibleCardIds,
+  controls,
   dragAndDrop,
 }: BoardColumnProps) {
   const [adding, setAdding] = useState(false);
@@ -72,6 +80,32 @@ export default function BoardColumn({
           {overWip ? <BaseBadge variant="warning">WIP limit exceeded</BaseBadge> : null}
         </div>
       </header>
+
+      {controls ? (
+        <div className="flex flex-wrap gap-2">
+          <BaseButton
+            variant="secondary"
+            aria-label={`Move left: ${column.name}`}
+            disabled={!controls.onMoveLeft}
+            onClick={controls.onMoveLeft}
+          >
+            Move left
+          </BaseButton>
+          <BaseButton
+            variant="secondary"
+            aria-label={`Move right: ${column.name}`}
+            disabled={!controls.onMoveRight}
+            onClick={controls.onMoveRight}
+          >
+            Move right
+          </BaseButton>
+          {controls.onDelete ? (
+            <BaseButton variant="destructive" aria-label={`Delete column: ${column.name}`} onClick={controls.onDelete}>
+              Delete
+            </BaseButton>
+          ) : null}
+        </div>
+      ) : null}
 
       {cards.length === 0 ? (
         <EmptyState title="No cards yet" action={addButton} />

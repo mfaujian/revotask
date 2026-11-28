@@ -9,6 +9,8 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   confirmVariant?: "primary" | "destructive";
   loading?: boolean;
+  /** The action is not possible, and the message says why. */
+  confirmDisabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -21,6 +23,7 @@ export default function ConfirmDialog({
   cancelLabel = "Cancel",
   confirmVariant = "destructive",
   loading = false,
+  confirmDisabled = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -31,7 +34,7 @@ export default function ConfirmDialog({
         <BaseButton variant="secondary" onClick={onCancel} disabled={loading}>
           {cancelLabel}
         </BaseButton>
-        <BaseButton variant={confirmVariant} onClick={onConfirm} loading={loading}>
+        <BaseButton variant={confirmVariant} onClick={onConfirm} loading={loading} disabled={confirmDisabled}>
           {confirmLabel}
         </BaseButton>
       </div>
