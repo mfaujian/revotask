@@ -1,7 +1,7 @@
 """Board business logic. This task adds the shared access check (BE-023, OA-2)."""
 import uuid
 
-from sqlalchemy import ColumnElement, Select, case, exists, func, or_, select
+from sqlalchemy import ColumnElement, Select, case, delete, exists, func, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.errors import ForbiddenError, NotFoundError
@@ -210,3 +210,27 @@ def update_board(user_id: uuid.UUID, board_id: uuid.UUID, data: dict) -> dict:
         db.session.rollback()
         raise
     return _board_view(board, user_id)
+
+
+def delete_board(user_id: uuid.UUID, board_id: uuid.UUID) -> dict:
+    """Delete a board that has no active card (R07, OA-6). Administrator only.
+
+    One transaction: lock the Board and all its Columns by UUID, purge their
+    soft-deleted cards (409 if any card is active), then delete columns and board.
+    """
+    from app.blueprints.cards import service as cards_service
+    from app.blueprints.columns import service as columns_service
+
+    try:
+        assert_board_access(user_id, board_id, administrator_only=True)
+        lock_board(board_id)
+        assert_board_access(user_id, board_id, administrator_only=True)
+        column_ids = [column.id for column in columns_service.lock_columns(board_id)]
+        cards_service.purge_soft_deleted_in_columns(column_ids, "Board")
+        db.session.execute(delete(BoardColumn).where(BoardColumn.board_id == board_id))
+        db.session.execute(delete(Board).where(Board.id == board_id))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+    return {"id": board_id, "deleted": True}

@@ -87,3 +87,8 @@ class ColumnSchema(Schema):
     order = fields.Float(dump_only=True)
     created_at = _UtcDateTime(dump_only=True)
     updated_at = _UtcDateTime(dump_only=True)
+
+
+class ColumnDeleteResultSchema(Schema):
+    id = fields.UUID(dump_only=True)
+    deleted = fields.Boolean(dump_only=True)

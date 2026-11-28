@@ -1,7 +1,7 @@
-"""Column business logic: shared primitives plus R08, R09 and R11 (design 4.4, 4.5, 6.4.1)."""
+"""Column business logic: shared primitives plus R08 to R11 (design 4.4 to 4.7, 6.4.1)."""
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from app.clock import utc_now
 from app.errors import ConflictError, NotFoundError, ValidationFailure
@@ -203,3 +203,32 @@ def reorder_columns(
         db.session.rollback()
         raise
     return _board_columns_in_order(board_id)
+
+
+# --------------------------------------------------------------------------
+# R10 delete
+# --------------------------------------------------------------------------
+
+def delete_column(user_id: uuid.UUID, column_id: uuid.UUID) -> dict:
+    """Delete a column that has no active card (R10, OA-6). Administrator only.
+
+    One transaction: lock the Board and the Column, purge the column's soft-deleted
+    cards (409 if any card is active), then delete the column.
+    """
+    from app.blueprints.boards import service as boards_service
+    from app.blueprints.cards import service as cards_service
+
+    try:
+        board_id = get_column(column_id).board_id
+        boards_service.assert_board_access(user_id, board_id, administrator_only=True)
+        boards_service.lock_board(board_id)
+        boards_service.assert_board_access(user_id, board_id, administrator_only=True)
+        if not lock_columns(board_id, [column_id]):
+            raise NotFoundError("Column not found")
+        cards_service.purge_soft_deleted_in_columns([column_id], "Column")
+        db.session.execute(delete(BoardColumn).where(BoardColumn.id == column_id))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+    return {"id": column_id, "deleted": True}

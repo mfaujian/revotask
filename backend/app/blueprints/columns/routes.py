@@ -1,4 +1,4 @@
-"""R08, R09, R11: column create, rename and reorder. Routes only parse, call and serialize."""
+"""R08 to R11: column create, rename, delete and reorder. Routes only parse, call and serialize."""
 import uuid
 
 from flask_jwt_extended import get_jwt_identity, jwt_required
@@ -8,6 +8,7 @@ from app.http import json_body, ok
 from . import bp, service
 from .schema import (
     ColumnCreateSchema,
+    ColumnDeleteResultSchema,
     ColumnReorderSchema,
     ColumnSchema,
     ColumnUpdateSchema,
@@ -16,6 +17,7 @@ from .schema import (
 )
 
 _column_schema = ColumnSchema()
+_delete_result_schema = ColumnDeleteResultSchema()
 
 
 @bp.post("/boards/<board_id>/columns")
@@ -45,3 +47,11 @@ def reorder_columns(board_id: str):
         uuid.UUID(get_jwt_identity()), parsed_id, data["column_ids"]
     )
     return ok(_column_schema.dump(columns, many=True))
+
+
+@bp.delete("/columns/<column_id>")
+@jwt_required()
+def delete_column(column_id: str):
+    parsed_id = parse_column_id(column_id)
+    result = service.delete_column(uuid.UUID(get_jwt_identity()), parsed_id)
+    return ok(_delete_result_schema.dump(result))

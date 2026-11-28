@@ -100,3 +100,8 @@ class BoardDetailSchema(BoardSchema):
 
     members = fields.List(fields.Nested(MemberSchema), dump_only=True)
     columns = fields.List(fields.Nested(_ColumnWithCardsSchema), dump_only=True)
+
+
+class BoardDeleteResultSchema(Schema):
+    id = fields.UUID(dump_only=True)
+    deleted = fields.Boolean(dump_only=True)

@@ -1,12 +1,12 @@
 """Card business logic: the active-card helpers (5.8) and R12 to R16 (design 4.3 to 4.6)."""
 import uuid
 
-from sqlalchemy import ColumnElement, Select, func, or_, select
+from sqlalchemy import ColumnElement, Select, delete, func, or_, select
 
 from app.clock import utc_now
 from app.errors import ConflictError, ForbiddenError, NotFoundError, ValidationFailure
 from app.extensions import db
-from app.models import Board, Card, NotificationType, User
+from app.models import Board, Card, Comment, Notification, NotificationType, User
 from app.models import Column as BoardColumn
 
 # Card order sequence only. Never shared with the column sequence (OA-4, DB-013).
@@ -105,6 +105,40 @@ def _notify(
             recipient_is_assignee=recipient_id == card.assignee_id,
             assignee_name=assignee_name,
         )
+
+
+# --------------------------------------------------------------------------
+# OA-6 container cleanup (DB-019, DB-020). The one unfiltered Card query. No route
+# or schema reaches it. Only columns.service.delete_column and
+# boards.service.delete_board call it.
+# --------------------------------------------------------------------------
+
+def purge_soft_deleted_in_columns(column_ids: list[uuid.UUID], container: str) -> None:
+    """Remove the soft-deleted cards of columns that are about to be deleted, with
+    their comments and notifications, in the caller's transaction (never commits).
+
+    The caller already holds the Board and Column locks. All cards of the columns,
+    active and soft-deleted, are locked by UUID. If any is active, raise the 409
+    for ``container`` ("Board" or "Column") and remove nothing.
+    """
+    cards = db.session.scalars(
+        select(Card)
+        .where(Card.column_id.in_(column_ids))
+        .order_by(Card.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).all()
+    active = sum(1 for card in cards if card.deleted_at is None)
+    if active:
+        raise ConflictError(
+            f"{container} contains {active} active card(s). Move or delete them first."
+        )
+    purged = [card.id for card in cards]
+    if not purged:
+        return
+    db.session.execute(delete(Comment).where(Comment.card_id.in_(purged)))
+    db.session.execute(delete(Notification).where(Notification.card_id.in_(purged)))
+    db.session.execute(delete(Card).where(Card.id.in_(purged), Card.deleted_at.is_not(None)))
 
 
 # --------------------------------------------------------------------------
