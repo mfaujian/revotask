@@ -15,6 +15,17 @@ export interface CommentListProps {
   actions: Pick<BoardActions, "listComments" | "createComment" | "updateComment">;
 }
 
+/** The loaded list can be older than what the user added or edited while it was loading:
+ *  every comment already shown is newer, so it replaces or follows the loaded ones. */
+function mergeLoaded(loaded: Comment[], shown: Comment[]): Comment[] {
+  const newer = new Map(shown.map((comment) => [comment.id, comment]));
+  const loadedIds = new Set(loaded.map((comment) => comment.id));
+  return [
+    ...loaded.map((comment) => newer.get(comment.id) ?? comment),
+    ...shown.filter((comment) => !loadedIds.has(comment.id)),
+  ];
+}
+
 export default function CommentList({ cardId, actions }: CommentListProps) {
   const { user } = useAuth();
   const { listComments, createComment, updateComment } = actions;
@@ -25,7 +36,7 @@ export default function CommentList({ cardId, actions }: CommentListProps) {
     const controller = new AbortController();
     void listComments(cardId, controller.signal).then((loaded) => {
       if (controller.signal.aborted) return;
-      if (loaded) setComments(loaded);
+      if (loaded) setComments((current) => mergeLoaded(loaded, current ?? []));
       else setFailed(true);
     });
     return () => controller.abort();
