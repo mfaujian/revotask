@@ -71,12 +71,53 @@ Roles apply per board.
 
 | Role | Who | Can do |
 | --- | --- | --- |
-| **Administrator** | The user who created the board | Everything on the board, including renaming and deleting it, deleting columns, viewing analytics, assigning any registered user and removing members |
+| **Administrator** | The user who created the board | Everything on the board except editing or deleting other people's comments. This includes renaming and deleting it, deleting columns, viewing analytics, assigning any registered user and removing members |
 | **Member** | A user assigned to an active card on the board | View the board, create, edit and move cards, create, rename and reorder columns, comment, take an unassigned card or release their own, and delete unassigned cards or their own |
 
-There is no membership table. A person becomes a member when the administrator assigns them a
-card, by choosing them or entering their email, and stays one while they have an active card on
-the board. The interface warns before a change would remove someone's access.
+### How membership and access work
+
+There is no membership table and no invitation to accept. The API works out access on every
+board request: you have access if you **created the board**, or if you are the **assignee of at
+least one active card** on it. An active card is one that has not been deleted, so a completed
+card in *Done* still counts. Access to one board gives no access to another.
+
+**Gaining access**
+
+- Only the administrator can bring in a new person, by assigning them a new or existing card.
+  The API accepts the user's id or email. The person must already be registered; an unknown
+  email is refused. Access starts as soon as the assignment is saved.
+- In the interface, use **Members → Add member** and enter an email. This assigns an unassigned
+  card, so if there is none, create one first. The card dialog's assignee list offers only
+  current members.
+
+**Losing access**
+
+A member loses access when their **last** active card on the board stops being theirs:
+
+- the administrator unassigns, reassigns or deletes it, or
+- the member releases it (**Unassign me**) or deletes it.
+
+One member cannot do this to another. Moving or completing a card does not change access.
+While the member has another active card on the board, access remains.
+
+**Remove member** unassigns all of that person's active cards on the board. The cards stay. No
+separate API route exists: the browser sends one update per card and stops if one fails, in
+which case the person is still a member until the remaining cards are unassigned. The
+interface asks for confirmation here, and warns before another unassignment, reassignment or
+deletion would end someone's access. These prompts are part of the interface, not the API.
+
+**After access ends**
+
+- The board no longer appears on the person's dashboard or in their search results, and
+  requests to read or change it get `403`. A page that is already open can still show what it
+  loaded earlier.
+- Their comments stay on the cards. They cannot read, edit or delete them without access.
+- Notifications they already received stay in their list and can be marked as read, but
+  opening one does not give access to the board.
+- If the administrator assigns them a card again, access returns.
+
+The board's creator is always its administrator. They keep access without any card, cannot be
+removed, and there is no way to transfer that role.
 
 ## Technology
 
@@ -155,26 +196,61 @@ Navigation links remain links.
 | --- | --- | --- |
 | [`BaseButton`](frontend/components/shared/BaseButton.tsx) | `primary`, `secondary` and `destructive` variants, loading spinner, 44 px target, focus ring | Header and bell, all forms, columns, cards, card dialog, comments, members, analytics, confirmations, error retry, the modal's close button |
 | [`BaseBadge`](frontend/components/shared/BaseBadge.tsx) | Five colour variants, always with text or a label | Board roles, priority, overdue and completed labels, WIP warning, unread count |
-| [`BaseModal`](frontend/components/shared/BaseModal.tsx) | `overlay` (dialog with focus trap, Escape, focus return) and `page` (the same shell inline) | Overlay: card details, confirmations, new board, column, card and member. Page: register, login and profile |
+| [`BaseModal`](frontend/components/shared/BaseModal.tsx) | Common titled shell with two variants, `overlay` and `page` (below) | Overlay: card details, confirmations, new board, column, card and member. Page: register, login and profile |
+
+### BaseModal: `overlay` and `page`
+
+Both variants share the same panel style, title and content area. The `presentation` prop
+chooses how the panel behaves. Despite the component's name, the `page` variant is **not a
+modal**: it reuses the shared look for a form that is the content of a page.
+
+| | `overlay` (default) | `page` |
+| --- | --- | --- |
+| Appears | Above the current page, on a dimmed backdrop | Inline, as part of the page |
+| Markup | `role="dialog"`, `aria-modal`, `<h2>` title | A `<section>` labelled by its `<h1>` title, with no dialog role |
+| Keyboard focus | Moves into the dialog, stays there, and returns to the previous element on close | Normal page behaviour |
+| Closing | Close button or Escape, through `onClose` | No close button, Escape handling or `onClose` |
+| Background scrolling | Locked while open | Not affected |
+
+When one dialog opens over another, such as a confirmation over the card details, only the top
+one responds to Escape and holds focus.
 
 ## API overview
 
-Base URL: `https://revotask-api-production.up.railway.app/api`. Success is `{"data": …}`, failure
-is `{"error": "…"}`. All routes except health, registration and login need
-`Authorization: Bearer <token>`. Inputs, status codes and rules are in
-[`specs/design.md`](specs/design.md) §7.3.
+Base URL: `https://revotask-api-production.up.railway.app/api`. The endpoints below include
+the `/api` prefix. Success is `{"data": …}`, failure is `{"error": "…"}`. All routes except
+health, registration and login need `Authorization: Bearer <token>`. Board data also needs
+[access to the board](#how-membership-and-access-work); “administrator” below means the board's
+creator. Inputs, status codes and rules are in [`specs/design.md`](specs/design.md) §7.3.
 
-| Area | Routes |
-| --- | --- |
-| Health | `GET /health` |
-| Auth | `POST /auth/register`, `POST /auth/login` |
-| Users | `GET /users/me`, `PATCH /users/me` |
-| Boards | `POST /boards`, `GET /boards`, `GET`, `PATCH`, `DELETE /boards/<id>` |
-| Columns | `POST /boards/<id>/columns`, `PATCH`, `DELETE /columns/<id>`, `PATCH /boards/<id>/columns/reorder` |
-| Cards | `POST /columns/<id>/cards`, `PATCH`, `DELETE /cards/<id>`, `PATCH /cards/<id>/position`, `GET /cards` (`?assignee=me`, or `?board_id=…&search=…`) |
-| Comments | `POST`, `GET /cards/<id>/comments`, `PATCH`, `DELETE /comments/<id>` |
-| Notifications | `GET /notifications`, `PATCH /notifications/<id>/read` |
-| Analytics | `GET /boards/<id>/analytics` |
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Check that the API is running |
+| `POST` | `/api/auth/register` | Create an account |
+| `POST` | `/api/auth/login` | Sign in and receive an access token |
+| `GET` | `/api/users/me` | Read your profile |
+| `PATCH` | `/api/users/me` | Change your name, email or both |
+| `POST` | `/api/boards` | Create a board with the three default columns |
+| `GET` | `/api/boards` | List the boards you can access |
+| `GET` | `/api/boards/<board_id>` | Read a board with its members, columns and active cards |
+| `PATCH` | `/api/boards/<board_id>` | Rename a board (administrator) |
+| `DELETE` | `/api/boards/<board_id>` | Delete a board that has no active card (administrator) |
+| `POST` | `/api/boards/<board_id>/columns` | Add a column |
+| `PATCH` | `/api/columns/<column_id>` | Rename a column |
+| `DELETE` | `/api/columns/<column_id>` | Delete a column that has no active card (administrator) |
+| `PATCH` | `/api/boards/<board_id>/columns/reorder` | Set the column order from the full list of `column_ids` |
+| `POST` | `/api/columns/<column_id>/cards` | Create a card, optionally with an assignee |
+| `PATCH` | `/api/cards/<card_id>` | Edit a card's details or assignee (assignment rules apply) |
+| `DELETE` | `/api/cards/<card_id>` | Soft-delete a card (a member: only unassigned or their own) |
+| `PATCH` | `/api/cards/<card_id>/position` | Move a card, using the target `column_id` and `order` |
+| `GET` | `/api/cards` | With `?assignee=me`: list your assigned cards. With `?board_id=<board_id>&search=<term>`: search one board's cards. No other combination is accepted |
+| `POST` | `/api/cards/<card_id>/comments` | Add a comment |
+| `GET` | `/api/cards/<card_id>/comments` | List a card's comments, oldest first |
+| `PATCH` | `/api/comments/<comment_id>` | Edit a comment (its author) |
+| `DELETE` | `/api/comments/<comment_id>` | Delete a comment (its author; no button in the interface) |
+| `GET` | `/api/notifications` | List your notifications by page, with the unread count |
+| `PATCH` | `/api/notifications/<notification_id>/read` | Mark one of your notifications as read |
+| `GET` | `/api/boards/<board_id>/analytics` | Read board analytics (administrator) |
 
 ```bash
 curl https://revotask-api-production.up.railway.app/api/health
