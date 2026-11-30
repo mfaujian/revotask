@@ -57,3 +57,17 @@ npx vercel link --project revotask
 rm -f .env.local          # written by `vercel link`; not needed for a deploy
 npx vercel deploy --prod
 ```
+
+## After a deployment
+
+GitHub is not connected to either hosting project: a push deploys nothing. Only the parts that
+changed need a deployment. Then run the Playwright suite against the production URL (see the
+[README](../README.md#tests)). Use the production URL, `https://revotask-three.vercel.app`.
+Vercel protects the per-deployment URLs with a Vercel login, and the API's CORS setting allows
+only the production origin.
+
+| Date | Deployed | Commit |
+| --- | --- | --- |
+| 2026-11-29 | API | `cc6b0fe` (no backend change since) |
+| 2026-11-30 | Frontend | `ce25a2f` |
+
