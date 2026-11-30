@@ -5,8 +5,10 @@
  */
 import { redirect } from "next/navigation";
 import BoardList from "../components/BoardList";
+import RefreshOnRestore from "../components/RefreshOnRestore";
 import { apiClient } from "../lib/apiClient";
 import { getServerToken, handleServerError } from "../lib/serverAuth";
+import { createSnapshotId } from "../lib/snapshot";
 import type { Board } from "../types/api";
 
 export default async function DashboardPage() {
@@ -25,6 +27,7 @@ export default async function DashboardPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 p-4">
+      <RefreshOnRestore snapshotId={createSnapshotId()} />
       <h1 className="mb-4 text-2xl font-semibold text-slate-900">Boards</h1>
       <BoardList boards={boards} />
     </main>

@@ -20,6 +20,7 @@ jest.mock("next/navigation", () => ({
   redirect: (url: string): never => {
     throw new Error(`NEXT_REDIRECT:${url}`);
   },
+  useRouter: () => ({ refresh: jest.fn() }),
 }));
 
 function card(overrides: Partial<CardWithBoard> & { id: string }): CardWithBoard {

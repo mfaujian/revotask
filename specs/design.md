@@ -1234,6 +1234,10 @@ All authenticated requests from Client Components go through `useApiClient()` an
 
 The root layout (Server Component) loads the initial session and always mounts `AppHeader` inside `AuthProvider`. It does not call `useAuth()`. `AppHeader` is a Client Component that reads `useAuth()` and renders the authenticated navigation only when `user` exists: links to `/`, `/my-tasks` and `/profile`, a "New board" control, `NotificationBell`, the user's name and a "Log out" `BaseButton`. For a visitor it renders nothing. Server Component initial data fetching of P3 to P6 is unchanged.
 
+**Restored pages.** The browser reuses a page's cached server render on Back and Forward, also after the user changed that data. P3, P4 and P5 therefore render `RefreshOnRestore` with a new snapshot id (`lib/snapshot.ts`) in each server render. When an id is mounted a second time, the component calls `router.refresh()` once. `BoardView` adopts every newer `initialBoard` that a refresh delivers, which also covers a navigation to the board already shown (a selected notification).
+
+**Presentation.** The `/login` form and its loading state show the application name `RevoTask` and the tagline "Your work, organized." (`AppBrand`). `/login` and `/register` have their own `loading.tsx`, so the board-list skeleton of the root `loading.tsx` does not appear on them. `NotificationBell` is a `BaseButton` with a bell icon, the count `BaseBadge` and the accessible name "Notifications, N unread". The profile form is preceded by an account summary: initials, saved name, email and the month the account was created.
+
 ### 8.3 Loading, error and empty states
 
 | Route | Loading | Error | Empty |
@@ -1668,6 +1672,8 @@ Runner: Jest through `next/jest` with `jest-environment-jsdom`, `@testing-librar
 - Each test creates its own user through the real API (`E2E_API_BASE_URL`, route R01) with a unique generated email `e2e-<timestamp>-<random>@example.test`, so tests do not depend on each other. No real credentials are stored.
 - The run executes against the deployed application, and the HTML report is committed (NFR-TD-008).
 
+**Further tests.** `pages.spec.ts` registers through the form, loads all six pages by direct navigation with their data, checks the Dashboard after going Back and checks the signed-out redirects. `notifications.spec.ts` checks the unread count with two accounts: after an assignment, after a comment that arrives through the 30-second poll, and after marking one as read, including after a reload.
+
 **Four authentication scenarios.**
 
 | ID | Name | Steps and assertions | Traces to |
@@ -1677,7 +1683,7 @@ Runner: Jest through `next/jest` with `jest-environment-jsdom`, `@testing-librar
 | AUTH-3 | Unauthenticated user is redirected to Login | Without a session, visit in turn `/`, `/boards/00000000-0000-4000-8000-000000000001` (a syntactically valid UUID that need not exist), `/my-tasks` and `/profile`. Each visit ends on `/login`, the login form is visible, and no private content is rendered (no "Log out" button, no board data, no Dashboard heading). | FR-FE-001, AC-FR-FE-001.2 |
 | AUTH-4 | After logout a protected page redirects to Login | Log in through the UI, click "Log out" and expect URL `/login`. Then visit `/` and `/profile`. Each ends on `/login` without private content. | FR-FE-001, FR-FE-003 |
 
-These are the four behaviours required by NFR-TD-005, one scenario each. Registration is not one of them. It is covered by React Testing Library (`RegisterForm`), pytest (R01) and the Postman evidence, and the E2E tests create their users through R01 as setup.
+These are the four behaviours required by NFR-TD-005, one scenario each. Registration is not one of them. It is covered by React Testing Library (`RegisterForm`), pytest (R01), the Postman evidence and `pages.spec.ts`. The other E2E tests create their users through R01 as setup.
 
 **Eight-step Kanban workflow.** One test, `Kanban workflow`, with eight `test.step` blocks in order. Logging in through the UI with an API-created user is test setup, not a step.
 
@@ -1686,10 +1692,10 @@ These are the four behaviours required by NFR-TD-005, one scenario each. Registr
 | K1 | Create a board: click "New board", enter a unique name, submit. | URL matches `/boards/<uuid>`. Columns "Ideas", "Today's Focus" and "Done" are visible. | FR-BRD-001, FR-FE-006, OQ-7 |
 | K2 | Create a column "Review": click "Add column" (opens a `BaseModal` form), enter the name, submit. | "Review" appears after "Done". | FR-COL-001, FR-FE-006 |
 | K3 | Create two cards in "Ideas": click "Add card" in the column (opens a `BaseModal` form) for "Write spec" (medium) and for "Fix bug 42" (high). | Both are visible in "Ideas" in creation order. The "high" priority badge text is visible. | FR-CRD-001, FR-FE-006, FR-FE-021 |
-| K4 | Drag "Write spec" from "Ideas" to "Today's Focus". | The card is visible in "Today's Focus" and absent from "Ideas". After a page reload it is still in "Today's Focus" and absent from "Ideas". | FR-FE-008, FR-FE-009, FR-CRD-004, AC-NFR-TD-006.3 |
-| K5 | Open "Write spec", add the comment "Looks good", then edit it to "Looks great". | The comment text updates in the dialog. | FR-FE-012, FR-CMT-001, FR-CMT-003 |
+| K4 | Drag "Write spec" from "Ideas" to "Today's Focus". | The card is visible in "Today's Focus" and absent from "Ideas", and R05 returns it in that column with the order R15 answered. It is still there after going Back and Forward and after a page reload. | FR-FE-008, FR-FE-009, FR-CRD-004, AC-NFR-TD-006.3 |
+| K5 | Open "Write spec", add the comment "Looks good", then edit it to "Looks great". | Each request succeeds and the comment text updates in the dialog. The edited text is still there after a reload. | FR-FE-012, FR-CMT-001, FR-CMT-003 |
 | K6 | Type "bug" in "Search cards". | Only "Fix bug 42" is visible and "Write spec" is hidden. After clearing, both are visible. | FR-FE-011, FR-CRD-007 |
-| K7 | WIP behaviour: add "Task A", "Task B" and "Task C" to "Today's Focus" with its "Add card" form (four cards with "Write spec"), then drag "Fix bug 42" into it. | With four cards "WIP limit exceeded" is hidden. After the fifth card arrives it is visible. The drop succeeded and no dialog was raised (a `dialog` listener fails the test if triggered). | FR-FE-010, AC-FR-CRD-004.7 |
+| K7 | WIP behaviour: add "Task A", "Task B" and "Task C" to "Today's Focus" with its "Add card" form (four cards with "Write spec"), then drag "Fix bug 42" into it. | With four cards "WIP limit exceeded" is hidden. After the fifth card arrives it is visible. A reload shows the five cards in the order R05 returns. The drop succeeded and no dialog was raised (a `dialog` listener fails the test if triggered). | FR-FE-010, AC-FR-CRD-004.7 |
 | K8 | Complete a card: drag "Write spec" to "Done", open the "Analytics" panel (the test user is the board administrator). | "Write spec" is visible in "Done" after reload. The panel shows "Completed this week: 1". | FR-ANL-001, FR-ANL-003, FR-FE-021 |
 
 **Known limits.** Native HTML5 drag-and-drop through Playwright's `dragTo` can be unreliable in some browsers. The fallback is to dispatch `dragstart`, `dragover`, `drop` and `dragend` events with a `DataTransfer` object on the same locators. The workflow runs in Chromium only (Section 14.1).

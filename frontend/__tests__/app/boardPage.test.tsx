@@ -23,7 +23,10 @@ jest.mock("@/components/BoardView", () => ({
 const redirectMock = jest.fn((url: string): never => {
   throw new Error(`NEXT_REDIRECT:${url}`);
 });
-jest.mock("next/navigation", () => ({ redirect: (url: string) => redirectMock(url) }));
+jest.mock("next/navigation", () => ({
+  redirect: (url: string) => redirectMock(url),
+  useRouter: () => ({ refresh: jest.fn() }),
+}));
 
 const params = Promise.resolve({ id: "b1" });
 

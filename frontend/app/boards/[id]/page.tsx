@@ -2,9 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import BoardView from "../../../components/BoardView";
 import ErrorState from "../../../components/ErrorState";
+import RefreshOnRestore from "../../../components/RefreshOnRestore";
 import { apiClient } from "../../../lib/apiClient";
 import { isApiError } from "../../../lib/errors";
 import { getServerToken, handleServerError } from "../../../lib/serverAuth";
+import { createSnapshotId } from "../../../lib/snapshot";
 import type { BoardDetail } from "../../../types/api";
 
 /**
@@ -59,5 +61,10 @@ export default async function BoardPage({ params }: { params: Promise<{ id: stri
     return handleServerError(error);
   }
 
-  return <BoardView initialBoard={board} />;
+  return (
+    <>
+      <RefreshOnRestore snapshotId={createSnapshotId()} />
+      <BoardView initialBoard={board} />
+    </>
+  );
 }

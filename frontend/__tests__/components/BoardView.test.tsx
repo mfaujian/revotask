@@ -58,6 +58,15 @@ function cardsIn(count: number, columnId: string): Card[] {
 }
 
 describe("BoardView", () => {
+  it("shows a newer server board after a refresh instead of keeping its first copy", () => {
+    const { rerender } = render(<BoardView initialBoard={makeBoard([makeColumn("c1", "Ideas", 1024)])} />);
+    expect(screen.queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
+
+    rerender(<BoardView initialBoard={makeBoard([makeColumn("c1", "Ideas", 1024, [makeCard("k1", "c1", 1024)])])} />);
+
+    expect(screen.getByRole("heading", { level: 3, name: "Card k1" })).toBeInTheDocument();
+  });
+
   beforeEach(() => jest.clearAllMocks());
 
   it("AC-FR-FE-005.2: renders columns and cards in order from props", () => {

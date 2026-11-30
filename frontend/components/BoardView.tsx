@@ -51,6 +51,12 @@ export interface BoardViewProps {
 export default function BoardView({ initialBoard }: BoardViewProps) {
   const router = useRouter();
   const [board, setBoard] = useState<BoardDetail>(initialBoard);
+  // A refresh of the page (router.refresh) delivers a newer server board: adopt it.
+  const [serverBoard, setServerBoard] = useState(initialBoard);
+  if (serverBoard !== initialBoard) {
+    setServerBoard(initialBoard);
+    setBoard(initialBoard);
+  }
   const [addingColumn, setAddingColumn] = useState(false);
   const [openCardId, setOpenCardId] = useState<string | null>(null);
   // The column whose add-card form was opened from "Add member".

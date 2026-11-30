@@ -2,9 +2,11 @@ import { redirect } from "next/navigation";
 import EmptyState from "@/components/EmptyState";
 import MyTasksList from "@/components/MyTasksList";
 import NextUpSpotlight from "@/components/NextUpSpotlight";
+import RefreshOnRestore from "@/components/RefreshOnRestore";
 import { apiClient } from "@/lib/apiClient";
 import { selectNextUp } from "@/lib/nextUp";
 import { getServerToken, handleServerError } from "@/lib/serverAuth";
+import { createSnapshotId } from "@/lib/snapshot";
 import type { CardWithBoard } from "@/types/api";
 
 /**
@@ -28,6 +30,7 @@ export default async function MyTasksPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+      <RefreshOnRestore snapshotId={createSnapshotId()} />
       <h1 className="text-2xl font-semibold text-slate-900">My Tasks</h1>
       {cards.length === 0 ? (
         <EmptyState title="No cards are assigned to you" />
