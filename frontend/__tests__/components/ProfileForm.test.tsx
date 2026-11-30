@@ -2,6 +2,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ProfileForm from "@/components/ProfileForm";
+import { initials } from "@/lib/initials";
 import { apiClient } from "@/lib/apiClient";
 import { ApiError } from "@/lib/errors";
 import { showSuccess } from "@/lib/toast";
@@ -31,6 +32,16 @@ describe("ProfileForm", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("Ana");
     expect(screen.getByLabelText("Email")).toHaveValue("ana@example.com");
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["Ana", "A"],
+    ["ana maria lopez", "AL"],
+    ["Demo Owner (synthetic)", "DO"],
+    ["Émile 2", "É2"],
+    ["***", "*"],
+  ])("builds the avatar initials of %s from words that start with a letter or digit", (name, expected) => {
+    expect(initials(name)).toBe(expected);
   });
 
   it("shows who is signed in: initials, name, email and membership month", () => {

@@ -7,15 +7,9 @@ import { useAuth } from "../context/AuthContext";
 import { useApiClient } from "../hooks/useApiClient";
 import { useErrorHandler } from "../hooks/useErrorHandler";
 import { isApiError, toUserMessage } from "../lib/errors";
+import { initials } from "../lib/initials";
 import { showSuccess } from "../lib/toast";
 import type { User } from "../types/api";
-
-/** Up to two initials, for the avatar. Array.from keeps a character such as an emoji whole. */
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;
-  return picked.map((word) => Array.from(word)[0] ?? "").join("").toUpperCase();
-}
 
 /** Month and year in a fixed locale and zone, so the server and browser render the same text. */
 function memberSince(createdAt: string): string {
