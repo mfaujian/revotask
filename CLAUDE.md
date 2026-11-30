@@ -20,7 +20,7 @@ development lifecycle deliverables.
 - Respect hard task dependencies in `specs/tasks.md`.
 - No unnecessary features, libraries, routes, models or architectural layers.
 - Do not repeat work from accepted tasks without a specific reason.
-- Keep `.kiro/` unchanged.
+- Keep `.kiro/steering/` unchanged. `.kiro/agents/` is tracked (human decision, 2026-11-30).
 - When a review finds a real guideline violation, record before and after evidence in
   `docs/evidence/violations/` and add it to `docs/violation-report.md`. Never invent one.
 
@@ -45,7 +45,8 @@ development lifecycle deliverables.
 - Make meaningful milestone commits after verification. Check the staged diff for secrets first.
 - Fetch before pushing. Push only normal fast-forwards. Never force-push or discard user work.
 - Keep the existing remote and branch (`origin`, `main`) unless a real problem needs the human.
-- Leave `.kiro/agents/` and `.vscode/` untracked.
+- Leave `.vscode/` untracked.
+- Commits use the configured Git author and carry no Claude co-author trailer.
 
 ## Task management
 - Change a task status only when its completion criteria have been verified with evidence.
