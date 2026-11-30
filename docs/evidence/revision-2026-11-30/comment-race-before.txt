@@ -1,0 +1,9 @@
+# BEFORE: comment race on the deployment of commit 0491144, 2026-11-30. From the network log in the
+# Playwright trace of the failed Kanban step K5 (6 of 7 tests passed in that run). Times are UTC.
+# The list request started before the comment was posted and ended after it, with the older answer,
+# and the page replaced its comments with it: the dialog showed "No comments yet".
+
+started       finished      method status path
+14:12:33.427  14:12:34.311  GET    200    /api/cards/<id>/comments
+14:12:33.459  14:12:34.013  POST   201    /api/cards/<id>/comments
+14:12:34.091  14:12:34.573  PATCH  200    /api/comments/<id>

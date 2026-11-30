@@ -1,16 +1,21 @@
-# T-VER-04: Playwright run against the deployed application. 2026-11-29T03:54:15+0700
-# Frontend deployed from commit 7360d21, API from cc6b0fe (backend unchanged since).
+# Instructor-feedback revision: Playwright run against the deployed application. 2026-11-30T21:20:28+0700
+# Frontend deployed from commit ce25a2f; API unchanged (cc6b0fe).
 # E2E_BASE_URL=https://revotask-three.vercel.app
 # E2E_API_BASE_URL=https://revotask-api-production.up.railway.app/api
 $ npx playwright test   (Playwright 1.65.1, bundled Chromium)
 
-Running 5 tests using 1 worker
+Running 7 tests using 1 worker
 
-  ✓  1 [chromium] › e2e/auth.spec.ts:7:3 › Authentication › AUTH-1 successful login redirects to the Dashboard (4.3s)
-  ✓  2 [chromium] › e2e/auth.spec.ts:16:3 › Authentication › AUTH-2 invalid credentials display an error (1.9s)
-  ✓  3 [chromium] › e2e/auth.spec.ts:26:3 › Authentication › AUTH-3 an unauthenticated user is redirected to Login (1.8s)
-  ✓  4 [chromium] › e2e/auth.spec.ts:34:3 › Authentication › AUTH-4 after logout a protected page redirects to Login (4.6s)
-  ✓  5 [chromium] › e2e/kanban.spec.ts:33:1 › Kanban workflow (13.9s)
+  ✓  1 [chromium] › e2e/auth.spec.ts:7:3 › Authentication › AUTH-1 successful login redirects to the Dashboard (4.8s)
+  ✓  2 [chromium] › e2e/auth.spec.ts:16:3 › Authentication › AUTH-2 invalid credentials display an error (2.0s)
+  ✓  3 [chromium] › e2e/auth.spec.ts:26:3 › Authentication › AUTH-3 an unauthenticated user is redirected to Login (2.0s)
+  ✓  4 [chromium] › e2e/auth.spec.ts:34:3 › Authentication › AUTH-4 after logout a protected page redirects to Login (5.3s)
+  ✓  5 [chromium] › e2e/kanban.spec.ts:37:1 › Kanban workflow (20.6s)
+  ✓  6 [chromium] › e2e/notifications.spec.ts:9:1 › the bell shows the server's unread count (36.5s)
+  ✓  7 [chromium] › e2e/pages.spec.ts:5:1 › the six pages load directly and show the account's data (14.1s)
 
-  5 passed (26.8s)
+  7 passed (1.4m)
 exit=0
+
+$ grep -rn waitForTimeout e2e playwright.config.ts | wc -l
+       0

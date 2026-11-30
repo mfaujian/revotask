@@ -1,0 +1,97 @@
+# BEFORE: first versions of the new tests against the previous deployment (frontend 7360d21), 2026-11-30.
+# Login branding and the new bell did not exist yet, so the pages and notification failures are partly
+# expected differences. The Kanban test passed here: its Back check then came after a reload.
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/auth.spec.ts:7:3 › Authentication › AUTH-1 successful login redirects to the Dashboard (3.0s)
+  ✓  2 [chromium] › e2e/auth.spec.ts:16:3 › Authentication › AUTH-2 invalid credentials display an error (1.7s)
+  ✓  3 [chromium] › e2e/auth.spec.ts:26:3 › Authentication › AUTH-3 an unauthenticated user is redirected to Login (1.9s)
+  ✓  4 [chromium] › e2e/auth.spec.ts:34:3 › Authentication › AUTH-4 after logout a protected page redirects to Login (5.4s)
+  ✓  5 [chromium] › e2e/kanban.spec.ts:37:1 › Kanban workflow (18.3s)
+  ✘  6 [chromium] › e2e/notifications.spec.ts:9:1 › the bell shows the server's unread count (9.5s)
+  ✘  7 [chromium] › e2e/pages.spec.ts:5:1 › the six pages load directly and show the account's data (7.7s)
+
+
+  1) [chromium] › e2e/notifications.spec.ts:9:1 › the bell shows the server's unread count › an assignment counts as 1 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('button', { name: 'Notifications, 1 unread', exact: true })
+    Expected: "1"
+    Received: "Notifications1"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('button', { name: 'Notifications, 1 unread', exact: true }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Notifications, 1 unread', exact: true })
+        14 × locator resolved to <button type="button" aria-expanded="false" data-variant="secondary" aria-label="Notifications, 1 unread" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 bg-white text-slate-900 border border-slate-500 hover:bg-slate-100">…</button>
+           - unexpected value "Notifications1"
+
+
+      26 |
+      27 |   await test.step("an assignment counts as 1", async () => {
+    > 28 |     await expect(bell(1)).toHaveText("1");
+         |                           ^
+      29 |   });
+      30 |
+      31 |   await test.step("a new comment raises the count to 2 at the next poll", async () => {
+        at <repo>/frontend/e2e/notifications.spec.ts:28:27
+        at <repo>/frontend/e2e/notifications.spec.ts:27:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    <scratch>/pw-old/notifications-the-bell-shows-the-server-s-unread-count-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: <scratch>/pw-old/notifications-the-bell-shows-the-server-s-unread-count-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    <scratch>/pw-old/notifications-the-bell-shows-the-server-s-unread-count-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace <scratch>/pw-old/notifications-the-bell-shows-the-server-s-unread-count-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › e2e/pages.spec.ts:5:1 › the six pages load directly and show the account's data › P2 Login shows the name and tagline and signs the new account in 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('RevoTask', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('RevoTask', { exact: true }) with timeout 5000ms
+      - waiting for getByText('RevoTask', { exact: true })
+
+
+      25 |   await test.step("P2 Login shows the name and tagline and signs the new account in", async () => {
+      26 |     await open("/login");
+    > 27 |     await expect(page.getByText("RevoTask", { exact: true })).toBeVisible();
+         |                                                               ^
+      28 |     await expect(page.getByText("Your work, organized.")).toBeVisible();
+      29 |     await logIn(page, user.email, user.password);
+      30 |     await expectDashboard(page);
+        at <repo>/frontend/e2e/pages.spec.ts:27:63
+        at <repo>/frontend/e2e/pages.spec.ts:25:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    <scratch>/pw-old/pages-the-six-pages-load-d-6fc0d-and-show-the-account-s-data-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: <scratch>/pw-old/pages-the-six-pages-load-d-6fc0d-and-show-the-account-s-data-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    <scratch>/pw-old/pages-the-six-pages-load-d-6fc0d-and-show-the-account-s-data-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace <scratch>/pw-old/pages-the-six-pages-load-d-6fc0d-and-show-the-account-s-data-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › e2e/notifications.spec.ts:9:1 › the bell shows the server's unread count ──────────
+    [chromium] › e2e/pages.spec.ts:5:1 › the six pages load directly and show the account's data ───
+  5 passed (48.1s)

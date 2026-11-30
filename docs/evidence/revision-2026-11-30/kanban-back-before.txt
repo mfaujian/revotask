@@ -1,0 +1,48 @@
+# BEFORE: the Kanban test with the Back check moved before the reload, against the previous
+# deployment (frontend 7360d21), 2026-11-30. It fails because the page restored by Back lacks the card.
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › e2e/kanban.spec.ts:37:1 › Kanban workflow (16.3s)
+
+
+  1) [chromium] › e2e/kanban.spec.ts:37:1 › Kanban workflow › K4 drag Write spec to Today's Focus and keep it there after a reload 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Today\'s Focus', exact: true }).getByRole('heading', { name: 'Write spec', exact: true, level: 3 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Today\'s Focus', exact: true }).getByRole('heading', { name: 'Write spec', exact: true, level: 3 }) with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Today\'s Focus', exact: true }).getByRole('heading', { name: 'Write spec', exact: true, level: 3 })
+
+
+      94 |     await expect(page.getByRole("heading", { level: 1, name: "My Tasks" })).toBeVisible();
+      95 |     await page.goBack();
+    > 96 |     await expect(cardTitle(page, "Today's Focus", "Write spec")).toBeVisible();
+         |                                                                  ^
+      97 |     await expect(cardTitle(page, "Ideas", "Fix bug 42")).toBeVisible();
+      98 |     await page.goForward();
+      99 |     await expect(page.getByRole("heading", { level: 1, name: "My Tasks" })).toBeVisible();
+        at <repo>/frontend/e2e/kanban.spec.ts:96:66
+        at <repo>/frontend/e2e/kanban.spec.ts:81:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    <scratch>/pw-old2/kanban-Kanban-workflow-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: <scratch>/pw-old2/kanban-Kanban-workflow-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    <scratch>/pw-old2/kanban-Kanban-workflow-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace <scratch>/pw-old2/kanban-Kanban-workflow-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/kanban.spec.ts:37:1 › Kanban workflow ─────────────────────────────────────────

@@ -228,19 +228,19 @@ tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac
 tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=] PASSED [ 19%]
 tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=ME] PASSED [ 19%]
 tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=me&assignee=me] PASSED [ 19%]
-tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=me&user_id=007ea2ce-7413-4df9-a91b-97a15fe4f9c3] PASSED [ 19%]
-tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=me&assignee_id=a1016205-2e38-456e-8e9c-36b3d3f9fe32] PASSED [ 19%]
+tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=me&user_id=294ca671-095f-4718-89e1-05063cec916f] PASSED [ 19%]
+tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=me&assignee_id=1b176775-9a1a-416a-897c-2ce87096012e] PASSED [ 19%]
 tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=me&search=x] PASSED [ 19%]
-tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=me&board_id=52ae70d8-6165-4497-a99d-41dc2d855a67] PASSED [ 19%]
-tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=69c14b39-daec-4162-8774-3209b8c13669] PASSED [ 19%]
+tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[assignee=me&board_id=e11b9d7f-4ee7-47d7-bd93-aafea181d041] PASSED [ 19%]
+tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=82b863eb-1718-4d9a-a520-5507d454ca0a] PASSED [ 19%]
 tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[search=x] PASSED [ 19%]
 tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[unknown=1] PASSED [ 19%]
 tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=not-a-uuid&search=x] PASSED [ 19%]
-tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=3de7840d-3631-4ced-818f-b7e1b0e4211f&search=] PASSED [ 19%]
-tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=84e7fcd4-d365-4085-9d42-8d6c8b7fe434&search=%20%20] PASSED [ 20%]
+tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=26006783-c8cb-4e71-bee6-337626024566&search=] PASSED [ 19%]
+tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=61ff79f4-324b-4c49-b52a-70b7561725e8&search=%20%20] PASSED [ 20%]
 tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[query15] PASSED [ 20%]
-tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=b7160e2d-91b6-4a94-b0ec-b19af4800e80&search=a%00b] PASSED [ 20%]
-tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=79bbbfd4-08ea-45ac-b9ef-301966a4bc1e&search=a&search=b] PASSED [ 20%]
+tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=dd744ede-a9c4-40c5-a6bc-ba389fc0d534&search=a%00b] PASSED [ 20%]
+tests/cards/test_list_and_search.py::test_every_other_combination_returns_400_ac_fr_crd_006_4_and_007_6[board_id=bd8baba7-e36d-430c-8246-6c7f99796d03&search=a&search=b] PASSED [ 20%]
 tests/cards/test_list_and_search.py::test_a_user_id_in_a_body_is_ignored_ac_fr_crd_006_5 PASSED [ 20%]
 tests/cards/test_list_and_search.py::test_without_a_token_401_ac_fr_crd_006_6 PASSED [ 20%]
 tests/cards/test_list_and_search.py::test_matches_title_and_description_ignoring_case_ac_fr_crd_007_1 PASSED [ 20%]
@@ -1180,4 +1180,4 @@ tests/analytics/test_analytics.py::test_the_response_has_the_three_metrics_ac_fr
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: <repo>/docs/evidence/pytest/pytest-junit.xml -
-====================== 1167 passed, 2 warnings in 38.12s =======================
+====================== 1167 passed, 2 warnings in 37.97s =======================

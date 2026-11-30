@@ -85,3 +85,18 @@ seeded board '[TEST] Product launch demo'; owner unread notifications created by
 browser console errors: 0 []
 RESULT: no layout, target-size or hover problem measured
 ```
+
+## Repeat after the revision (2026-11-30)
+
+- **Application:** frontend from commit `91c8352`, API from `cc6b0fe`. The later commit `ce25a2f`
+  changes only the letters in the profile avatar.
+- **How:** the same kind of automated Chromium script, with touch emulation at 768 px and 375 px.
+  **Not a human check, and no browser other than Chromium.**
+- **Result:** 30 of 30 checks with no finding: the six pages at three widths, plus the members,
+  analytics and notification panels and the card dialog at three widths. A check fails on
+  horizontal page overflow, a link, button or field under 44 by 44 px, or a link or button that
+  is invisible. The browser reported no console error and no HTTP response of 400 or above.
+- A mouse drag saved with status 200 and the card stayed in its new column after a reload.
+- Screenshots `05` to `17` and `19` were captured again with synthetic data (`14` from commit
+  `ce25a2f`). `18` shows the committed Playwright report.
+
