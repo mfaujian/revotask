@@ -42,6 +42,12 @@ describe("NotificationBell", () => {
     expect(container.querySelector("[data-variant='danger']")).toBeNull();
   });
 
+  it("shows a decorative bell icon inside the named button", () => {
+    setup(0);
+    const icon = within(screen.getByRole("button", { name: "Notifications, 0 unread" })).getByTestId("notification-bell-icon");
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("AC-FR-NTF-006.2: labels a count of 3 and shows it", () => {
     setup(3);
     expect(screen.getByRole("button", { name: "Notifications, 3 unread" })).toHaveTextContent("3");

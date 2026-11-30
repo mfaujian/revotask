@@ -33,6 +33,15 @@ describe("ProfileForm", () => {
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
   });
 
+  it("shows who is signed in: initials, name, email and membership month", () => {
+    render(<ProfileForm />);
+    const summary = screen.getByRole("region", { name: "Account summary" });
+    expect(summary).toHaveTextContent("A");
+    expect(summary).toHaveTextContent("Ana");
+    expect(summary).toHaveTextContent("ana@example.com");
+    expect(summary).toHaveTextContent("Member since January 2025");
+  });
+
   it("AC-FR-FE-015.2: sends only the changed field, calls setUser with the server response", async () => {
     const updated = { ...mockCurrentUser, name: "Ana Maria" };
     patch.mockResolvedValue(updated);

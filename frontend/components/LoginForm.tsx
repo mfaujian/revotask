@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import AppBrand from "./AppBrand";
 import BaseButton from "./shared/BaseButton";
 import BaseModal from "./shared/BaseModal";
 import { useAuth } from "../context/AuthContext";
@@ -88,7 +89,8 @@ export default function LoginForm({ reason }: LoginFormProps) {
   }
 
   return (
-    <main className="flex flex-1 items-start justify-center p-4 sm:p-8">
+    <main className="flex flex-1 flex-col items-center justify-start gap-6 p-4 sm:p-8">
+      <AppBrand />
       <BaseModal presentation="page" title="Log in">
         {expired ? (
           <p role="status" className="mb-4 rounded-md border border-slate-300 bg-slate-100 p-3 text-sm">

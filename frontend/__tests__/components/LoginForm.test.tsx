@@ -51,6 +51,12 @@ describe("LoginForm", () => {
     mockLogout.mockResolvedValue(undefined);
   });
 
+  it("shows the application name and tagline", () => {
+    render(<LoginForm />);
+    expect(screen.getByText("RevoTask")).toBeInTheDocument();
+    expect(screen.getByText("Your work, organized.")).toBeInTheDocument();
+  });
+
   it("FE-011: renders a page-presentation form with a password input and autocomplete", () => {
     render(<LoginForm />);
     expect(screen.getByRole("heading", { name: "Log in" })).toBeInTheDocument();
