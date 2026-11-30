@@ -9,21 +9,52 @@ export interface TestUser {
   password: string;
 }
 
-export async function createUser(request: APIRequestContext): Promise<TestUser> {
+export function apiUrl(path: string): string {
   const apiBaseUrl = process.env.E2E_API_BASE_URL;
   if (!apiBaseUrl) {
     throw new Error("E2E_API_BASE_URL is required: the deployed API URL including /api.");
   }
+  return `${apiBaseUrl.replace(/\/+$/, "")}${path}`;
+}
+
+/** Synthetic data, clearly marked: these accounts stay in the deployed database. */
+export function newUser(name = "E2E Test User (synthetic)"): TestUser {
   const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  // Synthetic data, clearly marked: these accounts stay in the deployed database.
-  const user = {
-    name: "E2E Test User (synthetic)",
-    email: `e2e-${unique}@example.test`,
-    password: `E2e-${unique}-pass`,
-  };
-  const response = await request.post(`${apiBaseUrl.replace(/\/+$/, "")}/auth/register`, { data: user });
+  return { name, email: `e2e-${unique}@example.test`, password: `E2e-${unique}-pass` };
+}
+
+export async function createUser(request: APIRequestContext, name?: string): Promise<TestUser> {
+  const user = newUser(name);
+  const response = await request.post(apiUrl("/auth/register"), { data: user });
   expect(response.status(), "R01 creates the test user").toBe(201);
   return user;
+}
+
+/** An API session, for setup and for reading what the server stored. */
+export async function apiSession(request: APIRequestContext, user: TestUser) {
+  const response = await request.post(apiUrl("/auth/login"), {
+    data: { email: user.email, password: user.password },
+  });
+  expect(response.status(), "R02 logs the test user in").toBe(200);
+  const headers = { Authorization: `Bearer ${(await response.json()).data.access_token}` };
+
+  async function send<T>(method: "get" | "post", path: string, expected: number, data?: object): Promise<T> {
+    const result = await request[method](apiUrl(path), { headers, data });
+    expect(result.status(), `${method.toUpperCase()} ${path}`).toBe(expected);
+    return (await result.json()).data as T;
+  }
+
+  return {
+    get: <T>(path: string) => send<T>("get", path, 200),
+    post: <T>(path: string, data: object) => send<T>("post", path, 201, data),
+  };
+}
+
+/** Wait for the response of one API write, started before the action that sends it. */
+export function apiResponse(page: Page, method: string, path: RegExp) {
+  return page.waitForResponse(
+    (response) => response.request().method() === method && path.test(new URL(response.url()).pathname),
+  );
 }
 
 /**
@@ -31,7 +62,7 @@ export async function createUser(request: APIRequestContext): Promise<TestUser> 
  * value into the step title, and the test accounts really exist on the deployed API. The
  * native value setter plus an `input` event is what a controlled React input listens to.
  */
-async function fillSecret(field: Locator, value: string): Promise<void> {
+export async function fillSecret(field: Locator, value: string): Promise<void> {
   await expect(field).toBeEditable();
   await field.evaluate((element, secret) => {
     const input = element as HTMLInputElement;

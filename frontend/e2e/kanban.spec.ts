@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createUser, expectDashboard, logIn } from "./support";
+import { apiResponse, apiSession, createUser, expectDashboard, logIn } from "./support";
+
+interface StoredBoard {
+  columns: { id: string; name: string; cards: { id: string; title: string; order: number }[] }[];
+}
 
 /**
  * The eight-step Kanban workflow of design §11.4 (NFR-TD-006). Cards are moved with
@@ -14,12 +18,12 @@ const card = (page: Page, title: string) =>
 const dialog = (page: Page) => page.getByRole("dialog");
 
 /** Drag a card and wait until the server saved the move, so a reload cannot cancel it. */
-async function dragCard(page: Page, title: string, columnName: string): Promise<void> {
-  const saved = page.waitForResponse(
-    (response) => response.request().method() === "PATCH" && response.url().endsWith("/position"),
-  );
+async function dragCard(page: Page, title: string, columnName: string) {
+  const saved = apiResponse(page, "PATCH", /\/api\/cards\/[^/]+\/position$/);
   await card(page, title).dragTo(column(page, columnName));
-  expect((await saved).status()).toBe(200);
+  const response = await saved;
+  expect(response.status()).toBe(200);
+  return (await response.json()).data as { id: string; column_id: string; order: number };
 }
 
 async function addCard(page: Page, columnName: string, title: string, priority = "medium"): Promise<void> {
@@ -37,8 +41,16 @@ test("Kanban workflow", async ({ page, request }) => {
     await raised.dismiss();
   });
   const user = await createUser(request);
+  const api = await apiSession(request, user);
   await logIn(page, user.email, user.password);
   await expectDashboard(page);
+
+  /** Where the server, not the page, says each card of a column is, in order. */
+  async function storedColumn(columnName: string) {
+    const board = await api.get<StoredBoard>(`/boards/${new URL(page.url()).pathname.split("/").pop()}`);
+    const found = board.columns.find((item) => item.name === columnName)!;
+    return { id: found.id, cards: [...found.cards].sort((a, b) => a.order - b.order) };
+  }
 
   // FR-BRD-001, FR-FE-006, OQ-7
   await test.step("K1 create a board with the three default columns", async () => {
@@ -67,9 +79,27 @@ test("Kanban workflow", async ({ page, request }) => {
 
   // FR-FE-008, FR-FE-009, FR-CRD-004, AC-NFR-TD-006.3
   await test.step("K4 drag Write spec to Today's Focus and keep it there after a reload", async () => {
-    await dragCard(page, "Write spec", "Today's Focus");
+    const moved = await dragCard(page, "Write spec", "Today's Focus");
     await expect(cardTitle(page, "Today's Focus", "Write spec")).toBeVisible();
     await expect(cardTitle(page, "Ideas", "Write spec")).toHaveCount(0);
+
+    const target = await storedColumn("Today's Focus");
+    expect(moved.column_id).toBe(target.id);
+    expect(target.cards).toEqual([expect.objectContaining({ id: moved.id, order: moved.order })]);
+    expect((await storedColumn("Ideas")).cards.map((item) => item.title)).toEqual(["Fix bug 42"]);
+
+    // Before any reload: Back and Forward reuse the browser's cached page, which was
+    // rendered before these cards existed.
+    await page.getByRole("link", { name: "My tasks", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "My Tasks" })).toBeVisible();
+    await page.goBack();
+    await expect(cardTitle(page, "Today's Focus", "Write spec")).toBeVisible();
+    await expect(cardTitle(page, "Ideas", "Fix bug 42")).toBeVisible();
+    await page.goForward();
+    await expect(page.getByRole("heading", { level: 1, name: "My Tasks" })).toBeVisible();
+    await page.goBack();
+    await expect(cardTitle(page, "Today's Focus", "Write spec")).toBeVisible();
+
     await page.reload();
     await expect(cardTitle(page, "Today's Focus", "Write spec")).toBeVisible();
     await expect(cardTitle(page, "Ideas", "Write spec")).toHaveCount(0);
@@ -79,20 +109,32 @@ test("Kanban workflow", async ({ page, request }) => {
   await test.step("K5 add a comment and edit it", async () => {
     await page.getByRole("button", { name: "Open details for Write spec" }).click();
     await dialog(page).getByLabel("Add a comment").fill("Looks good");
+    const posted = apiResponse(page, "POST", /\/api\/cards\/[^/]+\/comments$/);
     await dialog(page).getByRole("button", { name: "Post comment" }).click();
-    await expect(dialog(page).getByText("Looks good")).toBeVisible();
+    expect((await posted).status()).toBe(201);
+    const comments = dialog(page).getByRole("region", { name: "Comments" }).getByRole("listitem");
+    await expect(comments).toHaveText([/Looks good/]);
     await dialog(page).getByRole("button", { name: "Edit", exact: true }).click();
     await dialog(page).getByLabel("Edit comment").fill("Looks great");
+    // The edit box holds the new text before the save ends, so wait for the response.
+    const edited = apiResponse(page, "PATCH", /\/api\/comments\/[^/]+$/);
     await dialog(page).getByRole("button", { name: "Save comment" }).click();
-    await expect(dialog(page).getByText("Looks great")).toBeVisible();
-    await expect(dialog(page).getByText("Looks good")).toHaveCount(0);
+    expect((await edited).status()).toBe(200);
+    await expect(dialog(page).getByLabel("Edit comment")).toHaveCount(0);
+    await expect(comments).toHaveText([/Looks great/]);
+
+    await page.reload();
+    await page.getByRole("button", { name: "Open details for Write spec" }).click();
+    await expect(comments).toHaveText([/Looks great/]);
     await dialog(page).getByRole("button", { name: "Close" }).click();
     await expect(dialog(page)).toBeHidden();
   });
 
   // FR-FE-011, FR-CRD-007
   await test.step("K6 search for bug", async () => {
+    const searched = apiResponse(page, "GET", /\/api\/cards$/);
     await page.getByRole("searchbox", { name: "Search cards" }).fill("bug");
+    expect((await searched).status()).toBe(200);
     await expect(page.getByRole("heading", { level: 3, name: "Write spec" })).toBeHidden();
     await expect(page.getByRole("heading", { level: 3, name: "Fix bug 42" })).toBeVisible();
     await page.getByRole("searchbox", { name: "Search cards" }).fill("");
@@ -109,6 +151,12 @@ test("Kanban workflow", async ({ page, request }) => {
     await dragCard(page, "Fix bug 42", "Today's Focus");
     await expect(cardTitle(page, "Today's Focus", "Fix bug 42")).toBeVisible();
     await expect(column(page, "Today's Focus").getByText("WIP limit exceeded")).toBeVisible();
+
+    // The order inside the column is stored too, and a reload shows the same order.
+    const expected = (await storedColumn("Today's Focus")).cards.map((item) => item.title);
+    expect(expected).toHaveLength(5);
+    await page.reload();
+    await expect(column(page, "Today's Focus").getByRole("heading", { level: 3 })).toHaveText(expected);
     expect(nativeDialogs).toEqual([]);
     await expect(dialog(page)).toHaveCount(0);
   });
